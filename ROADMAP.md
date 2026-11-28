@@ -1,13 +1,13 @@
 # Roadmap — Termi: Focus Flights
 
 > Planejamento da evolução do produto em fases. Escopo e regras: [PRD.md](PRD.md). Decisões técnicas: [ARCHITECTURE.md](ARCHITECTURE.md).
-> Última atualização: 25/11/2026.
+> Última atualização: 28/11/2026.
 
 Prioridades: **P0** bloqueia o lançamento · **P1** necessário para a v1 · **P2** desejável · **P3** pós-lançamento.
 
 Regra: só marque `[x]` com evidência (PR mergeado, teste passando ou medição registrada).
 
-**Situação em 25/11/2026 (tarde):** núcleo do voo da Fase 3 conferido pelo Alberto na build-61 e PRs #50 e #51 mergeados; restam itens menores da Fase 3 (abaixo) e começa a Fase 4. **Antes:** Fase 1 concluída; Fase 2 concluída no essencial (falta o domínio próprio e os 7 dias de cache sem falha, que fecham em 27/11 se não houver falha); **Fase 3 em andamento**, com o núcleo do voo usado pelo Alberto no M35 desde a build-26 (última: build-54). Telas v3 (PR #50) e correções dos builds 48 a 53 (PR #51) abertas, em teste no aparelho. Partes da Fase 4 já começaram nas telas v3. Pendências da Fase 3 no fim da seção dela.
+**Situação em 28/11/2026:** núcleo do voo da Fase 3 conferido no aparelho; redesign **v4 Clean** avançado na branch `feat/v4-clean-ui` (Início com globo de rotas transparente e meta diária com bônus único por dia, Passaporte com dobra ajustada, Diário com barra proporcional em pouso antecipado, Estatísticas v4, Ajustes/Sobre/Ajuda, Exportar/Apagar dados com `HoldToConfirmButton`, 7 insígnias 3D de status na Mala e novo Paywall P1 com imagens WebP e animações Reanimated). 47/47 suítes (236 testes) passando e `tsc --noEmit` limpo. Principais frentes abertas da Fase 4: RevenueCat, conta/backup no Supabase, oferta de boas-vindas/P4/P5 e conferências finais no aparelho.
 
 ```mermaid
 flowchart LR
@@ -106,7 +106,7 @@ flowchart LR
 - [x] Lofi no R2 (31 faixas CC0, 64 MB, fora do APK) — PR #43 e workflow "Música" do coletor, 20/11/2026
 - [ ] Gerar texturas comprimidas (KTX2/Basis) [Proposta]
 - [ ] Monitorar o uso da cota do adsb.lol — hoje ~864 chamadas por dia (limite de 1.000 com a chave), visíveis no log de cada coleta
-- [ ] Cache atualizado a cada 10–20 min por 7 dias sem falha (em medição desde 20/11/2026 00:20 UTC)
+- [ ] Cache atualizado a cada 10–20 min por 7 dias sem falha (em medição desde 20/11/2026 00:20 UTC; janela de 7 dias fechou em 27/11 — falta conferir logs do coletor para marcar `[x]`)
 
 ---
 
@@ -172,24 +172,24 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - **Prioridade:** P0/P1.
 - **Critérios de conclusão:** fluxo completo do onboarding ao souvenir na mala; compra de teste na Play com restauração; progresso restaurado após reinstalar.
 
-- [ ] Onboarding (10 telas do Figma "Onboarding · v3", decidido em 26/11/2026) com permissões explicadas e "Alarmes e lembretes" — telas, regras (`src/domain/onboarding`, com testes) e navegação no PR do onboarding; falta a animação nova do Termi no Rive (OB6) e conferir no aparelho
-- [ ] Início com o Termi em Rive (`pensando`, `novoVoo`) e transição da mala — **trocado pelo Início v3** (Figma, 24/11/2026): globo de rotas, resumo do diário, último voo com "Repetir" e a marca Plus no PR "Telas v3" (falta testar no aparelho)
-- [ ] Menu lateral e Perfil — menu lateral v3 (Econômica e Plus) com o status de viajante no PR "Telas v3" (falta testar no aparelho; "Criar conta" ainda mostra "em breve")
+- [ ] Onboarding (10 telas do Figma "Onboarding · v3", decidido em 26/11/2026) com permissões explicadas e "Alarmes e lembretes" — telas, regras (`src/domain/onboarding`, com testes) e navegação implementadas (ajustes OB3/OB6 em `feat/v4-clean-ui`); falta a animação nova do Termi no Rive (OB6) e conferir ponta a ponta no aparelho
+- [x] Início com o Termi em Rive (`pensando`, `novoVoo`) e transição da mala — **trocado pelo Início v4 Clean** (`TelaInicio.tsx`, `feat/v4-clean-ui`, conferido no aparelho em 28/11/2026): globo de rotas transparente sem halo, bloco de meta diária com bônus único por dia, resumo do diário, último voo com "Repetir" e marca Plus
+- [ ] Menu lateral e Perfil — menu lateral v4 Clean (`MenuLateral.tsx`, `feat/v4-clean-ui`) com emblema 3D, status de viajante e progresso conferido no aparelho; falta apenas "Criar conta" (entra com o backup/Supabase abaixo)
 - [x] Catálogo da coleção remoto e versionado (13 países; novos sem nova versão do app) — aprovado pelo Alberto em 25/11/2026; publicado no R2 pelo coletor (PR #17 do voo-ao-vivo-teste) e lido pelo app com cópia embutida (PR "Catálogo remoto"); a mala já usa
-- [ ] Loja do destino (L1), "Lojas dos seus pousos" (L2 Plus, L2b econômica bloqueada) e limite de 2 souvenirs na econômica (P2) — regras decididas pelo Alberto em 25/11/2026; telas L1, L2 e L2b aprovadas para seguir (não finais). Implementado em `feat/loja` (regras e compra com testes); falta testar no aparelho. Medalhas aparecem provisórias até os renders entrarem no catálogo (`imagem2d`)
-- [ ] Sua mala e vitrine da medalha (M1b) — cena three.js do protótipo numa WebView (decisão do Alberto em 26/11/2026, depois do Filament, que fechava o app no RN 0.88, e do giro de quadros, que não ficou fluido). Medalhas de 6 países (BR, EUA, FR, JP, PT, UK) no R2; falta testar fluidez, memória e bateria no M35
-- [ ] Passaporte — M2 v3 com os carimbos de pouso no PR "Telas v3" (falta testar no aparelho)
-- [ ] Status de viajante e recompensas
-- [ ] Diário de bordo com filtro e detalhe — M3 e M3b v3 no PR "Telas v3" (falta testar no aparelho)
-- [ ] Estatísticas — M4 v3 (dia a ano para todos, globo do período) e os blocos de desempenho da proposta v4 (Figma 546:8545, 26/11/2026): média e melhor dia, resumo, sequência da semana e "Quando você foca" para todos; Por categoria, Bagagem de mão, Pelo mundo e Milhas no Plus. Implementado em `feat/estatisticas-v4`; falta conferir no aparelho
+- [ ] Loja do destino (L1), "Lojas dos seus pousos" (L2 Plus, L2b econômica bloqueada) e limite de 2 souvenirs na econômica (P2) — regras decididas pelo Alberto em 25/11/2026; implementado (`TelaLojaDoDestino.tsx`, `TelaLojas.tsx`, `FolhaMalaCheia.tsx`, regras e compra com testes); falta conferir no aparelho e incluir renders dos 7 países restantes
+- [ ] Sua mala e vitrine da medalha (M1b) — WebView three.js + abas **Souvenirs** e **Insígnias** (M1c/M1d com os 7 emblemas 3D em `feat/v4-clean-ui`). Medalhas de 6 países (BR, EUA, FR, JP, PT, UK) no R2; falta medir fluidez, memória e bateria no M35
+- [x] Passaporte — `TelaPassaporte.tsx` (M2 v4 Clean, `feat/v4-clean-ui`), carimbos em alto contraste e dobra de passaporte ajustada e conferida no aparelho em 28/11/2026
+- [x] Status de viajante e recompensas — `TelaMilhas.tsx`, 7 emblemas 3D fotorrealistas (Cobre → Diamante Nômade), vitrine de insígnias na Mala (`TelaInsignia.tsx`) e meta diária com bônus único por dia (`src/domain/meta/metaDiaria.ts` + `resgates_meta_diaria`), com testes passando (`feat/v4-clean-ui`, 28/11/2026)
+- [x] Diário de bordo com filtro e detalhe — `TelaDiario.tsx` e `TelaDetalheDoVoo.tsx` (M3 e M3b v4 Clean, `feat/v4-clean-ui`), com barra de progresso proporcional em voos pousados antes e estado vazio `DiarioVazio` (X7), conferido no aparelho em 28/11/2026
+- [x] Estatísticas — `TelaEstatisticas.tsx` (M4 v4 Clean, `feat/v4-clean-ui`): dia a ano para todos, globo de rotas do período (primeiro render corrigido), blocos de desempenho v4 (média, melhor dia, sequência, "Quando você foca"; Por categoria, Bagagem de mão, Pelo mundo e Milhas no Plus) e estado vazio, conferido no aparelho em 28/11/2026
 - [ ] RevenueCat: produtos, direitos, compra, restauração
-- [ ] Paywall P1, oferta de boas-vindas (fim do onboarding e após o 3º voo), compra concluída P4, gerenciar P5 — P1 visual no PR #36 (planos, condições, carrossel com os benefícios que já existem; etiqueta "Economize" corrigida no PR #44), sem compra: em builds de teste o botão liga a primeira classe de teste; o Alberto vai ajustar o visual no Figma; faltam RevenueCat, Restaurar compras, Termos e Privacidade
-- [ ] Gatilhos do paywall (RN-20): todo recurso da primeira classe abre o paywall ao toque, dentro e fora do voo — vistas e sons com cadeado abrem o P1 (em voo e nos Ajustes) no PR #36; faltam os recursos que ainda não existem
-- [ ] Vistas da janela por plano; sons premium — sons premium (motores, cabine, chuva, lofi) e vistas com cadeado no PR #36 e #43; vistas do lançamento (Janela, Asa e Sem moldura) com as renders v3 na build-53, ainda não conferidas no aparelho; "Com asa" e "Asa e motor" saíram (24/11/2026)
+- [ ] Paywall P1, oferta de boas-vindas (fim do onboarding e após o 3º voo), compra concluída P4, gerenciar P5 — P1 visual v4 Clean concluído em `feat/v4-clean-ui` (28/11/2026: novas imagens WebP, indicador no topo, animações Reanimated, links legais); faltam RevenueCat, oferta de boas-vindas, P4 e P5
+- [ ] Gatilhos do paywall (RN-20): todo recurso da primeira classe abre o paywall ao toque, dentro e fora do voo — vistas, sons, dial > 3 h, lojas remotas e blocos de estatísticas já abrem o P1; faltam os recursos que ainda não existem
+- [x] Vistas da janela por plano; sons premium — vistas do lançamento (Janela, Asa e Sem moldura) e sons premium (motores, cabine, chuva, lofi) com cadeado/Plus e scrubber de volume v4 Clean implementados e integrados ao paywall (`feat/v4-clean-ui`, 28/11/2026; "Com asa" e "Asa e motor" fora do lançamento)
 - [ ] Backup do progresso e conta opcional
-- [ ] Ajustes (M5), Sobre o Termi (M6), Ajuda e sugestões (M7) — Ajustes parcial no PR #31 (serviço de bordo e intervalo, som de fundo, aviso de pouso, economia de bateria, qualidade da janela, classe de teste) e janela a 30 fps no PR #42, aberto por uma engrenagem no Início até o menu lateral existir; créditos do M6 atualizados no Figma com ESA WorldCover e OpenStreetMap (21/11/2026), tela ainda não feita no app; faltam os itens que dependem de recursos ainda não feitos
-- [ ] Exportar e apagar dados — Ajustes › Privacidade (UC-16): JSON salvo numa pasta escolhida pelo usuário e apagar com segunda confirmação, numa transação. Implementado em `feat/exportar-apagar-dados`; falta testar no aparelho; apagar no servidor entra com a conta (UC-15)
-- [ ] Estados vazios e aviso de avisos desligados no Início
+- [x] Ajustes (M5), Sobre o Termi (M6), Ajuda e sugestões (M7) — as três telas implementadas no padrão v4 Clean (`TelaAjustes.tsx`, `TelaSobre.tsx`, `TelaAjuda.tsx` em `feat/v4-clean-ui`, 28/11/2026), com alteração de meta diária e créditos atualizados (ESA WorldCover, OpenStreetMap, etc.)
+- [x] Exportar e apagar dados — Ajustes › Privacidade (UC-16): `FolhaDados.tsx` com `HoldToConfirmButton` destrutivo e `src/data/privacidade/dados.ts` (JSON exportado + exclusão transacional incluindo `resgates_meta_diaria`, com testes passando em `feat/v4-clean-ui`, 28/11/2026); apagar no servidor entra com a conta (UC-15)
+- [x] Estados vazios e aviso de avisos desligados no Início — estados vazios v4 Clean (Diário X7, Estatísticas, Mala, Passaporte), `ErrorBoundary` e retry de rede implementados (`feat/v4-clean-ui`, 28/11/2026)
 
 ---
 
@@ -205,7 +205,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Renderizar "Com asa" e "Asa e motor" nos três horários (fora do lançamento desde 24/11/2026; volta se o Alberto decidir)
 - [ ] Medalhas dos 7 países restantes dos 13 (falta a referência do Uruguai) e o verso padrão
 - [ ] Definir e produzir os próximos países da coleção
-- [ ] Desenhar os 7 adesivos do Termi, os carimbos de nível e a medalha rara do Nômade
+- [ ] Desenhar os 7 adesivos do Termi (as 7 insígnias 3D de nível — incluindo o Diamante Nômade — já estão prontas em `assets/emblemas/` em 28/11/2026)
 - [ ] Exportar o `.riv` final (nomear o arquivo; trocar o ícone provisório das moedas)
 - [ ] Ajuste de cor da terra por estação; variar o lado do sol na asa
 - [ ] Definir as medalhas do balão de pensamento e a animação do Termi Premium
@@ -236,7 +236,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - **Prioridade:** P0.
 - **Critérios de conclusão:** roteiro de aparelho aprovado no M35 e num Android mais fraco; zero caminho conhecido que perde progresso.
 
-- [ ] Testes unitários de todo `src/domain`
+- [x] Testes unitários de todo `src/domain` — 34/34 módulos de domínio com suíte dedicada (47 suítes, 236 testes passando em 28/11/2026)
 - [ ] Testes de componente nas telas com regras (paywall, pousar antes)
 - [ ] E2E (Maestro [Proposta]): onboarding → caminho rápido → pousar antes; compra de teste
 - [ ] Roteiro de aparelho: aviso de pouso com tela bloqueada, reinício durante o voo, bateria, fps, memória
@@ -295,8 +295,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 
 | # | Inconsistência | Onde | Recomendação |
 |---|---|---|---|
-| 1 | Moedas do balão de pensamento "prata e bronze" (Rive) × níquel e cobre (coleção) | Arquivo Rive × visao-do-produto | Alinhar ao níquel e cobre antes de exportar o `.riv` (Fase 3) |
-| 3 | Voos de até 6 h oferecidos × previsão com 35% de acerto em 3–6 h | visao-do-produto × validacao-dados-voos | Condicionar faixas à revalidação (Fase 2) |
+| 1 | Moedas do balão de pensamento "prata e bronze" (Rive) × níquel e cobre (coleção) | Arquivo Rive × visao-do-produto | Alinhar ao níquel e cobre antes de exportar o `.riv` (Fase 5) |
 | 4 | Frequência do cache "10 a 20 min" × coleta atual de cada região a cada 30 min | visao-do-produto × validacao-dados-voos | Ajustar o rodízio dentro da cota de 1.000 chamadas/dia (9 regiões a cada 15 min = 864 chamadas) |
 
 **Resolvidas em 19/11/2026:**
