@@ -17,9 +17,6 @@ import { t } from '@/i18n';
 import { cancelarAvisos } from '@/services/avisos';
 import { useClasse } from '@/services/compras';
 
-const DESTRUTIVO = '#F05252';
-const DESTRUTIVO_FUNDO = 'rgba(240, 82, 82, 0.14)';
-
 /** Chaves do aparelho ligadas ao voo em andamento (as preferências ficam). */
 const CHAVES_DO_VOO = ['voo.continuarAtePouso', 'servico.voltouAoFoco'];
 
@@ -150,17 +147,17 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
             style={({ pressed }) => [styles.linha, pressed && { opacity: 0.78 }]}
           >
             <View style={[styles.iconeWrap, styles.iconeDestrutivo]}>
-              <Icon name="excluir" size={18} color={DESTRUTIVO} />
+              <Icon name="excluir" size={18} color={color.status.destructive} />
             </View>
             <View style={{ flex: 1, gap: space[2] }}>
-              <Text variant="Body/Large Medium 16" style={[styles.tituloLinha, { color: DESTRUTIVO }]}>
+              <Text variant="Body/Large Medium 16" style={[styles.tituloLinha, { color: color.status.destructive }]}>
                 {t('dados.apagar')}
               </Text>
               <Text variant="Caption/Regular 12" tone="tertiary">
                 {t('dados.apagarDescricao')}
               </Text>
             </View>
-            <Icon name="chevronRight" size={16} color={DESTRUTIVO} />
+            <Icon name="chevronRight" size={16} color={color.status.destructive} />
           </Pressable>
         </View>
       </View>
@@ -189,7 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconeDestrutivo: {
-    backgroundColor: DESTRUTIVO_FUNDO,
+    backgroundColor: color.status.destructiveContainer,
   },
   tituloLinha: { fontSize: 15, lineHeight: 20, fontWeight: '500' },
   divisor: { height: StyleSheet.hairlineWidth, backgroundColor: color.border.subtle },

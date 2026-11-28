@@ -43,7 +43,14 @@ export const palette = {
   'yellow/a10': 'rgba(255,198,41,0.10)',
   'yellow/a14': 'rgba(255,198,41,0.14)',
   'yellow/a20': 'rgba(255,198,41,0.20)',
+  'yellow/a24': 'rgba(255,198,41,0.24)',
   'green/a14': 'rgba(68,206,50,0.14)',
+  'green/a30': 'rgba(68,206,50,0.30)',
+  'red/500': '#F05252',
+  'red/600': '#DF3B3F',
+  'red/700': '#A42327',
+  'red/a14': 'rgba(240,82,82,0.14)',
+  'ink/820': '#1E1C23',
   'orange-intl/a05': 'rgba(244,74,34,0.05)',
   'orange-intl/a08': 'rgba(219,70,35,0.08)',
   /** Papel físico marfim quente (03 Cartão de embarque, 05 Pouso, M2 Passaporte). */
@@ -81,6 +88,7 @@ export const color = {
     inverse: p['white/100'], // knob, progresso inativo
     card: p['white/a05'], // card v4 Clean sem borda externa
     cardMuted: p['white/a03'], // card recuado (itens já conquistados)
+    recessed: p['ink/900'], // bloco tonal recuado dentro de bottom sheets (sem borda)
     paper: p['paper/ivory'], // material físico marfim (embarque, pouso, passaporte)
   },
   accent: {
@@ -88,6 +96,7 @@ export const color = {
     subtle: p['yellow/900'], // fundo de selos
     container: p['yellow/a10'], // fundo suave de opção/plano selecionado
     badge: p['yellow/a14'], // pílula Plus e badges quentes
+    scrubberFill: p['yellow/a24'], // preenchimento ativo do slider tátil de 42dp
     on: p['brown/950'], // conteúdo sobre o amarelo
   },
   /** Laranja do Termi: personagem, marca e ícones de voo. Nunca para avisos. */
@@ -100,6 +109,11 @@ export const color = {
     /** Fundo da etiqueta "Pousou" e "Radar ao vivo": verde a 14%. */
     successSubtle: p['green/a14'],
     successContainer: p['green/a14'],
+    successBorder: p['green/a30'],
+    destructive: p['red/500'],
+    destructiveContainer: p['red/a14'],
+    destructiveBase: p['red/700'],
+    destructiveFill: p['red/600'],
   },
   text: {
     primary: p['white/100'],

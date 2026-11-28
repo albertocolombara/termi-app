@@ -27,8 +27,6 @@ import { motion } from './motion';
 import { Text } from './Text';
 import { color as C, radius, space } from './tokens';
 
-const DESTRUTIVO_BASE = '#A42327';
-const DESTRUTIVO_FILL = '#DF3B3F';
 const HOLD_DURATION_MS = 1500;
 const RELEASE_DURATION_MS = 200;
 
@@ -184,13 +182,13 @@ const styles = StyleSheet.create({
   base: {
     minHeight: 50,
     borderRadius: radius.cta,
-    backgroundColor: DESTRUTIVO_BASE,
+    backgroundColor: C.status.destructiveBase,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },
   fill: {
-    backgroundColor: DESTRUTIVO_FILL,
+    backgroundColor: C.status.destructiveFill,
     alignItems: 'flex-end',
   },
   fillBorda: {
