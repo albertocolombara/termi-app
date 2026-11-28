@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import Animated, { cubicBezier } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCarimbos, useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useCarimbos, useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
 import { resumoDoDiario } from '@/domain/historico/historico';
 import { color, radius, screenGutter, space, Text, TopBar } from '@/ds';
 import { t } from '@/i18n';
@@ -28,15 +28,16 @@ export function TelaPassaporte() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const carimbos = useCarimbos().data ?? [];
-  const milhas = resumoDoDiario(useVoosEncerrados().data ?? []).milhas;
+  const milhas = resumoDoDiario(useVoosEncerrados().data ?? []).milhas + (useContagens().data?.milhasBonus ?? 0);
   const paises = new Set(carimbos.map((c) => c.pais).filter(Boolean)).size;
   const [pagina, setPagina] = useState(0);
 
   const largura = width - screenGutter * 2;
+  const passoPagina = largura + space[12];
   const paginas: (typeof carimbos)[] = [];
   for (let i = 0; i < Math.max(1, carimbos.length); i += POR_PAGINA) paginas.push(carimbos.slice(i, i + POR_PAGINA));
 
-  const aoRolar = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPagina(Math.round(e.nativeEvent.contentOffset.x / largura));
+  const aoRolar = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPagina(Math.round(e.nativeEvent.contentOffset.x / passoPagina));
 
   return (
     <ScrollView
@@ -58,7 +59,16 @@ export function TelaPassaporte() {
           </View>
         </View>
 
-        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={aoRolar} snapToInterval={largura} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: screenGutter }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={aoRolar}
+          snapToInterval={passoPagina}
+          snapToAlignment="start"
+          decelerationRate="fast"
+          disableIntervalMomentum
+          contentContainerStyle={{ paddingHorizontal: screenGutter, gap: space[12] }}
+        >
           {paginas.map((lista, n) => (
             <View key={n} style={[styles.pagina, { width: largura }]}>
               <View style={styles.cabecalhoDaPagina}>
