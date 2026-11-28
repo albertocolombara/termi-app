@@ -5,7 +5,7 @@
  */
 export type Plano = 'anual' | 'mensal' | 'vitalicio';
 
-export const PLANOS: readonly Plano[] = ['anual', 'mensal', 'vitalicio'];
+export const PLANOS: readonly Plano[] = ['mensal', 'anual', 'vitalicio'];
 
 /** Preço em centavos de real. */
 export const PRECO_CENTAVOS: Record<Plano, number> = { anual: 8990, mensal: 1490, vitalicio: 17990 };
