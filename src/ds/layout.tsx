@@ -151,7 +151,8 @@ export function BottomSheet({ visible, onClose, title, icone, headerRight, subti
   }, [visible, montada, alturaDaTela, deslocamento]);
 
   const pan = usePanGesture({
-    activeOffsetY: 10,
+    activeOffsetY: 8,
+    hitSlop: { top: 16, bottom: 20 },
     onActivate: () => {
       'worklet';
       contexto.set(deslocamento.get());
@@ -199,7 +200,7 @@ export function BottomSheet({ visible, onClose, title, icone, headerRight, subti
           >
             <View style={styles.sheetAbaixo} />
             <GestureDetector gesture={pan}>
-              <View style={{ gap: space[12] }}>
+              <View style={styles.handleArea}>
                 <View style={styles.handle} />
                 {title || headerRight || subtitle ? (
                   <View style={{ gap: space[4] }}>
@@ -266,10 +267,16 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.sheet,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: C.border.subtle,
-    paddingTop: space[12],
     paddingHorizontal: space[16],
-    gap: space[16],
+    gap: space[12],
     maxHeight: '94%',
+  },
+  handleArea: {
+    paddingTop: space[12],
+    paddingBottom: space[8],
+    minHeight: 36,
+    justifyContent: 'center',
+    gap: space[12],
   },
   sheetBody: { flexGrow: 0, flexShrink: 1 },
   // Continuação do fundo abaixo da borda inferior da tela.

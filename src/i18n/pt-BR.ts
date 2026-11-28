@@ -894,6 +894,7 @@ export const ptBR = {
     paraSouvenirs: 'para souvenirs',
     regra: 'Bônus da meta de {h}h · +{milhas} milhas e +${dolares} por hora',
     resgatar: 'Resgatar bônus',
+    resgatado: 'Bônus resgatado',
     fechar: 'Fechar',
   },
   comum: {
