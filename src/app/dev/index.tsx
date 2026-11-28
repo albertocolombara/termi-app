@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useOnboarding } from '@/data/preferencias/onboarding';
 import { ActionRow, color, screenGutter, space, ToggleRow, TopBar } from '@/ds';
+import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { t } from '@/i18n';
 import { useClasse, useTrocarClasseDeTeste } from '@/services/compras';
 
@@ -11,6 +14,9 @@ export default function FerramentasDev() {
   const insets = useSafeAreaInsets();
   const classe = useClasse();
   const trocarClasse = useTrocarClasseDeTeste();
+  const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
+  const [testandoMeta, setTestandoMeta] = useState(false);
+
   return (
     <ScrollView
       style={{ backgroundColor: color.bg.app }}
@@ -24,6 +30,12 @@ export default function FerramentasDev() {
           value={classe === 'primeira'}
           onChange={(v) => trocarClasse(v ? 'primeira' : 'economica')}
         />
+        <ActionRow
+          icon="confirmacao"
+          title="Bônus da meta diária"
+          description="Testar animação da recompensa (sem alterar saldo)"
+          onPress={() => setTestandoMeta(true)}
+        />
         <ActionRow icon="settings" title={t('dev.diagnostico')} description={t('dev.diagnosticoDescricao')} onPress={() => router.push('/dev/diagnostico')} />
         <ActionRow icon="settings" title={t('dev.designSystem')} description={t('dev.designSystemDescricao')} onPress={() => router.push('/dev/design-system')} />
         <ActionRow icon="windowView" title={t('dev.janela')} description={t('dev.janelaDescricao')} onPress={() => router.push('/dev/janela')} />
@@ -32,6 +44,14 @@ export default function FerramentasDev() {
         <ActionRow icon="help" title={t('dev.onboarding')} description={t('dev.onboardingDescricao')} onPress={() => router.push('/onboarding')} />
         <ActionRow icon="plane" title={t('dev.voos')} description={t('dev.voosDescricao')} onPress={() => router.push('/dev/voos')} />
       </View>
+
+      <FolhaMetaDiaria
+        visivel={testandoMeta}
+        metaH={metaDiariaH}
+        jaResgatado={false}
+        onResgatar={() => setTestandoMeta(false)}
+        onFechar={() => setTestandoMeta(false)}
+      />
     </ScrollView>
   );
 }
