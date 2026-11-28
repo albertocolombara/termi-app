@@ -884,6 +884,18 @@ export const ptBR = {
     vistaDoPlus: 'Vista do Plus',
     janelaAcessivel: 'Janela do avião ao vivo, com a asa',
   },
+  metaDiaria: {
+    hoje: 'Meta de hoje',
+    deHoras: 'de {h}h',
+    alcancada: 'Meta diária alcançada',
+    alcancadaAcessivel: 'Meta diária de {h} horas alcançada. Toque para ver o bônus.',
+    subtitulo: 'Você cumpriu sua meta de {h}h hoje. Pelo ritmo mantido, ganhou um bônus extra:',
+    milhasBonus: 'milhas bônus',
+    paraSouvenirs: 'para souvenirs',
+    regra: 'Bônus da meta de {h}h · +{milhas} milhas e +${dolares} por hora',
+    resgatar: 'Resgatar bônus',
+    fechar: 'Fechar',
+  },
   comum: {
     voltar: 'Voltar',
     /** Seta de voltar da barra do topo: o título é o nome da tela atual. */

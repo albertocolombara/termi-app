@@ -14,9 +14,16 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCatalogo } from '@/data/colecao/catalogo';
+import { useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useResgateDoDia, useResgatarMetaDiaria } from '@/data/meta/useMetaDiaria';
+import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSessaoEncerrada } from '@/data/sessoes/useSessaoEmAndamento';
 import { souvenirDoPais } from '@/domain/colecao/catalogo';
+import { estatisticas } from '@/domain/historico/estatisticas';
+import { chaveDoDia, metaDiariaAlcancada, recompensaDaMeta } from '@/domain/meta/metaDiaria';
 import { Button, Cauda, color, haptic, Icon, InfoBanner, radius, screenGutter, space, Text } from '@/ds';
+import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
+import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
 import { t } from '@/i18n';
 
 import { Carimbo } from './Carimbo';
@@ -30,8 +37,19 @@ export function TelaPouso({ id }: { id: string | undefined }) {
   const q = useSessaoEncerrada(id);
   const s = q.data;
   const catalogo = useCatalogo();
+  const voos = useVoosEncerrados();
+  const metaDiariaH = useOnboarding((st) => st.metaDiariaH);
   const [agora] = useState(() => Date.now());
+  const dia = chaveDoDia(agora);
+  const resgate = useResgateDoDia(dia);
+  const resgatar = useResgatarMetaDiaria();
+  const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
+  const abriuAutoMeta = useRef(false);
   const vibrouPouso = useRef(false);
+
+  const hojeStats = estatisticas(voos.data ?? [], 'dia', agora);
+  const metaAlcancada = metaDiariaAlcancada(hojeStats.minutos, metaDiariaH);
+  const jaResgatado = !!resgate.data;
 
   useEffect(() => {
     if (s?.resultado === 'pousou' && !vibrouPouso.current) {
@@ -39,6 +57,21 @@ export function TelaPouso({ id }: { id: string | undefined }) {
       haptic.sucesso();
     }
   }, [s?.resultado]);
+
+  useEffect(() => {
+    if (!abriuAutoMeta.current && s && voos.isSuccess && resgate.isSuccess && metaAlcancada && !jaResgatado) {
+      abriuAutoMeta.current = true;
+      setFolhaMetaAberta(true);
+    }
+  }, [s, voos.isSuccess, resgate.isSuccess, metaAlcancada, jaResgatado]);
+
+  const handleResgatarMeta = () => {
+    const r = recompensaDaMeta(metaDiariaH);
+    resgatar.mutate(
+      { dia, metaH: r.metaH, milhas: r.milhas, dolares: r.dolares, quando: Date.now() },
+      { onSettled: () => setFolhaMetaAberta(false) },
+    );
+  };
 
   if (!s) {
     return (
@@ -138,6 +171,15 @@ export function TelaPouso({ id }: { id: string | undefined }) {
             <Icon name="chevronRight" size={14} color={color.text.tertiary} />
           </View>
         </Pressable>
+
+        {metaAlcancada ? (
+          <MetaDiariaBloco
+            metaH={metaDiariaH}
+            minutosHoje={hojeStats.minutos}
+            alcancada
+            onAbrirFolha={() => setFolhaMetaAberta(true)}
+          />
+        ) : null}
       </View>
 
       <View style={{ gap: space[4] }}>
@@ -156,6 +198,15 @@ export function TelaPouso({ id }: { id: string | undefined }) {
           </>
         )}
       </View>
+
+      <FolhaMetaDiaria
+        visivel={folhaMetaAberta}
+        metaH={metaDiariaH}
+        jaResgatado={jaResgatado}
+        resgatando={resgatar.isPending}
+        onResgatar={handleResgatarMeta}
+        onFechar={() => setFolhaMetaAberta(false)}
+      />
     </ScrollView>
   );
 }

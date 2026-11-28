@@ -10,7 +10,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
 import { resumoDoDiario } from '@/domain/historico/historico';
 import { progressaoDeNiveis, statusDeViajante, type EtapaDaProgressao } from '@/domain/status/niveis';
 import { color, Icon, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
@@ -23,7 +23,8 @@ const numero = (n: number) => n.toLocaleString('pt-BR');
 export function TelaMilhas() {
   const insets = useSafeAreaInsets();
   const voos = useVoosEncerrados();
-  const milhas = resumoDoDiario(voos.data ?? []).milhas;
+  const contagens = useContagens();
+  const milhas = resumoDoDiario(voos.data ?? []).milhas + (contagens.data?.milhasBonus ?? 0);
   const status = statusDeViajante(milhas);
   const etapas = progressaoDeNiveis(milhas);
   const porcento = Math.round(status.progresso * 100);

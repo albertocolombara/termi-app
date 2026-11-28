@@ -106,7 +106,7 @@ export function SectionHeader({ title, icon = 'departures' }: { title: string; i
 export type BottomSheetProps = {
   visible: boolean;
   onClose: () => void;
-  title: string;
+  title?: string;
   /** Ícone à esquerda do título (Figma v3: folha do serviço de bordo). */
   icone?: React.ReactNode;
   /** Elemento à direita do título (ex.: pílula "Mudo", "Editar", "Radar ao vivo"). */
@@ -201,22 +201,26 @@ export function BottomSheet({ visible, onClose, title, icone, headerRight, subti
             <GestureDetector gesture={pan}>
               <View style={{ gap: space[12] }}>
                 <View style={styles.handle} />
-                <View style={{ gap: space[4] }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[12] }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[12], flex: 1 }}>
-                      {icone}
-                      <Text variant="Heading/Sheet 22" accessibilityRole="header" style={{ flexShrink: 1 }}>
-                        {title}
-                      </Text>
+                {title || headerRight || subtitle ? (
+                  <View style={{ gap: space[4] }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[12] }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[12], flex: 1 }}>
+                        {icone}
+                        {title ? (
+                          <Text variant="Heading/Sheet 22" accessibilityRole="header" style={{ flexShrink: 1 }}>
+                            {title}
+                          </Text>
+                        ) : null}
+                      </View>
+                      {headerRight}
                     </View>
-                    {headerRight}
+                    {subtitle ? (
+                      <Text variant="Body/Medium 14" tone="tertiary">
+                        {subtitle}
+                      </Text>
+                    ) : null}
                   </View>
-                  {subtitle ? (
-                    <Text variant="Body/Medium 14" tone="tertiary">
-                      {subtitle}
-                    </Text>
-                  ) : null}
-                </View>
+                ) : null}
               </View>
             </GestureDetector>
             {children ? (

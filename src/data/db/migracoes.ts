@@ -84,6 +84,19 @@ export const MIGRACOES: Migracao[] = [
       );
     `,
   },
+  {
+    versao: 2,
+    descricao: 'Resgates únicos por dia do bônus da meta diária',
+    sql: `
+      CREATE TABLE resgates_meta_diaria (
+        dia TEXT PRIMARY KEY NOT NULL,          -- YYYY-MM-DD (data local)
+        meta_h INTEGER NOT NULL,
+        milhas INTEGER NOT NULL,
+        dolares INTEGER NOT NULL,
+        resgatado_em INTEGER NOT NULL           -- ms
+      );
+    `,
+  },
 ];
 
 /** Interface mínima do banco, para testar as migrações sem o módulo nativo. */

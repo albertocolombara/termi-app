@@ -36,7 +36,9 @@ export type PedidoDeCompra = {
 export async function comprarSouvenir(db: BancoDaLoja, p: PedidoDeCompra): Promise<SituacaoDaCompra> {
   let resultado: SituacaoDaCompra = { tipo: 'pode' };
   await db.withExclusiveTransactionAsync(async (txn) => {
-    const s = await txn.getFirstAsync<{ saldo: number | null }>('SELECT SUM(valor) AS saldo FROM lancamentos');
+    const s = await txn.getFirstAsync<{ saldo: number | null }>(
+      'SELECT COALESCE((SELECT SUM(valor) FROM lancamentos), 0) + COALESCE((SELECT SUM(dolares) FROM resgates_meta_diaria), 0) AS saldo',
+    );
     const mala = await txn.getAllAsync<{ souvenir_id: string }>('SELECT souvenir_id FROM souvenirs_na_mala');
     resultado = situacaoDaCompra({
       souvenir: { id: p.souvenirId, preco: p.preco },

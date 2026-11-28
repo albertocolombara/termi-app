@@ -65,16 +65,22 @@ function daLinha(l: Linha): VooComServico {
   };
 }
 
-export type Contagens = { saldo: number; carimbos: number; souvenirs: number };
+export type Contagens = { saldo: number; carimbos: number; souvenirs: number; milhasBonus: number };
 
-/** Saldo (soma dos lançamentos, nunca um número solto), carimbos e souvenirs na mala. */
+/** Saldo (soma dos lançamentos + bônus de meta diária), milhas bônus, carimbos e souvenirs na mala. */
 export async function contagens(db: BancoDeLeitura): Promise<Contagens> {
-  const l = await db.getFirstAsync<{ saldo: number | null; carimbos: number; souvenirs: number }>(
-    `SELECT (SELECT SUM(valor) FROM lancamentos) AS saldo,
+  const l = await db.getFirstAsync<{ saldo: number | null; milhas_bonus: number | null; carimbos: number; souvenirs: number }>(
+    `SELECT COALESCE((SELECT SUM(valor) FROM lancamentos), 0) + COALESCE((SELECT SUM(dolares) FROM resgates_meta_diaria), 0) AS saldo,
+            COALESCE((SELECT SUM(milhas) FROM resgates_meta_diaria), 0) AS milhas_bonus,
             (SELECT COUNT(*) FROM carimbos WHERE sessao_id IS NOT NULL) AS carimbos,
             (SELECT COUNT(*) FROM souvenirs_na_mala) AS souvenirs`,
   );
-  return { saldo: l?.saldo ?? 0, carimbos: l?.carimbos ?? 0, souvenirs: l?.souvenirs ?? 0 };
+  return {
+    saldo: l?.saldo ?? 0,
+    carimbos: l?.carimbos ?? 0,
+    souvenirs: l?.souvenirs ?? 0,
+    milhasBonus: l?.milhas_bonus ?? 0,
+  };
 }
 
 export type CarimboGravado = { id: string; aeroporto: string | null; cidade: string | null; pais: string | null; data: number };

@@ -22,6 +22,7 @@ export const TABELAS_DO_PROGRESSO = [
   'carimbos',
   'souvenirs_na_mala',
   'lancamentos',
+  'resgates_meta_diaria',
   'sessoes',
 ] as const;
 

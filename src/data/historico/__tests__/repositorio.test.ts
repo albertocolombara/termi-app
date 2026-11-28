@@ -39,6 +39,11 @@ describe('repositório do histórico', () => {
   });
 
   it('saldo e contagens começam em zero', async () => {
-    expect(await contagens(bancoFalso([], { saldo: null, carimbos: 0, souvenirs: 0 }))).toEqual({ saldo: 0, carimbos: 0, souvenirs: 0 });
+    expect(await contagens(bancoFalso([], { saldo: null, milhas_bonus: null, carimbos: 0, souvenirs: 0 }))).toEqual({
+      saldo: 0,
+      carimbos: 0,
+      souvenirs: 0,
+      milhasBonus: 0,
+    });
   });
 });

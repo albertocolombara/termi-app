@@ -13,11 +13,15 @@ import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useResgateDoDia, useResgatarMetaDiaria } from '@/data/meta/useMetaDiaria';
 import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
 import { estatisticas } from '@/domain/historico/estatisticas';
 import { resumoDoDiario, rotasVoadas } from '@/domain/historico/historico';
+import { chaveDoDia, metaDiariaAlcancada, recompensaDaMeta } from '@/domain/meta/metaDiaria';
 import { Avatar, Button, color, Icon, Plus, radius, screenGutter, space, Text } from '@/ds';
+import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
+import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
 import { GloboDeRotas } from '@/globo-rotas/GloboDeRotas';
 import { statusDeViajante } from '@/domain/status/niveis';
 import { t } from '@/i18n';
@@ -55,13 +59,25 @@ export function TelaInicio() {
 
   const lista = voos.data ?? [];
   const resumo = resumoDoDiario(lista);
+  const milhasTotais = resumo.milhas + (contagens.data?.milhasBonus ?? 0);
   const rotas = rotasVoadas(lista);
   const hojeStats = estatisticas(lista, 'dia', agora);
   const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
-  const metaMin = metaDiariaH * 60;
-  const progressoMeta = metaMin > 0 ? Math.min(1, hojeStats.minutos / metaMin) : 0;
+  const metaAlcancada = metaDiariaAlcancada(hojeStats.minutos, metaDiariaH);
+  const dia = chaveDoDia(agora);
+  const resgate = useResgateDoDia(dia);
+  const resgatar = useResgatarMetaDiaria();
+  const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
   const ultimo = lista[0];
   const semHistorico = voos.isSuccess && lista.length === 0;
+
+  const handleResgatarMeta = () => {
+    const r = recompensaDaMeta(metaDiariaH);
+    resgatar.mutate(
+      { dia, metaH: r.metaH, milhas: r.milhas, dolares: r.dolares, quando: Date.now() },
+      { onSettled: () => setFolhaMetaAberta(false) },
+    );
+  };
 
   return (
     <View style={[styles.tela, { paddingTop: insets.top + space[6], paddingBottom: insets.bottom + space[24] }]}>
@@ -81,7 +97,7 @@ export function TelaInicio() {
                 {saudacao(agora)}
               </Text>
               <Text variant="Body/Large Medium 16" style={{ lineHeight: 22 }}>
-                {statusDeViajante(resumo.milhas).atual.nome}
+                {statusDeViajante(milhasTotais).atual.nome}
               </Text>
             </View>
           </Pressable>
@@ -165,19 +181,13 @@ export function TelaInicio() {
             </Text>
           </View>
         ) : (
-          /* Meta de hoje (Figma I1 · Opção 1) */
-          <View style={styles.metaHoje}>
-            <View style={styles.metaLinha}>
-              <Text variant="Caption/Regular 12" tone="tertiary">Meta de hoje</Text>
-              <View style={styles.resumoPar}>
-                <Text variant="Caption/Strong 12" style={{ fontSize: 12.5 }}>{duracaoTotal(hojeStats.minutos)}</Text>
-                <Text variant="Caption/Regular 12" tone="tertiary">{`de ${metaDiariaH}h`}</Text>
-              </View>
-            </View>
-            <View style={styles.metaTrilho}>
-              <View style={[styles.metaBarra, { width: `${Math.round(progressoMeta * 100)}%` }]} />
-            </View>
-          </View>
+          /* Meta de hoje / Meta diária alcançada (Figma I1 / I1b) */
+          <MetaDiariaBloco
+            metaH={metaDiariaH}
+            minutosHoje={hojeStats.minutos}
+            alcancada={metaAlcancada}
+            onAbrirFolha={() => setFolhaMetaAberta(true)}
+          />
         )}
 
         {avisos.desligados || avisos.atrasados ? <AvisosDesligados atrasados={avisos.atrasados} onAtivar={avisos.ativar} /> : null}
@@ -231,9 +241,18 @@ export function TelaInicio() {
         visivel={menuAberto}
         onFechar={() => setMenuAberto(false)}
         classe={classe}
-        milhas={resumo.milhas}
+        milhas={milhasTotais}
         souvenirs={contagens.data?.souvenirs ?? 0}
         carimbos={contagens.data?.carimbos ?? 0}
+      />
+
+      <FolhaMetaDiaria
+        visivel={folhaMetaAberta}
+        metaH={metaDiariaH}
+        jaResgatado={!!resgate.data}
+        resgatando={resgatar.isPending}
+        onResgatar={handleResgatarMeta}
+        onFechar={() => setFolhaMetaAberta(false)}
       />
     </View>
   );
@@ -298,10 +317,6 @@ const styles = StyleSheet.create({
   resumoPar: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   diarioLink: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   areaDoGlobo: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  metaHoje: { gap: space[8] },
-  metaLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  metaTrilho: { height: 3, borderRadius: radius.full, backgroundColor: color.surface.default, overflow: 'hidden' },
-  metaBarra: { height: '100%', borderRadius: radius.full, backgroundColor: color.accent.default },
   splitCta: { flexDirection: 'row', alignItems: 'center', gap: space[10] },
   botaoRapido: {
     flexDirection: 'row',
