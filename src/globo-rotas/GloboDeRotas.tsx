@@ -42,8 +42,8 @@ const RAD = Math.PI / 180;
 const TILT_PADRAO = 20 * RAD;
 const TILT_MAX = 70 * RAD;
 const ZOOM_MAX = 1.8;
-/** Raio do globo em relação ao menor lado da área (Figma: globo de ~330 px numa área de 412). */
-const RAIO_RELATIVO = 0.4;
+/** Raio do globo em relação ao menor lado da área (90% de diâmetro, com folga para os arcos elevados). */
+const RAIO_RELATIVO = 0.45;
 /** Faixas de latitude da grade de pontos. */
 const LINHAS = 230;
 /** Giro automático (rad/s) e espera depois do último toque. */
