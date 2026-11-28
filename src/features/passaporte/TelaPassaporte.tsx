@@ -33,11 +33,10 @@ export function TelaPassaporte() {
   const [pagina, setPagina] = useState(0);
 
   const largura = width - screenGutter * 2;
-  const passoPagina = largura + space[12];
   const paginas: (typeof carimbos)[] = [];
   for (let i = 0; i < Math.max(1, carimbos.length); i += POR_PAGINA) paginas.push(carimbos.slice(i, i + POR_PAGINA));
 
-  const aoRolar = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPagina(Math.round(e.nativeEvent.contentOffset.x / passoPagina));
+  const aoRolar = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPagina(Math.round(e.nativeEvent.contentOffset.x / largura));
 
   return (
     <ScrollView
@@ -63,14 +62,14 @@ export function TelaPassaporte() {
           horizontal
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={aoRolar}
-          snapToInterval={passoPagina}
+          snapToInterval={largura}
           snapToAlignment="start"
           decelerationRate="fast"
           disableIntervalMomentum
-          contentContainerStyle={{ paddingHorizontal: screenGutter, gap: space[12] }}
+          contentContainerStyle={{ paddingHorizontal: screenGutter }}
         >
           {paginas.map((lista, n) => (
-            <View key={n} style={[styles.pagina, { width: largura }]}>
+            <View key={n} style={[styles.pagina, n > 0 && styles.paginaSeguinte, { width: largura }]}>
               <View style={styles.cabecalhoDaPagina}>
                 <Text variant="Caption/Strong 12" tone="onPaper">
                   {t('passaporte.cabecalho')}
@@ -154,6 +153,10 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius.card,
     borderLeftWidth: 3,
     borderLeftColor: color.carimbo.bordaDoPapel,
+  },
+  paginaSeguinte: {
+    borderTopLeftRadius: radius.card,
+    borderBottomLeftRadius: radius.card,
   },
   cabecalhoDaPagina: {
     flexDirection: 'row',
