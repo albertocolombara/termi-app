@@ -15,7 +15,8 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue,
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { mostrarFerramentasDev } from '@/config/env';
-import { Avatar, BottomSheet, Button, color, fontFamily, Icon, Plus, radius, space, Text, type IconName } from '@/ds';
+import { BottomSheet, Button, color, fontFamily, Icon, Plus, radius, space, Text, type IconName } from '@/ds';
+import { EmblemaDeNivel } from '@/features/milhas/EmblemaDeNivel';
 import { motion, project, rubberband } from '@/ds/motion';
 import { statusDeViajante } from '@/domain/status/niveis';
 import { t } from '@/i18n';
@@ -114,7 +115,7 @@ export function MenuLateral({ visivel, onFechar, classe, milhas, souvenirs, cari
             {/* Perfil e status de viajante (Figma I1 · Menu lateral · Clean) */}
             <View style={{ gap: space[14] }}>
               <View style={styles.perfil}>
-                <Avatar tamanho="grande" />
+                <EmblemaDeNivel nivel={status.atual.id} tamanho={52} />
                 <View style={{ flex: 1, gap: space[2] }}>
                   <Text variant="Nav/Title 20">{status.atual.nome}</Text>
                   {plus ? (

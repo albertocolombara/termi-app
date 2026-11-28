@@ -16,6 +16,8 @@ import { progressaoDeNiveis, statusDeViajante, type EtapaDaProgressao } from '@/
 import { color, Icon, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
 import { t } from '@/i18n';
 
+import { EmblemaDeNivel } from './EmblemaDeNivel';
+
 const numero = (n: number) => n.toLocaleString('pt-BR');
 
 export function TelaMilhas() {
@@ -37,13 +39,16 @@ export function TelaMilhas() {
 
       {/* Onde a pessoa está agora */}
       <View style={styles.resumo}>
-        <View style={{ gap: space[2] }}>
-          <Text variant="Caption/Medium 12" tone="tertiary">
-            {t('milhas.statusAtual')}
-          </Text>
-          <Text variant="Heading/Screen 32" tone="accent" accessibilityRole="header">
-            {status.atual.nome}
-          </Text>
+        <View style={styles.resumoTopo}>
+          <EmblemaDeNivel nivel={status.atual.id} tamanho={68} />
+          <View style={{ flex: 1, gap: space[2] }}>
+            <Text variant="Caption/Medium 12" tone="tertiary">
+              {t('milhas.statusAtual')}
+            </Text>
+            <Text variant="Heading/Screen 32" tone="accent" accessibilityRole="header">
+              {status.atual.nome}
+            </Text>
+          </View>
         </View>
         <View style={{ gap: space[8] }}>
           <Text variant="Body/Small 13" tone="tertiary">
@@ -91,9 +96,7 @@ function Linha({ etapa }: { etapa: EtapaDaProgressao }) {
       accessible
       accessibilityLabel={`${nivel.nome}, ${t('milhas.aPartirDe', { milhas: numero(nivel.milhas) })}, ${detalhe}`}
     >
-      <View style={[styles.marca, atual && styles.marcaAtual, alcancado && styles.marcaAlcancada]}>
-        {alcancado || atual ? <Icon name="confirmacao" size={14} color={atual ? color.accent.on : color.accent.default} /> : null}
-      </View>
+      <EmblemaDeNivel nivel={nivel.id} tamanho={42} apagado={estado === 'futuro'} />
       <View style={{ flex: 1, gap: space[2] }}>
         <Text variant="Body/Large 16" tone={estado === 'futuro' ? 'tertiary' : 'primary'}>
           {nivel.nome}
@@ -112,12 +115,10 @@ function Linha({ etapa }: { etapa: EtapaDaProgressao }) {
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: color.bg.app },
   resumo: { gap: space[16], padding: space[20], borderRadius: radius.card, backgroundColor: color.surface.card },
+  resumoTopo: { flexDirection: 'row', alignItems: 'center', gap: space[14] },
   trilho: { height: 3, borderRadius: radius.full, backgroundColor: color.surface.default, overflow: 'hidden' },
   barra: { height: 3, borderRadius: radius.full, backgroundColor: color.accent.default },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: space[14], paddingVertical: space[12], paddingHorizontal: space[14], borderRadius: radius.lg, minHeight: 56 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingVertical: space[10], paddingHorizontal: space[12], borderRadius: radius.lg, minHeight: 60 },
   linhaAtual: { backgroundColor: color.surface.card },
-  marca: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: color.border.default, alignItems: 'center', justifyContent: 'center' },
-  marcaAlcancada: { borderColor: color.accent.default },
-  marcaAtual: { borderColor: color.accent.default, backgroundColor: color.accent.default },
   aviso: { flexDirection: 'row', alignItems: 'center', gap: space[6] },
 });
