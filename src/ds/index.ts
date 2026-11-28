@@ -3,6 +3,7 @@ export { haptic } from './haptics';
 export { Text, type TextProps } from './Text';
 export { Icon, PainelDePartidas, Suitcase, iconNames, type IconName, type IconProps } from './Icon';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
+export { HoldToConfirmButton, type HoldToConfirmButtonProps } from './HoldToConfirmButton';
 export {
   CategoriaFiltro,
   Checkbox,

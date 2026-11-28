@@ -19,4 +19,7 @@ export const haptic = {
   toque: () => rodar(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
   /** Marcos: pouso concluído e compra de souvenir confirmada. */
   sucesso: () => rodar(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
+  /** Ações destrutivas confirmadas (ex.: pousar agora, apagar dados). */
+  alerta: () => rodar(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)),
 };
+

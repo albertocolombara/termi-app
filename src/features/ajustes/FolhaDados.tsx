@@ -12,14 +12,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { apagarDados, exportarDados, nomeDoArquivo } from '@/data/privacidade/dados';
-import { BottomSheet, Button, color, haptic, Icon, InfoBanner, radius, space, Text } from '@/ds';
+import { BottomSheet, Button, color, HoldToConfirmButton, Icon, InfoBanner, radius, space, Text } from '@/ds';
 import { t } from '@/i18n';
 import { cancelarAvisos } from '@/services/avisos';
 import { useClasse } from '@/services/compras';
 
 const DESTRUTIVO = '#F05252';
 const DESTRUTIVO_FUNDO = 'rgba(240, 82, 82, 0.14)';
-const DESTRUTIVO_BOTAO = '#D9383A';
 
 /** Chaves do aparelho ligadas ao voo em andamento (as preferências ficam). */
 const CHAVES_DO_VOO = ['voo.continuarAtePouso', 'servico.voltouAoFoco'];
@@ -85,23 +84,16 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
         title={t('dados.confirmarTitulo')}
         subtitle={t('dados.confirmarTexto')}
         footer={
-          <View style={{ gap: space[4] }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: ocupado, busy: ocupado }}
-              disabled={ocupado}
-              onPress={() => {
-                haptic.toque();
-                apagar();
-              }}
-              style={({ pressed }) => [styles.botaoDestrutivo, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }, ocupado && { opacity: 0.6 }]}
-            >
-              {ocupado ? <ActivityIndicator size="small" color={color.text.primary} /> : <Icon name="excluir" size={16} color={color.text.primary} />}
-              <Text variant="Button/Label 16" style={{ color: color.text.primary }}>
-                {ocupado ? t('dados.apagando') : t('dados.apagarTudo')}
-              </Text>
-            </Pressable>
-            <Button variant="link" size="medium" label={t('dados.cancelar')} onPress={() => setEstado({ tipo: 'escolha' })} style={{ alignSelf: 'center' }} />
+          <View style={{ gap: space[8] }}>
+            <HoldToConfirmButton
+              icon="excluir"
+              label={t('dados.apagarTudo')}
+              holdingLabel={t('dados.segureParaApagar')}
+              loading={ocupado}
+              loadingLabel={t('dados.apagando')}
+              onConfirm={apagar}
+            />
+            <Button variant="secondary" size="medium" icon={null} label={t('dados.cancelar')} onPress={() => setEstado({ tipo: 'escolha' })} />
           </View>
         }
       >
@@ -179,7 +171,7 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
 const styles = StyleSheet.create({
   cartao: {
     borderRadius: radius.card,
-    backgroundColor: color.surface.card,
+    backgroundColor: color.bg.app,
     paddingHorizontal: space[14],
   },
   linha: {
@@ -199,16 +191,6 @@ const styles = StyleSheet.create({
   iconeDestrutivo: {
     backgroundColor: DESTRUTIVO_FUNDO,
   },
-  botaoDestrutivo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space[8],
-    minHeight: 50,
-    paddingHorizontal: space[20],
-    borderRadius: radius.cta,
-    backgroundColor: DESTRUTIVO_BOTAO,
-  },
   tituloLinha: { fontSize: 15, lineHeight: 20, fontWeight: '500' },
   divisor: { height: StyleSheet.hairlineWidth, backgroundColor: color.border.subtle },
   notaCard: {
@@ -217,6 +199,6 @@ const styles = StyleSheet.create({
     gap: space[10],
     padding: space[14],
     borderRadius: radius.card,
-    backgroundColor: color.surface.card,
+    backgroundColor: color.bg.app,
   },
 });

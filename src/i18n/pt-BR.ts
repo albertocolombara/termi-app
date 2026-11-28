@@ -289,6 +289,7 @@ export const ptBR = {
     ficam: 'Seus ajustes continuam. Se quiser guardar uma cópia, exporte antes.',
     assinatura: 'Apagar os dados não cancela a assinatura do Plus. Para cancelar, use o Google Play.',
     apagarTudo: 'Apagar tudo',
+    segureParaApagar: 'Segure para apagar…',
     apagando: 'Apagando…',
     erroApagar: 'Não deu para apagar agora. Nada foi apagado. Tente de novo.',
     cancelar: 'Cancelar',
@@ -428,6 +429,7 @@ export const ptBR = {
     nadaSePerde: 'Seu tempo de foco não se perde, e o voo fica no seu diário.',
     continuar: 'Continuar voando',
     pousarAgora: 'Pousar agora',
+    segureParaPousar: 'Segure para pousar…',
   },
   pouso: {
     cabecalho: '{voo} · {origem} → {destino}',
