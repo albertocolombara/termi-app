@@ -37,6 +37,7 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
   const { voo, motivo } = s;
   const destino = codigoDoLugar(voo.destino);
   const voado = (s.encerrouEm - s.embarcouEm) / 60_000;
+  const progressoVoo = pousou ? 1 : Math.min(0.95, Math.max(0.06, s.tempoEscolhidoMin > 0 ? s.minutosFoco / s.tempoEscolhidoMin : 0));
   const pausas = agendaDePausas(s.tempoEscolhidoMin, s.intervaloServico).filter((p) => p.inicioMin < voado);
   const minutosDePausa = pausas.reduce((soma, p) => soma + Math.max(0, Math.min(PAUSA_MAXIMA_MIN, voado - p.inicioMin)), 0);
   const temMotivo = !!(motivo.categoria || motivo.foco || motivo.tarefas.length);
@@ -76,8 +77,9 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
         <View style={styles.horarios}>
           <Horario rotulo={t('detalhe.embarque')} hora={horaLocal(s.embarcouEm)} onde={t('detalhe.ondeEQuando', { codigo: codigoDoLugar(voo.origem), data: dataRelativa(s.embarcouEm, agora) })} />
           <View style={styles.rotaLinha} pointerEvents="none">
-            <View style={[styles.rotaTraco, { backgroundColor: pousou ? color.accent.default : color.surface.strong }]} />
+            <View style={[styles.rotaTraco, { flex: progressoVoo, backgroundColor: pousou ? color.accent.default : color.text.tertiary }]} />
             <Icon name="plane" size={14} color={pousou ? color.accent.default : color.text.tertiary} />
+            {!pousou ? <View style={[styles.rotaTraco, { flex: 1 - progressoVoo, backgroundColor: color.surface.default }]} /> : null}
           </View>
           <Horario
             rotulo={pousou ? t('detalhe.pouso') : t('detalhe.fimDoVoo')}

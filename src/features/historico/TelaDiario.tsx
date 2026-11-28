@@ -141,6 +141,9 @@ function LinhaDoDiario({ voo, ultima }: { voo: VooDoDiario; ultima?: boolean }) 
   const antes = voo.resultado === 'pousou_antes';
   const rota = `${nomeDoLugar(voo.origem)} → ${nomeDoLugar(voo.destino)}`;
   const resultado = antes ? t('diario.pousouAntes') : t('diario.pousou');
+  const progressoPct = antes
+    ? Math.round(Math.min(0.95, Math.max(0.06, voo.tempoEscolhidoMin > 0 ? voo.minutosFoco / voo.tempoEscolhidoMin : 0)) * 100)
+    : 100;
   return (
     <Pressable
       accessibilityRole="button"
@@ -173,7 +176,7 @@ function LinhaDoDiario({ voo, ultima }: { voo: VooDoDiario; ultima?: boolean }) 
       <View style={{ alignItems: 'flex-end', gap: space[4], minWidth: 48 }}>
         <Text variant="Label/Medium 14" style={{ fontSize: 13 }}>{duracaoComMin(voo.minutosFoco)}</Text>
         <View style={styles.miniBarraTrilho}>
-          <View style={[styles.miniBarraFill, { width: antes ? '55%' : '100%', backgroundColor: antes ? color.text.tertiary : color.accent.default }]} />
+          <View style={[styles.miniBarraFill, { width: `${progressoPct}%`, backgroundColor: antes ? color.text.tertiary : color.accent.default }]} />
         </View>
       </View>
     </Pressable>
