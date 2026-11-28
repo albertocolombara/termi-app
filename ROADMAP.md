@@ -245,6 +245,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Métricas de produto sem SDK publicitário (ferramenta [Pendente])
 - [ ] Auditoria de acessibilidade (leitor de tela, contraste, reduzir movimento, fonte ampliada)
 - [ ] Revisão de permissões e de segredos
+- [ ] Validação de relógio local na meta diária (trava monotônica opcional): na v1 offline/single-player a virada da meta usa `00:00` local (`resgates_meta_diaria`, 1 resgate por `YYYY-MM-DD`), aceitando o trade-off de que alterar manualmente o relógio do aparelho permite burlar; opcionalmente adicionar trava leve contra retrocesso de data (`agora > ultimo_resgate_em`) sem quebrar o modo avião
 - [ ] Política de privacidade e termos de uso
 
 ---
@@ -284,6 +285,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Limite de 8 h, se houver demanda
 - [ ] Receptor ADS-B próprio; coletor em Cloudflare Workers
 - [ ] Voar com amigos no mesmo voo
+- [ ] Validação server-side de resgates da meta diária, saldo e sequência (com conta/backend Supabase) para impedir burla por alteração manual do relógio do aparelho antes de liberar recursos sociais/competitivos
 - [ ] "Voo de companhia" (não conta como foco)
 - [ ] Loja geral de colecionáveis
 
