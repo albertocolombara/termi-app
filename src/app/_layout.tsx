@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider } from 'expo-sqlite';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -9,7 +10,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { migrar } from '@/data/db/migracoes';
 import { queryClient } from '@/data/remote/queryClient';
-import { color } from '@/ds';
+import { Button, color, screenGutter, space, Suitcase, Text } from '@/ds';
+import { t } from '@/i18n';
 import { SomDoVoo } from '@/features/voo/SomDoVoo';
 import { mostrarFerramentasDev } from '@/config/env';
 import { configurarAvisos } from '@/services/avisos';
@@ -51,3 +53,37 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+/** Fallback global de erro de renderização do Expo Router: mantém o app recuperável sem tela branca/crash seco. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <View style={styles.erroTela}>
+      <View style={styles.erroCorpo}>
+        <Suitcase size={48} />
+        <Text variant="Heading/Sheet 22" style={{ textAlign: 'center' }} accessibilityRole="header">
+          {t('erroGlobal.titulo')}
+        </Text>
+        <Text variant="Body/Medium 14" tone="secondary" style={{ textAlign: 'center' }}>
+          {t('erroGlobal.texto')}
+        </Text>
+      </View>
+      <Button icon={null} label={t('embarque.tentarDeNovo')} onPress={retry} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  erroTela: {
+    flex: 1,
+    backgroundColor: color.bg.app,
+    paddingHorizontal: screenGutter,
+    paddingVertical: space[40],
+    justifyContent: 'space-between',
+  },
+  erroCorpo: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space[12],
+  },
+});

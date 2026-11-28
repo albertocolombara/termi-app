@@ -116,7 +116,11 @@ export function TelaTempoDeFoco() {
           {banner}
         </View>
         <View style={{ gap: space[4] }}>
-          <Button label={t('dial.encontrarVoos')} disabled={!podeSeguir} onPress={() => router.push('/voo/partidas')} />
+          {q.isError ? (
+            <Button variant="secondary" icon={null} label={t('embarque.tentarDeNovo')} loading={q.isFetching} onPress={() => q.refetch()} />
+          ) : (
+            <Button label={t('dial.encontrarVoos')} disabled={!podeSeguir} onPress={() => router.push('/voo/partidas')} />
+          )}
           {podeSeguir && maisProximo ? (
             <Button
               variant="link"

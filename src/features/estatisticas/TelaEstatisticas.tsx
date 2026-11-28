@@ -31,7 +31,7 @@ import { estatisticas, minutosCurtos } from '@/domain/historico/estatisticas';
 import type { Categoria } from '@/domain/sessao/motivo';
 import { statusDeViajante } from '@/domain/status/niveis';
 import { rotasVoadas, voosDoPeriodo, type Periodo } from '@/domain/historico/historico';
-import { color, Icon, Plus, radius, screenGutter, space, Text, TopBar, type IconName } from '@/ds';
+import { Button, color, Icon, Plus, radius, screenGutter, space, Text, TopBar, type IconName } from '@/ds';
 import { GloboDeRotas } from '@/globo-rotas/GloboDeRotas';
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useClasse } from '@/services/compras';
@@ -87,6 +87,40 @@ export function TelaEstatisticas() {
   const mundo = useMemo(() => (plus ? peloMundo(voos, periodo, agora) : EXEMPLO_MUNDO), [plus, voos, periodo, agora]);
   const milhas = useMemo(() => (plus ? milhasDoPeriodo(voos, periodo, agora) : EXEMPLO_MILHAS), [plus, voos, periodo, agora]);
   const maiorFaixa = Math.max(1, ...horario.faixas);
+  const vazio = q.isSuccess && voos.length === 0;
+
+  if (vazio) {
+    return (
+      <View style={styles.tela}>
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'space-between',
+            paddingTop: insets.top + space[6],
+            paddingBottom: insets.bottom + space[24],
+            paddingHorizontal: screenGutter,
+            gap: space[24],
+          }}
+        >
+          <View style={{ gap: space[24] }}>
+            <TopBar title={t('estatisticas.titulo')} onBack={() => router.back()} />
+            <View style={{ gap: space[12], paddingTop: space[24] }}>
+              <View style={styles.vazioIcone}>
+                <Icon name="stats" size={18} color={color.text.secondary} />
+              </View>
+              <Text variant="Heading/Sheet 22" accessibilityRole="header">
+                {t('estatisticas.vazioTitulo')}
+              </Text>
+              <Text variant="Body/Medium 14" tone="secondary">
+                {t('estatisticas.vazioTexto')}
+              </Text>
+            </View>
+          </View>
+          <Button label={t('diario.encontrarVoos')} onPress={() => router.push('/voo')} />
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -477,6 +511,14 @@ function LinhaSuica({ rotulo, valor, ultima }: { rotulo: string; valor: string; 
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: color.bg.app },
+  vazioIcone: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: color.surface.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   periodos: { flexDirection: 'row', gap: space[4], padding: space[4], borderRadius: radius.lg, backgroundColor: color.surface.sunken },
   periodo: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 36, borderRadius: radius.tile },
   periodoAtivo: { backgroundColor: color.surface.strong },

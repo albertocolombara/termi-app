@@ -1,5 +1,9 @@
 /** Textos em português (Brasil). Toda frase de interface sai daqui (CLAUDE.md §5). */
 export const ptBR = {
+  erroGlobal: {
+    titulo: 'Algo saiu do previsto',
+    texto: 'Seus voos e seu progresso continuam salvos neste aparelho.',
+  },
   inicio: {
     ferramentas: 'Ferramentas de desenvolvimento',
     novoVoo: 'Novo voo',
@@ -548,8 +552,8 @@ export const ptBR = {
     pousou: 'Pousou',
     pousouAntes: 'Pousou antes',
     nenhumNaCategoria: 'Nenhum voo nessa categoria ainda.',
-    vazioTitulo: 'Nenhum voo ainda',
-    vazioTexto: 'Cada voo fica registrado aqui: rota, companhia, tempo focado e o motivo da viagem. Inclusive os que não terminaram.',
+    vazioTitulo: 'Seu diário ainda está em branco',
+    vazioTexto: 'Cada voo concluído — ou pousado antes — aparece aqui com rota, companhia, duração e tarefas.',
     estaSemana: 'esta semana',
     voosRotulo: 'voos',
     carimbos: 'carimbos',
@@ -575,6 +579,8 @@ export const ptBR = {
   },
   estatisticas: {
     titulo: 'Estatísticas',
+    vazioTitulo: 'Suas estatísticas começam no primeiro voo',
+    vazioTexto: 'Assim que você concluir seu primeiro voo de foco, seu tempo, sequência diária e rotas no globo aparecem aqui.',
     dia: 'Dia',
     semana: 'Semana',
     mes: 'Mês',

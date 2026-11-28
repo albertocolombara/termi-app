@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVoosDisponiveis } from '@/data/voos/useVoos';
 import { temposProximos, voosElegiveis, TOLERANCIA_ELEGIVEL_MIN } from '@/domain/voos/elegibilidade';
 import { filtrarPorRegiao, filtrosDisponiveis, type FiltroDeRegiao } from '@/domain/voos/regioes';
-import { CabecalhoDoPainel, Chip, color, InfoBanner, LinhaDoPainel, screenGutter, SectionHeader, space, Text, TopBar } from '@/ds';
+import { Button, CabecalhoDoPainel, Chip, color, InfoBanner, LinhaDoPainel, screenGutter, SectionHeader, space, Text, TopBar } from '@/ds';
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
@@ -50,7 +50,13 @@ export function TelaPartidas() {
 
   let vazio = null;
   if (q.isPending) vazio = <InfoBanner type="live" title={t('dial.procurando')} />;
-  else if (q.isError) vazio = <InfoBanner message={t('dial.semInternet')} />;
+  else if (q.isError)
+    vazio = (
+      <View style={{ gap: space[12] }}>
+        <InfoBanner message={t('dial.semInternet')} />
+        <Button variant="secondary" size="medium" icon={null} label={t('embarque.tentarDeNovo')} loading={q.isFetching} onPress={() => q.refetch()} />
+      </View>
+    );
   else if (elegiveis.length === 0)
     vazio = (
       <View style={{ gap: space[12] }}>

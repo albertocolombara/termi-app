@@ -13,7 +13,7 @@ import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
 import { estatisticas } from '@/domain/historico/estatisticas';
 import { resumoDoDiario, voosDoPeriodo, voosPorDia, type VooDoDiario } from '@/domain/historico/historico';
 import { CATEGORIAS, type Categoria } from '@/domain/sessao/motivo';
-import { Button, Cauda, CategoriaTag, Chip, color, radius, screenGutter, space, Text, TopBar } from '@/ds';
+import { Button, Cauda, CategoriaTag, Chip, color, Icon, radius, screenGutter, space, Text, TopBar } from '@/ds';
 import { t, type ChaveDeTexto } from '@/i18n';
 
 import { duracao, duracaoTotal, horaLocal, nomeDoLugar } from '../voo/formato';
@@ -45,7 +45,7 @@ export function TelaDiario() {
             <TopBar title={t('diario.titulo')} onBack={() => router.back()} />
             <DiarioVazio carimbos={contagens.data?.carimbos ?? 0} />
           </View>
-          <Button variant="secondary" label={t('diario.encontrarVoos')} onPress={() => router.push('/voo')} />
+          <Button label={t('diario.encontrarVoos')} onPress={() => router.push('/voo')} />
         </ScrollView>
       </View>
     );
@@ -183,48 +183,76 @@ function LinhaDoDiario({ voo, ultima }: { voo: VooDoDiario; ultima?: boolean }) 
 /** "52 min" ou "1h 35min", como no diário do Figma. */
 const duracaoComMin = (min: number) => (min < 60 ? `${min} min` : duracaoTotal(min));
 
-/** X7: indicadores zerados, linhas de exemplo apagadas e a explicação. */
+/** X7 · Diário vazio (Figma v4 Clean · 887:5250): folha de papel marfim em branco, prévia silenciosa e convite editorial. */
 function DiarioVazio({ carimbos }: { carimbos: number }) {
   return (
-    <View style={{ gap: space[16] }}>
-      <View style={styles.indicadores}>
-        <Indicador valor="0 min" rotulo={t('diario.estaSemana')} />
-        <View style={styles.divisor} />
-        <Indicador valor="0" rotulo={t('diario.voosRotulo')} />
-        <View style={styles.divisor} />
-        <Indicador valor={String(carimbos)} rotulo={t('diario.carimbos')} />
+    <View style={{ gap: space[20] }}>
+      {/* Folha de papel marfim em branco (continuidade com D1) */}
+      <View style={styles.heroPapel}>
+        <View style={styles.heroTopo}>
+          <Text variant="Caption/Regular 12" tone="onPaper" style={{ opacity: 0.58 }}>
+            Tempo em foco este mês
+          </Text>
+          <View style={styles.zeroBadge}>
+            <Text variant="Caption/Medium 12" tone="onPaper" style={{ fontSize: 11, opacity: 0.62 }}>
+              0 voos
+            </Text>
+          </View>
+        </View>
+        <Text variant="Heading/Screen 32" tone="onPaper" style={{ fontSize: 38, lineHeight: 42, fontWeight: '500', opacity: 0.32 }}>
+          0 min
+        </Text>
+        <View style={styles.heroTrilho} />
+        <View style={styles.divisorPapel} />
+        <View style={{ flexDirection: 'row', gap: space[16], paddingTop: space[2] }}>
+          <View style={{ flex: 1, gap: space[2] }}>
+            <Text variant="Caption/Regular 12" tone="onPaper" style={{ opacity: 0.55 }}>
+              Voos no mês
+            </Text>
+            <Text variant="Nav/Title 20" tone="onPaper" style={{ opacity: 0.36 }}>
+              0
+            </Text>
+          </View>
+          <View style={{ flex: 1, gap: space[2] }}>
+            <Text variant="Caption/Regular 12" tone="onPaper" style={{ opacity: 0.55 }}>
+              {t('diario.carimbos')}
+            </Text>
+            <Text variant="Nav/Title 20" tone="onPaper" style={{ opacity: 0.36 }}>
+              {String(carimbos)}
+            </Text>
+          </View>
+        </View>
       </View>
-      <View importantForAccessibility="no-hide-descendants">
-        {[0.5, 0.36, 0.22].map((opacidade) => (
-          <View key={opacidade} style={[styles.exemplo, { opacity: opacidade }]}>
-            <View style={[styles.bloco, { width: 36, height: 28, borderRadius: radius.md }]} />
+
+      {/* Prévia silenciosa: 2 linhas fantasma em opacidade decrescente */}
+      <View style={styles.tabelaCard} importantForAccessibility="no-hide-descendants">
+        {[
+          { opacidade: 0.75, rota: 148, meta: 92 },
+          { opacidade: 0.38, rota: 122, meta: 76 },
+        ].map((g, i) => (
+          <View key={i} style={[styles.exemplo, i === 0 && styles.linhaDivisor, { opacity: g.opacidade }]}>
+            <View style={[styles.bloco, { width: 26, height: 20, borderRadius: 5 }]} />
             <View style={{ flex: 1, gap: space[6] }}>
-              <View style={[styles.bloco, { width: 150, height: 10, borderRadius: 5 }]} />
-              <View style={[styles.bloco, { width: 96, height: 8, borderRadius: 4 }]} />
+              <View style={[styles.bloco, { width: g.rota, height: 9, borderRadius: radius.full }]} />
+              <View style={[styles.bloco, { width: g.meta, height: 7, borderRadius: radius.full, opacity: 0.65 }]} />
             </View>
-            <View style={[styles.bloco, { width: 44, height: 10, borderRadius: 5 }]} />
+            <View style={[styles.bloco, { width: 40, height: 8, borderRadius: radius.full }]} />
           </View>
         ))}
       </View>
-      <View style={{ gap: space[8], paddingTop: space[8], paddingHorizontal: space[12] }}>
-        <Text variant="Heading/Sheet 22">{t('diario.vazioTitulo')}</Text>
+
+      {/* Mensagem editorial */}
+      <View style={{ gap: space[10], paddingTop: space[4], paddingHorizontal: space[4] }}>
+        <View style={styles.iconeVazio}>
+          <Icon name="logbook" size={18} color={color.text.secondary} />
+        </View>
+        <Text variant="Heading/Sheet 22" accessibilityRole="header">
+          {t('diario.vazioTitulo')}
+        </Text>
         <Text variant="Body/Medium 14" tone="secondary">
           {t('diario.vazioTexto')}
         </Text>
       </View>
-    </View>
-  );
-}
-
-function Indicador({ valor, rotulo }: { valor: string; rotulo: string }) {
-  return (
-    <View style={styles.indicador}>
-      <Text variant="Heading/Data 24" tone="muted">
-        {valor}
-      </Text>
-      <Text variant="Caption/Regular 12" tone="muted">
-        {rotulo}
-      </Text>
     </View>
   );
 }
@@ -257,16 +285,21 @@ const styles = StyleSheet.create({
   pontoResultado: { width: 5, height: 5, borderRadius: 2.5 },
   miniBarraTrilho: { width: 44, height: 2.5, borderRadius: radius.full, backgroundColor: color.surface.default, overflow: 'hidden' },
   miniBarraFill: { height: '100%', borderRadius: radius.full },
-  indicadores: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: color.border.subtle,
-    paddingVertical: space[14],
+  zeroBadge: {
+    paddingVertical: 3,
+    paddingHorizontal: space[10],
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(28, 26, 21, 0.08)',
   },
-  divisor: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: color.border.subtle },
-  indicador: { flex: 1, gap: space[2], paddingHorizontal: space[8] },
-  exemplo: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingVertical: space[12] },
-  bloco: { backgroundColor: color.surface.default },
+  divisorPapel: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(28, 26, 21, 0.10)', marginTop: space[2] },
+  iconeVazio: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: color.surface.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  exemplo: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingVertical: space[14] },
+  bloco: { backgroundColor: 'rgba(255, 255, 255, 0.14)' },
 });
