@@ -69,12 +69,15 @@ half4 main(float2 xy) {
   float2 uv = float2((lonc + PI) / (2.0 * PI) * ${MASCARA.w.toFixed(1)}, (PI * 0.5 - latc) / PI * ${MASCARA.h.toFixed(1)});
   float terra = step(0.5, float(mascara.eval(uv).r));
 
-  half3 mar = mix(corMarBorda.rgb, corMarCentro.rgb, half(pow(z, 0.8)));
-  float luz = 0.3 + 0.7 * z;
-  half3 cor = mix(mar, corTerra.rgb, half(ponto * terra * luz * float(corTerra.a)));
+  half4 mar = mix(corMarBorda, corMarCentro, half(pow(z, 0.8)));
+  float luz = 0.26 + 0.74 * z;
+  float alfaTerra = ponto * terra * luz * float(corTerra.a);
+  float alfaMar = float(mar.a);
 
-  // Borda do disco suavizada (sem serrilhado).
+  // Borda do disco suavizada (sem serrilhado). Oceano transparente quando mar.a == 0.
   float borda = 1.0 - smoothstep(1.0 - px * 1.5, 1.0, r);
-  return half4(cor * half(borda), half(borda));
+  float alfaFinal = (alfaTerra + alfaMar * (1.0 - alfaTerra)) * borda;
+  half3 corFinal = (corTerra.rgb * half(alfaTerra) + mar.rgb * half(alfaMar * (1.0 - alfaTerra))) * half(borda);
+  return half4(corFinal, half(alfaFinal));
 }
 `;

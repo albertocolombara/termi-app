@@ -110,6 +110,7 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   const fimDoArrasto = useSharedValue(0);
   const selecionada = useSharedValue(-1);
   const [indiceSelecionado, setIndiceSelecionado] = useState(-1);
+  const [montado, setMontado] = useState(false);
   const alturaDoBloco = useSharedValue(77);
 
   const cx = largura / 2;
@@ -144,6 +145,18 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   useEffect(() => {
     quadro.setActive(ativo);
   }, [ativo, quadro]);
+
+  // Garante o primeiro desenho no Skia Android dentro de ScrollView (ex.: TelaEstatisticas):
+  // quando a textura e o layout ficam prontos após a transição de tela, força um repaint imediato.
+  useEffect(() => {
+    if (!mascara || !montado || largura <= 0 || altura <= 0) return;
+    const id = requestAnimationFrame(() => {
+      yaw.set(yaw.get() + 1e-5);
+      quadro.setActive(false);
+      quadro.setActive(ativo);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [mascara, montado, largura, altura, ativo, yaw, quadro]);
 
   // ── Gestos ──
   const zoomInicial = useSharedValue(1);
@@ -219,13 +232,13 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   });
   const gestos = useSimultaneousGestures(pinca, arrasto, toque);
 
-  // ── Terra (shader) ──
+  // ── Terra (shader): oceanos transparentes e sem halo/glow de fundo ──
   const cores = useMemo(
     () => ({
       corTerra: [...Skia.Color(color.globo.terra)].slice(0, 3).concat(0.95),
-      corMarCentro: [...Skia.Color(color.globo.marCentro)],
-      corMarBorda: [...Skia.Color(color.globo.marBorda)],
-      corHalo: [...Skia.Color(color.globo.halo)],
+      corMarCentro: [0, 0, 0, 0],
+      corMarBorda: [0, 0, 0, 0],
+      corHalo: [0, 0, 0, 0],
     }),
     [],
   );
@@ -336,7 +349,7 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
 
   return (
     <GestureDetector gesture={gestos}>
-      <View style={{ width: largura, height: altura }}>
+      <View style={{ width: largura, height: altura }} onLayout={() => !montado && setMontado(true)}>
         {/* Só o desenho é a "imagem" para o leitor de tela; o bloco da rota (com o ×) continua acessível. */}
         <View
           style={StyleSheet.absoluteFill}
@@ -344,8 +357,8 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
           accessibilityRole="image"
           accessibilityLabel={rotas.length === 1 ? t('globoDeRotas.acessivelUma') : t('globoDeRotas.acessivel', { n: rotas.length })}
         >
-          {mascara ? (
-            <Canvas style={StyleSheet.absoluteFill}>
+          {mascara && montado && largura > 0 && altura > 0 ? (
+            <Canvas style={{ width: largura, height: altura }}>
               <Fill>
                 <Shader source={efeito} uniforms={uniforms}>
                   <ImageShader image={mascara} tx="repeat" ty="clamp" fit="fill" rect={{ x: 0, y: 0, width: MASCARA.w, height: MASCARA.h }} />
