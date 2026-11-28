@@ -155,20 +155,20 @@ export function TelaPrimeiraClasse() {
 
         <View style={styles.linksLegais}>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('restaurar')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
-            <Text variant="Caption/Regular 12" tone="muted">
+            <Text variant="Caption/Regular 12" tone="muted" style={styles.textoLegal}>
               {t('primeiraClasse.restaurar')}
             </Text>
           </Pressable>
 
           <View style={styles.linksDireita}>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('documentos')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
-              <Text variant="Caption/Regular 12" tone="muted">
+              <Text variant="Caption/Regular 12" tone="muted" style={styles.textoLegal}>
                 {t('primeiraClasse.termos')}
               </Text>
             </Pressable>
             <View style={styles.separadorLegal} />
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('documentos')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
-              <Text variant="Caption/Regular 12" tone="muted">
+              <Text variant="Caption/Regular 12" tone="muted" style={styles.textoLegal}>
                 {t('primeiraClasse.privacidade')}
               </Text>
             </Pressable>
@@ -397,6 +397,10 @@ const styles = StyleSheet.create({
   linkLegal: {
     minHeight: 28,
     justifyContent: 'center',
+  },
+  textoLegal: {
+    fontSize: 10,
+    lineHeight: 14,
   },
   linkPressed: {
     opacity: 0.7,
