@@ -30,7 +30,7 @@ import { BottomSheet, Button, color, IconButton, IndicadorDePaginas, PaywallPlan
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useTrocarClasseDeTeste } from '@/services/compras';
 
-type ModoIlustracao = 'celular-topo' | 'celular-baixo' | 'cheia' | 'contida';
+type ModoIlustracao = 'celular-topo' | 'celular-baixo' | 'colecao' | 'contida';
 
 type Beneficio = {
   id: string;
@@ -57,7 +57,7 @@ const BENEFICIOS: Beneficio[] = [
     titulo: 'primeiraClasse.colecaoTitulo',
     texto: 'primeiraClasse.colecaoTexto',
     imagem: require('../../../assets/paywall/colecao.webp'),
-    modo: 'cheia',
+    modo: 'colecao',
   },
   {
     id: 'sons',
@@ -84,9 +84,10 @@ export function TelaPrimeiraClasse() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const larguraOferta = Math.min(width, 440) - 2 * screenGutter;
-  const alturaIlustracao = Math.round(Math.min(382, Math.max(240, height * 0.42)));
+  const alturaIlustracao = Math.round(Math.min(392, Math.max(250, height * 0.44)));
 
   const [plano, setPlano] = useState<Plano>('anual');
+  const [slideAtual, setSlideAtual] = useState(0);
   const [avisoLegal, setAvisoLegal] = useState<'restaurar' | 'documentos' | null>(null);
   const trocarClasse = useTrocarClasseDeTeste();
 
@@ -111,7 +112,11 @@ export function TelaPrimeiraClasse() {
   return (
     <View style={[styles.tela, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[12]) }]}>
       <View style={styles.carrosselBloco}>
-        <Carrossel largura={width} alturaIlustracao={alturaIlustracao} />
+        <Carrossel largura={width} alturaIlustracao={alturaIlustracao} atual={slideAtual} onMudar={setSlideAtual} />
+      </View>
+
+      <View pointerEvents="none" style={[styles.indicadorTopo, { top: insets.top + space[12] + 15 }]}>
+        <IndicadorDePaginas total={BENEFICIOS.length} atual={slideAtual} />
       </View>
 
       <IconButton
@@ -189,55 +194,66 @@ const PERIODO_DO_PLANO: Record<Plano, ChaveDeTexto> = {
   vitalicio: 'primeiraClasse.pagamentoUnico',
 };
 
-function Carrossel({ largura, alturaIlustracao }: { largura: number; alturaIlustracao: number }) {
+function Carrossel({
+  largura,
+  alturaIlustracao,
+  atual,
+  onMudar,
+}: {
+  largura: number;
+  alturaIlustracao: number;
+  atual: number;
+  onMudar: (indice: number) => void;
+}) {
   const reduzir = useReducedMotion();
   const lista = useRef<FlatList<Beneficio>>(null);
-  const [atual, setAtual] = useState(0);
-  const [mexeu, setMexeu] = useState(false);
+  const [arrastando, setArrastando] = useState(false);
 
-  // Passa sozinho até o usuário arrastar; com "reduzir movimento", não passa (CLAUDE.md §9).
+  // Passa sozinho a cada 3,5 s e pausa só enquanto o usuário arrasta; retoma ao soltar.
   useEffect(() => {
-    if (reduzir || mexeu || BENEFICIOS.length <= 1) return;
+    if (reduzir || arrastando || BENEFICIOS.length <= 1 || largura <= 0) return;
     const id = setTimeout(() => {
       const proximo = (atual + 1) % BENEFICIOS.length;
-      lista.current?.scrollToIndex({ index: proximo, animated: true });
-      setAtual(proximo);
+      lista.current?.scrollToOffset({ offset: proximo * largura, animated: true });
+      onMudar(proximo);
     }, PASSA_A_CADA_MS);
     return () => clearTimeout(id);
-  }, [atual, reduzir, mexeu]);
+  }, [atual, arrastando, largura, onMudar, reduzir]);
 
   return (
-    <View style={styles.carrosselConteudo}>
-      <FlatList
-        ref={lista}
-        data={BENEFICIOS}
-        keyExtractor={(b) => b.id}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        style={{ width: largura, flexGrow: 0 }}
-        getItemLayout={(_, i) => ({ length: largura, offset: largura * i, index: i })}
-        onScrollBeginDrag={() => setMexeu(true)}
-        onMomentumScrollEnd={(e) => setAtual(Math.round(e.nativeEvent.contentOffset.x / largura))}
-        renderItem={({ item }) => (
-          <View style={[styles.slide, { width: largura }]}>
-            <Ilustracao beneficio={item} largura={largura} altura={alturaIlustracao} />
-            <View style={styles.blocoTexto}>
-              <Plus />
-              <View style={styles.textos}>
-                <Text variant="Heading/Sheet 22" style={styles.centro} accessibilityRole="header">
-                  {t(item.titulo)}
-                </Text>
-                <Text variant="Body/Small 13" tone="tertiary" style={[styles.centro, styles.subtitulo]}>
-                  {t(item.texto)}
-                </Text>
-              </View>
+    <FlatList
+      ref={lista}
+      data={BENEFICIOS}
+      keyExtractor={(b) => b.id}
+      horizontal
+      pagingEnabled
+      showsHorizontalScrollIndicator={false}
+      style={{ width: largura, flexGrow: 0 }}
+      getItemLayout={(_, i) => ({ length: largura, offset: largura * i, index: i })}
+      onScrollBeginDrag={() => setArrastando(true)}
+      onScrollEndDrag={() => setArrastando(false)}
+      onMomentumScrollEnd={(e) => {
+        setArrastando(false);
+        const indice = Math.max(0, Math.min(BENEFICIOS.length - 1, Math.round(e.nativeEvent.contentOffset.x / largura)));
+        onMudar(indice);
+      }}
+      renderItem={({ item }) => (
+        <View style={[styles.slide, { width: largura }]}>
+          <Ilustracao beneficio={item} largura={largura} altura={alturaIlustracao} />
+          <View style={styles.blocoTexto}>
+            <Plus />
+            <View style={styles.textos}>
+              <Text variant="Heading/Sheet 22" style={styles.centro} accessibilityRole="header">
+                {t(item.titulo)}
+              </Text>
+              <Text variant="Body/Small 13" tone="tertiary" style={[styles.centro, styles.subtitulo]}>
+                {t(item.texto)}
+              </Text>
             </View>
           </View>
-        )}
-      />
-      <IndicadorDePaginas total={BENEFICIOS.length} atual={atual} />
-    </View>
+        </View>
+      )}
+    />
   );
 }
 
@@ -263,7 +279,11 @@ function Ilustracao({ beneficio, largura, altura }: { beneficio: Beneficio; larg
         />
       ) : null}
 
-      {beneficio.modo === 'cheia' ? <Image source={beneficio.imagem} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {beneficio.modo === 'colecao' ? (
+        <View style={styles.colecaoWrap}>
+          <Image source={beneficio.imagem} style={styles.contidaImg} resizeMode="contain" />
+        </View>
+      ) : null}
 
       {beneficio.modo === 'contida' ? (
         <View style={styles.contidaWrap}>
@@ -287,13 +307,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 10,
   },
+  indicadorTopo: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 10,
+  },
   carrosselBloco: {
     width: '100%',
     alignItems: 'center',
-  },
-  carrosselConteudo: {
-    alignItems: 'center',
-    gap: space[12],
   },
   slide: {
     alignItems: 'center',
@@ -305,6 +328,14 @@ const styles = StyleSheet.create({
   },
   celular: {
     position: 'absolute',
+  },
+  colecaoWrap: {
+    flex: 1,
+    width: '100%',
+    paddingHorizontal: space[12],
+    paddingTop: space[12],
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   contidaWrap: {
     flex: 1,

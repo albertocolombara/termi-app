@@ -33,7 +33,7 @@ export function PaywallPlano({ nome, preco, periodo, selecionado, etiqueta, acce
       <Text variant="Heading/Sheet 22" style={styles.preco} numberOfLines={1} adjustsFontSizeToFit>
         {preco}
       </Text>
-      <Text variant="Caption/Regular 12" tone="tertiary" numberOfLines={1}>
+      <Text variant="Caption/Regular 12" tone="tertiary" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
         {periodo}
       </Text>
       {etiqueta ? (

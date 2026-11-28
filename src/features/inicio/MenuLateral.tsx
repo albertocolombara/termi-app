@@ -116,7 +116,7 @@ export function MenuLateral({ visivel, onFechar, classe, milhas, souvenirs, cari
             <View style={{ gap: space[14] }}>
               <View style={styles.perfil}>
                 <EmblemaDeNivel nivel={status.atual.id} tamanho={52} />
-                <View style={{ flex: 1, gap: space[2] }}>
+                <View style={{ flex: 1, gap: space[2], alignItems: 'flex-start' }}>
                   <Text variant="Nav/Title 20">{status.atual.nome}</Text>
                   {plus ? (
                     <Plus tamanho="pequeno" />
@@ -157,7 +157,7 @@ export function MenuLateral({ visivel, onFechar, classe, milhas, souvenirs, cari
                   onPress={() => ir('/primeira-classe')}
                   style={({ pressed }) => [styles.cartaoPlus, pressed && { opacity: 0.85 }]}
                 >
-                  <View style={{ flex: 1, gap: space[2] }}>
+                  <View style={{ flex: 1, gap: space[2], alignItems: 'flex-start' }}>
                     <Text variant="Body/Medium 14" style={styles.tituloPlus}>
                       {t('menu.termiPlus')}
                     </Text>

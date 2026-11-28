@@ -74,15 +74,17 @@ export function Plus({
   tamanho = 'padrao',
   rotulo = 'Plus',
   bloqueado,
+  style,
 }: {
   tamanho?: 'padrao' | 'pequeno';
   rotulo?: string;
   /** Variante "Bloqueado" do Figma: cadeado + Plus, no tamanho pequeno (ex.: cartões da loja remota na econômica). */
   bloqueado?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
   const pequeno = tamanho === 'pequeno' || bloqueado;
   return (
-    <View style={[styles.plus, pequeno && styles.plusPequeno, bloqueado && styles.plusBloqueado]}>
+    <View style={[styles.plus, pequeno && styles.plusPequeno, bloqueado && styles.plusBloqueado, style]}>
       {bloqueado ? <Icon name="lock" size={12} /> : null}
       <Text variant="Label/Medium 14" style={[styles.plusTexto, pequeno && styles.plusTextoPequeno]}>
         {rotulo}
@@ -331,7 +333,6 @@ const styles = StyleSheet.create({
   tagTexto: { letterSpacing: 0, lineHeight: 16 },
   tagTextoPequeno: { fontSize: 11, lineHeight: 14 },
   plus: {
-    alignSelf: 'flex-start',
     paddingVertical: space[6],
     paddingHorizontal: space[12],
     borderRadius: radius.full,
