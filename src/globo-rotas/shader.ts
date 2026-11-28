@@ -59,18 +59,18 @@ half4 main(float2 xy) {
   float dx = (lon - lonc) * cos(lat);
   float dy = lat - latc;
   float dist = sqrt(dx * dx + dy * dy);
-  float tam = dl * 0.3;
+  float tam = dl * 0.34;
   // Tamanho de um pixel na superfície: cresce perto da borda, onde a esfera fica de lado.
-  float pe = px / max(z, 0.12);
-  float ponto = 1.0 - smoothstep(tam - pe * 0.6, tam + pe * 0.6, dist);
-  // Pontos menores que um pixel perdem brilho em vez de piscar.
-  ponto *= clamp(tam / pe, 0.0, 1.0);
+  float pe = px / max(z, 0.16);
+  float ponto = 1.0 - smoothstep(tam - pe * 0.55, tam + pe * 0.55, dist);
+  // Evita piscar sem apagar demais os pontos perto do horizonte.
+  ponto *= clamp(tam / pe, 0.35, 1.0);
 
   float2 uv = float2((lonc + PI) / (2.0 * PI) * ${MASCARA.w.toFixed(1)}, (PI * 0.5 - latc) / PI * ${MASCARA.h.toFixed(1)});
   float terra = step(0.5, float(mascara.eval(uv).r));
 
   half4 mar = mix(corMarBorda, corMarCentro, half(pow(z, 0.8)));
-  float luz = 0.26 + 0.74 * z;
+  float luz = 0.48 + 0.52 * pow(z, 0.65);
   float alfaTerra = ponto * terra * luz * float(corTerra.a);
   float alfaMar = float(mar.a);
 

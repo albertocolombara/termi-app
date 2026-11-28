@@ -51,9 +51,9 @@ const GIRO = 0.06;
 const ESPERA_MS = 2500;
 /** Rotas desenhadas (as mais recentes). */
 const MAX_ROTAS = 80;
-/** Vinheta: fração da altura (em cima e embaixo) e da largura (nas laterais) que esmaece para o fundo. */
-const VINHETA_V = 0.2;
-const VINHETA_H = 0.08;
+/** Vinheta discreta só nas bordas extremas (para o zoom), sem escurecer o globo em 1×. */
+const VINHETA_V = 0.06;
+const VINHETA_H = 0.04;
 /** Um toque logo depois de soltar um arrasto (ou com o globo ainda girando pela inércia) não seleciona rota. */
 const PAUSA_APOS_ARRASTO_MS = 250;
 const GIRO_QUE_IGNORA_TOQUE = 0.4;
@@ -232,10 +232,10 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   });
   const gestos = useSimultaneousGestures(pinca, arrasto, toque);
 
-  // ── Terra (shader): oceanos transparentes e sem halo/glow de fundo ──
+  // ── Terra (shader): oceanos transparentes, sem halo e continentes mais nítidos ──
   const cores = useMemo(
     () => ({
-      corTerra: [...Skia.Color(color.globo.terra)].slice(0, 3).concat(0.95),
+      corTerra: [0.85, 0.85, 0.89, 1.0],
       corMarCentro: [0, 0, 0, 0],
       corMarBorda: [0, 0, 0, 0],
       corHalo: [0, 0, 0, 0],
