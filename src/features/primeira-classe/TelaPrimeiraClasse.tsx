@@ -13,7 +13,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { router } from 'expo-router';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  ReduceMotion,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useDerivedValue,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mostrarFerramentasDev } from '@/config/env';
@@ -27,6 +38,7 @@ import {
   type Plano,
 } from '@/domain/compras/planos';
 import { BottomSheet, Button, color, IconButton, IndicadorDePaginas, PaywallPlano, Plus, screenGutter, space, Text } from '@/ds';
+import { motion } from '@/ds/motion';
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useTrocarClasseDeTeste } from '@/services/compras';
 
@@ -83,6 +95,7 @@ const PROPORCAO_CELULAR = 1462 / 2998;
 export function TelaPrimeiraClasse() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const reduzir = useReducedMotion();
   const larguraOferta = Math.min(width, 440) - 2 * screenGutter;
   const alturaIlustracao = Math.round(Math.min(392, Math.max(250, height * 0.44)));
 
@@ -90,6 +103,27 @@ export function TelaPrimeiraClasse() {
   const [slideAtual, setSlideAtual] = useState(0);
   const [avisoLegal, setAvisoLegal] = useState<'restaurar' | 'documentos' | null>(null);
   const trocarClasse = useTrocarClasseDeTeste();
+
+  // Posição contínua do carrossel na UI thread: dirige os pontos do topo e o crossfade dos slides.
+  const scrollX = useSharedValue(0);
+  const progressoCarrossel = useDerivedValue(() => (width > 0 ? scrollX.value / width : 0));
+
+  // Transição sutil (150 ms ease-out) no texto de condições quando o plano muda (sem animar na abertura).
+  const trocaCondicoes = useSharedValue(1);
+  const primeiraMontagem = useRef(true);
+  useEffect(() => {
+    if (primeiraMontagem.current) {
+      primeiraMontagem.current = false;
+      return;
+    }
+    trocaCondicoes.set(0);
+    trocaCondicoes.set(withTiming(1, { duration: motion.duration.short3, easing: motion.easing.easeOut, reduceMotion: ReduceMotion.System }));
+  }, [plano, trocaCondicoes]);
+
+  const estiloCondicoes = useAnimatedStyle(() => ({
+    opacity: trocaCondicoes.value,
+    transform: [{ translateY: reduzir ? 0 : interpolate(trocaCondicoes.value, [0, 1], [4, 0], Extrapolation.CLAMP) }],
+  }));
 
   const preco = emReais(PRECO_CENTAVOS[plano]);
   const dias = DIAS_GRATIS[plano];
@@ -112,11 +146,11 @@ export function TelaPrimeiraClasse() {
   return (
     <View style={[styles.tela, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[12]) }]}>
       <View style={styles.carrosselBloco}>
-        <Carrossel largura={width} alturaIlustracao={alturaIlustracao} atual={slideAtual} onMudar={setSlideAtual} />
+        <Carrossel largura={width} alturaIlustracao={alturaIlustracao} atual={slideAtual} onMudar={setSlideAtual} scrollX={scrollX} />
       </View>
 
       <View pointerEvents="none" style={[styles.indicadorTopo, { top: insets.top + space[12] + 15 }]}>
-        <IndicadorDePaginas total={BENEFICIOS.length} atual={slideAtual} />
+        <IndicadorDePaginas total={BENEFICIOS.length} atual={slideAtual} progresso={progressoCarrossel} />
       </View>
 
       <IconButton
@@ -147,11 +181,13 @@ export function TelaPrimeiraClasse() {
           })}
         </View>
 
-        <Button label={cta} icon={null} onPress={assinar} disabled={!mostrarFerramentasDev} />
+        <Button label={cta} icon={null} animateLabel onPress={assinar} disabled={!mostrarFerramentasDev} />
 
-        <Text variant="Caption/Regular 12" tone="tertiary" style={styles.centro}>
-          {condicoes}
-        </Text>
+        <Animated.View style={estiloCondicoes}>
+          <Text variant="Caption/Regular 12" tone="tertiary" style={styles.centro}>
+            {condicoes}
+          </Text>
+        </Animated.View>
 
         <View style={styles.linksLegais}>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('restaurar')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
@@ -199,15 +235,23 @@ function Carrossel({
   alturaIlustracao,
   atual,
   onMudar,
+  scrollX,
 }: {
   largura: number;
   alturaIlustracao: number;
   atual: number;
   onMudar: (indice: number) => void;
+  scrollX: SharedValue<number>;
 }) {
   const reduzir = useReducedMotion();
   const lista = useRef<FlatList<Beneficio>>(null);
   const [arrastando, setArrastando] = useState(false);
+
+  const aoRolar = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrollX.value = e.contentOffset.x;
+    },
+  });
 
   // Passa sozinho a cada 3,5 s e pausa só enquanto o usuário arrasta; retoma ao soltar.
   useEffect(() => {
@@ -221,13 +265,15 @@ function Carrossel({
   }, [atual, arrastando, largura, onMudar, reduzir]);
 
   return (
-    <FlatList
+    <Animated.FlatList
       ref={lista}
       data={BENEFICIOS}
       keyExtractor={(b) => b.id}
       horizontal
       pagingEnabled
       showsHorizontalScrollIndicator={false}
+      scrollEventThrottle={16}
+      onScroll={aoRolar}
       style={{ width: largura, flexGrow: 0 }}
       getItemLayout={(_, i) => ({ length: largura, offset: largura * i, index: i })}
       onScrollBeginDrag={() => setArrastando(true)}
@@ -237,23 +283,66 @@ function Carrossel({
         const indice = Math.max(0, Math.min(BENEFICIOS.length - 1, Math.round(e.nativeEvent.contentOffset.x / largura)));
         onMudar(indice);
       }}
-      renderItem={({ item }) => (
-        <View style={[styles.slide, { width: largura }]}>
-          <Ilustracao beneficio={item} largura={largura} altura={alturaIlustracao} />
-          <View style={styles.blocoTexto}>
-            <Plus />
-            <View style={styles.textos}>
-              <Text variant="Heading/Sheet 22" style={styles.centro} accessibilityRole="header">
-                {t(item.titulo)}
-              </Text>
-              <Text variant="Body/Small 13" tone="tertiary" style={[styles.centro, styles.subtitulo]}>
-                {t(item.texto)}
-              </Text>
-            </View>
-          </View>
-        </View>
+      renderItem={({ item, index }) => (
+        <SlideBeneficio
+          beneficio={item}
+          indice={index}
+          largura={largura}
+          alturaIlustracao={alturaIlustracao}
+          scrollX={scrollX}
+          reduzir={reduzir}
+        />
       )}
     />
+  );
+}
+
+function SlideBeneficio({
+  beneficio,
+  indice,
+  largura,
+  alturaIlustracao,
+  scrollX,
+  reduzir,
+}: {
+  beneficio: Beneficio;
+  indice: number;
+  largura: number;
+  alturaIlustracao: number;
+  scrollX: SharedValue<number>;
+  reduzir: boolean;
+}) {
+  const estiloIlustracao = useAnimatedStyle(() => {
+    if (reduzir || largura <= 0) return { transform: [{ scale: 1 }] };
+    const entrada = [(indice - 1) * largura, indice * largura, (indice + 1) * largura];
+    const escala = interpolate(scrollX.value, entrada, [0.96, 1, 0.96], Extrapolation.CLAMP);
+    return { transform: [{ scale: escala }] };
+  });
+
+  const estiloTexto = useAnimatedStyle(() => {
+    if (largura <= 0) return { opacity: 1 };
+    const entrada = [(indice - 1) * largura, indice * largura, (indice + 1) * largura];
+    const opacidade = interpolate(scrollX.value, entrada, [0.35, 1, 0.35], Extrapolation.CLAMP);
+    return { opacity: opacidade };
+  });
+
+  return (
+    <View style={[styles.slide, { width: largura }]}>
+      <Animated.View style={estiloIlustracao}>
+        <Ilustracao beneficio={beneficio} largura={largura} altura={alturaIlustracao} />
+      </Animated.View>
+      <Animated.View style={[styles.blocoTexto, estiloTexto]}>
+        <Plus />
+        <View style={styles.textos}>
+          <Text variant="Heading/Sheet 22" style={styles.centro} accessibilityRole="header">
+            {t(beneficio.titulo)}
+          </Text>
+          <Text variant="Body/Small 13" tone="tertiary" style={[styles.centro, styles.subtitulo]}>
+            {t(beneficio.texto)}
+          </Text>
+        </View>
+      </Animated.View>
+    </View>
   );
 }
 

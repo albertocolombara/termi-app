@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
+import Animated, { cubicBezier, FadeIn, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { haptic } from './haptics';
 import { Icon, type IconName } from './Icon';
+import { motion } from './motion';
 import { Text } from './Text';
 import { color as C, hitSlop, radius, space } from './tokens';
+
+const LABEL_CROSSFADE = FadeIn.duration(motion.duration.short3).easing(motion.easing.easeOut).reduceMotion(ReduceMotion.System);
 
 const PRESS_TRANSITION = {
   transform: [{ scale: 1 }],
@@ -30,6 +33,8 @@ export type ButtonProps = Omit<PressableProps, 'style' | 'children'> & {
   icon?: IconName | null;
   /** Estado de carregamento (Design System v2 · 02B Botões & Estados). */
   loading?: boolean;
+  /** Cross-fade suave de 150 ms quando o rótulo muda (ex.: troca de plano no paywall). */
+  animateLabel?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -38,7 +43,7 @@ export type ButtonProps = Omit<PressableProps, 'style' | 'children'> & {
  * Primary Large é o CTA de rodapé (`radius 16`, `SPACE_BETWEEN` com seta); Primary Medium o CTA de bottom sheet;
  * Secondary Surface/Outline Pill/Mini as ações secundárias; Link a ação silenciosa sem sublinhado.
  */
-export function Button({ label, variant = 'primary', size = 'large', icon = 'arrowRight', loading, disabled, style, onPressIn, onPressOut, ...rest }: ButtonProps) {
+export function Button({ label, variant = 'primary', size = 'large', icon = 'arrowRight', loading, animateLabel, disabled, style, onPressIn, onPressOut, ...rest }: ButtonProps) {
   const [pressed, setPressed] = useState(false);
   const reduced = useReducedMotion();
   const isPrimary = variant === 'primary';
@@ -88,9 +93,17 @@ export function Button({ label, variant = 'primary', size = 'large', icon = 'arr
         ]}
       >
         {loading ? <ActivityIndicator size="small" color={fg} /> : null}
-        <Text variant={isPrimary && size === 'large' ? 'Button/Label Strong 16' : rotulo(size)} style={{ color: fg }} numberOfLines={1}>
-          {label}
-        </Text>
+        {animateLabel ? (
+          <Animated.View key={label} entering={LABEL_CROSSFADE}>
+            <Text variant={isPrimary && size === 'large' ? 'Button/Label Strong 16' : rotulo(size)} style={{ color: fg }} numberOfLines={1}>
+              {label}
+            </Text>
+          </Animated.View>
+        ) : (
+          <Text variant={isPrimary && size === 'large' ? 'Button/Label Strong 16' : rotulo(size)} style={{ color: fg }} numberOfLines={1}>
+            {label}
+          </Text>
+        )}
         {comIcone ? (
           <View accessibilityElementsHidden importantForAccessibility="no">
             <Icon name={icon} size={16} color={fg} />
