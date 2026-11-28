@@ -65,17 +65,18 @@ export function TelaInicio() {
   const hojeStats = estatisticas(lista, 'dia', agora);
   const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
   const mudarOnboarding = useOnboarding((s) => s.mudar);
-  const metaAlcancada = metaDiariaAlcancada(hojeStats.minutos, metaDiariaH);
   const dia = chaveDoDia(agora);
   const resgate = useResgateDoDia(dia);
   const resgatar = useResgatarMetaDiaria();
+  const metaDoDia = resgate.data?.metaH ?? metaDiariaH;
+  const metaAlcancada = !!resgate.data || metaDiariaAlcancada(hojeStats.minutos, metaDoDia);
   const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
   const [folhaAlterarMetaAberta, setFolhaAlterarMetaAberta] = useState(false);
   const ultimo = lista[0];
   const semHistorico = voos.isSuccess && lista.length === 0;
 
   const handleResgatarMeta = () => {
-    const r = recompensaDaMeta(metaDiariaH);
+    const r = recompensaDaMeta(metaDoDia);
     resgatar.mutate(
       { dia, metaH: r.metaH, milhas: r.milhas, dolares: r.dolares, quando: Date.now() },
       { onSettled: () => setFolhaMetaAberta(false) },
@@ -186,11 +187,11 @@ export function TelaInicio() {
         ) : (
           /* Meta de hoje / Meta diária alcançada (Figma I1 / I1b) */
           <MetaDiariaBloco
-            metaH={metaDiariaH}
+            metaH={metaDoDia}
             minutosHoje={hojeStats.minutos}
             alcancada={metaAlcancada}
             onAbrirFolha={() => setFolhaMetaAberta(true)}
-            onAlterarMeta={() => setFolhaAlterarMetaAberta(true)}
+            onAlterarMeta={metaAlcancada ? undefined : () => setFolhaAlterarMetaAberta(true)}
           />
         )}
 
@@ -252,7 +253,7 @@ export function TelaInicio() {
 
       <FolhaMetaDiaria
         visivel={folhaMetaAberta}
-        metaH={metaDiariaH}
+        metaH={metaDoDia}
         jaResgatado={!!resgate.data}
         resgatando={resgatar.isPending}
         onResgatar={handleResgatarMeta}

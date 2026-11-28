@@ -48,7 +48,8 @@ export function TelaPouso({ id }: { id: string | undefined }) {
   const vibrouPouso = useRef(false);
 
   const hojeStats = estatisticas(voos.data ?? [], 'dia', agora);
-  const metaAlcancada = metaDiariaAlcancada(hojeStats.minutos, metaDiariaH);
+  const metaDoDia = resgate.data?.metaH ?? metaDiariaH;
+  const metaAlcancada = !!resgate.data || metaDiariaAlcancada(hojeStats.minutos, metaDoDia);
   const jaResgatado = !!resgate.data;
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export function TelaPouso({ id }: { id: string | undefined }) {
   }, [s, voos.isSuccess, resgate.isSuccess, metaAlcancada, jaResgatado]);
 
   const handleResgatarMeta = () => {
-    const r = recompensaDaMeta(metaDiariaH);
+    const r = recompensaDaMeta(metaDoDia);
     resgatar.mutate(
       { dia, metaH: r.metaH, milhas: r.milhas, dolares: r.dolares, quando: Date.now() },
       { onSettled: () => setFolhaMetaAberta(false) },
@@ -174,7 +175,7 @@ export function TelaPouso({ id }: { id: string | undefined }) {
 
         {metaAlcancada ? (
           <MetaDiariaBloco
-            metaH={metaDiariaH}
+            metaH={metaDoDia}
             minutosHoje={hojeStats.minutos}
             alcancada
             onAbrirFolha={() => setFolhaMetaAberta(true)}
@@ -201,7 +202,7 @@ export function TelaPouso({ id }: { id: string | undefined }) {
 
       <FolhaMetaDiaria
         visivel={folhaMetaAberta}
-        metaH={metaDiariaH}
+        metaH={metaDoDia}
         jaResgatado={jaResgatado}
         resgatando={resgatar.isPending}
         onResgatar={handleResgatarMeta}

@@ -10,9 +10,14 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mostrarFerramentasDev } from '@/config/env';
+import { useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useResgateDoDia } from '@/data/meta/useMetaDiaria';
 import { useAjustes, type QualidadeDaJanela } from '@/data/preferencias/ajustes';
 import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSomDeFundo } from '@/data/preferencias/somDeFundo';
+import { estatisticas } from '@/domain/historico/estatisticas';
+import { chaveDoDia, metaDiariaAlcancada } from '@/domain/meta/metaDiaria';
+import type { MetaDiariaH } from '@/domain/onboarding/plano';
 import type { IntervaloServicoDeBordo } from '@/domain/sessao/pausas';
 import { somEmUso } from '@/domain/sons/catalogo';
 import { BottomSheet, color, ListOption, screenGutter, Slider, space, TopBar } from '@/ds';
@@ -38,6 +43,12 @@ export function TelaAjustes() {
   const a = useAjustes();
   const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
   const mudarOnboarding = useOnboarding((s) => s.mudar);
+  const voos = useVoosEncerrados();
+  const [agora] = useState(() => Date.now());
+  const resgateHoje = useResgateDoDia(chaveDoDia(agora));
+  const hojeStats = estatisticas(voos.data ?? [], 'dia', agora);
+  const metaEfetivaHoje = (resgateHoje.data?.metaH ?? metaDiariaH) as MetaDiariaH;
+  const metaBloqueadaHoje = !!resgateHoje.data || metaDiariaAlcancada(hojeStats.minutos, metaEfetivaHoje);
   const som = useSomDeFundo();
   const classe = useClasse();
   const trocarClasse = useTrocarClasseDeTeste();
@@ -53,7 +64,12 @@ export function TelaAjustes() {
         <TopBar title={t('ajustes.titulo')} onBack={() => router.back()} />
 
         <Secao titulo={t('ajustes.voo')}>
-          <LinhaComValor titulo={t('ajustes.metaDiaria')} valor={t('ajustes.metaPorDia', { h: metaDiariaH })} onPress={() => setFolha('meta')} />
+          <LinhaComValor
+            titulo={t('ajustes.metaDiaria')}
+            descricao={metaBloqueadaHoje ? t('ajustes.metaBloqueadaHoje') : undefined}
+            valor={t('ajustes.metaPorDia', { h: metaEfetivaHoje })}
+            onPress={() => setFolha('meta')}
+          />
           <LinhaComInterruptor
             titulo={t('ajustes.servicoDeBordo')}
             descricao={servicoLigado ? t('ajustes.servicoDeBordoDescricao', { min: a.servicoDeBordo as number }) : t('ajustes.servicoDeBordoDesligado')}
@@ -119,8 +135,9 @@ export function TelaAjustes() {
 
       <FolhaAlterarMeta
         visivel={folha === 'meta'}
-        metaAtual={metaDiariaH}
-        onSalvar={(metaDiariaH) => mudarOnboarding({ metaDiariaH })}
+        metaAtual={metaEfetivaHoje}
+        bloqueadaHoje={metaBloqueadaHoje}
+        onSalvar={(novaMeta) => mudarOnboarding({ metaDiariaH: novaMeta })}
         onFechar={() => setFolha(null)}
       />
 
