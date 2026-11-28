@@ -20,6 +20,7 @@ import { estatisticas } from '@/domain/historico/estatisticas';
 import { resumoDoDiario, rotasVoadas } from '@/domain/historico/historico';
 import { chaveDoDia, metaDiariaAlcancada, recompensaDaMeta } from '@/domain/meta/metaDiaria';
 import { Avatar, Button, color, Icon, Plus, radius, screenGutter, space, Text } from '@/ds';
+import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
 import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
 import { GloboDeRotas } from '@/globo-rotas/GloboDeRotas';
@@ -63,11 +64,13 @@ export function TelaInicio() {
   const rotas = rotasVoadas(lista);
   const hojeStats = estatisticas(lista, 'dia', agora);
   const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
+  const mudarOnboarding = useOnboarding((s) => s.mudar);
   const metaAlcancada = metaDiariaAlcancada(hojeStats.minutos, metaDiariaH);
   const dia = chaveDoDia(agora);
   const resgate = useResgateDoDia(dia);
   const resgatar = useResgatarMetaDiaria();
   const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
+  const [folhaAlterarMetaAberta, setFolhaAlterarMetaAberta] = useState(false);
   const ultimo = lista[0];
   const semHistorico = voos.isSuccess && lista.length === 0;
 
@@ -187,6 +190,7 @@ export function TelaInicio() {
             minutosHoje={hojeStats.minutos}
             alcancada={metaAlcancada}
             onAbrirFolha={() => setFolhaMetaAberta(true)}
+            onAlterarMeta={() => setFolhaAlterarMetaAberta(true)}
           />
         )}
 
@@ -253,6 +257,13 @@ export function TelaInicio() {
         resgatando={resgatar.isPending}
         onResgatar={handleResgatarMeta}
         onFechar={() => setFolhaMetaAberta(false)}
+      />
+
+      <FolhaAlterarMeta
+        visivel={folhaAlterarMetaAberta}
+        metaAtual={metaDiariaH}
+        onSalvar={(novaMeta) => mudarOnboarding({ metaDiariaH: novaMeta })}
+        onFechar={() => setFolhaAlterarMetaAberta(false)}
       />
     </View>
   );

@@ -11,10 +11,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mostrarFerramentasDev } from '@/config/env';
 import { useAjustes, type QualidadeDaJanela } from '@/data/preferencias/ajustes';
+import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSomDeFundo } from '@/data/preferencias/somDeFundo';
 import type { IntervaloServicoDeBordo } from '@/domain/sessao/pausas';
 import { somEmUso } from '@/domain/sons/catalogo';
 import { BottomSheet, color, ListOption, screenGutter, Slider, space, TopBar } from '@/ds';
+import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
 import { FolhaSons } from '@/features/voo/FolhaSons';
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useClasse, useTrocarClasseDeTeste } from '@/services/compras';
@@ -29,11 +31,13 @@ const QUALIDADES: { valor: QualidadeDaJanela; nome: ChaveDeTexto; descricao: Cha
   { valor: 'economica', nome: 'ajustes.qualidade.economica', descricao: 'ajustes.qualidade.economicaDescricao' },
 ];
 
-type Folha = 'intervalo' | 'som' | 'qualidade' | null | 'dados';
+type Folha = 'meta' | 'intervalo' | 'som' | 'qualidade' | 'dados' | null;
 
 export function TelaAjustes() {
   const insets = useSafeAreaInsets();
   const a = useAjustes();
+  const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
+  const mudarOnboarding = useOnboarding((s) => s.mudar);
   const som = useSomDeFundo();
   const classe = useClasse();
   const trocarClasse = useTrocarClasseDeTeste();
@@ -49,6 +53,7 @@ export function TelaAjustes() {
         <TopBar title={t('ajustes.titulo')} onBack={() => router.back()} />
 
         <Secao titulo={t('ajustes.voo')}>
+          <LinhaComValor titulo={t('ajustes.metaDiaria')} valor={t('ajustes.metaPorDia', { h: metaDiariaH })} onPress={() => setFolha('meta')} />
           <LinhaComInterruptor
             titulo={t('ajustes.servicoDeBordo')}
             descricao={servicoLigado ? t('ajustes.servicoDeBordoDescricao', { min: a.servicoDeBordo as number }) : t('ajustes.servicoDeBordoDesligado')}
@@ -111,6 +116,13 @@ export function TelaAjustes() {
 
         {mostrarFerramentasDev ? <MedidorDeDados /> : null}
       </ScrollView>
+
+      <FolhaAlterarMeta
+        visivel={folha === 'meta'}
+        metaAtual={metaDiariaH}
+        onSalvar={(metaDiariaH) => mudarOnboarding({ metaDiariaH })}
+        onFechar={() => setFolha(null)}
+      />
 
       <FolhaDados visivel={folha === 'dados'} onFechar={() => setFolha(null)} />
 

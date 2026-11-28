@@ -15,9 +15,10 @@ export type MetaDiariaBlocoProps = {
   minutosHoje: number;
   alcancada: boolean;
   onAbrirFolha?: () => void;
+  onAlterarMeta?: () => void;
 };
 
-export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha }: MetaDiariaBlocoProps) {
+export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha, onAlterarMeta }: MetaDiariaBlocoProps) {
   const metaMin = metaH * 60;
   const progresso = metaMin > 0 ? Math.min(1, minutosHoje / metaMin) : 0;
 
@@ -48,8 +49,8 @@ export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha }:
     );
   }
 
-  return (
-    <View style={styles.bloco}>
+  const conteudo = (
+    <>
       <View style={styles.linha}>
         <Text variant="Caption/Regular 12" tone="tertiary">
           {t('metaDiaria.hoje')}
@@ -66,8 +67,24 @@ export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha }:
       <View style={styles.trilho}>
         <View style={[styles.barra, { width: `${Math.round(progresso * 100)}%` }]} />
       </View>
-    </View>
+    </>
   );
+
+  if (onAlterarMeta) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('metaDiaria.alterarAcessivel', { focado: duracaoTotal(minutosHoje), h: metaH })}
+        hitSlop={8}
+        onPress={onAlterarMeta}
+        style={({ pressed }) => [styles.bloco, pressed && { opacity: 0.78 }]}
+      >
+        {conteudo}
+      </Pressable>
+    );
+  }
+
+  return <View style={styles.bloco}>{conteudo}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -78,3 +95,4 @@ const styles = StyleSheet.create({
   barra: { height: '100%', borderRadius: radius.full, backgroundColor: color.accent.default },
   barraConcluida: { width: '100%', backgroundColor: color.status.success },
 });
+

@@ -271,9 +271,7 @@ const styles = StyleSheet.create({
     paddingVertical: space[16],
     paddingHorizontal: space[12],
     borderRadius: radius.card,
-    backgroundColor: color.surface.card,
-    borderWidth: 1,
-    borderColor: color.border.subtle,
+    backgroundColor: color.bg.app,
     overflow: 'hidden',
   },
   brilhoCard: {

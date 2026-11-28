@@ -304,3 +304,4 @@ Telas no Figma: "Estados do voo · v2" (E1–E8 e E5b) e "Erros e estados vazios
 ## Registro de decisões
 
 - **2026-11-27** — Confirmado o comportamento do PRD (RF-25 e RN-20). Ao tocar num recurso Plus durante o voo, o paywall abre na hora e o voo segue no horário.
+- **2026-11-28** — **Superfícies v4 Clean sem bordas decorativas (contraste tonal):** blocos, cards e chips em estado padrão **não levam borda** (`borderWidth: 0`). A separação visual vem do contraste de superfície — dentro de bottom sheets (`bg.sheet`), blocos internos recuados usam o fundo mais escuro `bg.app` (`#141218`) sem contorno. Borda só entra quando comunica estado ativo/selecionado (ex.: chip selecionado com `border.accent`), campo de texto em foco ou controles explícitos de contorno (pílulas outline/mini, radio/checkbox).
