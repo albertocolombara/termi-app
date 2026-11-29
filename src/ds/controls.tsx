@@ -32,11 +32,13 @@ export type ChipProps = {
   selected?: boolean;
   /** large = 36 px (filtros de região); small = 32 px (categorias em sheet). */
   size?: 'large' | 'small';
+  /** Elemento opcional à direita do rótulo (ex.: selo `<Plus tamanho="pequeno" />`). */
+  trailing?: React.ReactNode;
   onPress?: () => void;
 };
 
 /** Filtro/categoria de seleção única (v4 Clean: selecionado = surface.strong + branco; não selecionado = outline pill). */
-export function Chip({ label, selected, size = 'large', onPress }: ChipProps) {
+export function Chip({ label, selected, size = 'large', trailing, onPress }: ChipProps) {
   const [pressed, setPressed] = useState(false);
   const reduced = useReducedMotion();
   const p = useStateProgress(!!selected);
@@ -62,6 +64,7 @@ export function Chip({ label, selected, size = 'large', onPress }: ChipProps) {
     >
       <Animated.View style={[styles.chip, CHIP_PRESS_TRANSITION, !reduced && pressed && styles.chipPressed, size === 'large' ? styles.chipLarge : styles.chipSmall, fundo]}>
         <Animated.Text style={[typography[selected ? 'Label/Medium 14' : 'Body/Small 13'], { fontSize: 12.5, lineHeight: 16 }, texto]}>{label}</Animated.Text>
+        {trailing}
       </Animated.View>
     </Pressable>
   );
@@ -415,7 +418,7 @@ const styles = StyleSheet.create({
   },
   categoriaPadrao: { borderColor: C.border.pillOutline },
   categoriaSelecionada: { borderColor: C.border.accent, backgroundColor: C.accent.container },
-  chip: { borderRadius: radius.full, borderWidth: 1 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space[6], borderRadius: radius.full, borderWidth: 1 },
   chipPressed: { transform: [{ scale: 0.97 }] },
   chipLarge: { paddingVertical: 8, paddingHorizontal: space[14] },
   chipSmall: { paddingVertical: 6, paddingHorizontal: space[12] },

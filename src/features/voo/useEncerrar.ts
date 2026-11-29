@@ -13,10 +13,12 @@ import { CHAVE_SESSAO_EM_ANDAMENTO } from '@/data/sessoes/useSessaoEmAndamento';
 import { fimPousandoAntes, fimPousando } from '@/domain/sessao/encerramento';
 import { rendimentos } from '@/domain/sessao/rendimentos';
 import { cancelarAvisos, esconderNotificacaoFixa } from '@/services/avisos';
+import { useClasse } from '@/services/compras';
 
 export function useEncerrar(sessao: SessaoGravada) {
   const db = useSQLiteContext();
   const queryClient = useQueryClient();
+  const classe = useClasse();
   const emAndamento = useRef(false);
 
   return useCallback(
@@ -26,7 +28,7 @@ export function useEncerrar(sessao: SessaoGravada) {
       emAndamento.current = true;
       try {
         const fim = tipo === 'pouso' ? (continuacao ? fimPousando(sessao, agora, continuacao.desde) : fimPousando(sessao)) : fimPousandoAntes(sessao, agora);
-        await encerrarSessao(db, { sessaoId: sessao.id, tipo, encerrouEm: fim.encerrouEm, rendimentos: rendimentos(fim), voo: sessao.voo });
+        await encerrarSessao(db, { sessaoId: sessao.id, tipo, encerrouEm: fim.encerrouEm, rendimentos: rendimentos(fim, classe), voo: sessao.voo });
         // Pousar antes cancela o aviso de pouso; no pouso ele já tocou ou é inútil.
         await cancelarAvisos();
         try {
@@ -42,6 +44,6 @@ export function useEncerrar(sessao: SessaoGravada) {
         emAndamento.current = false;
       }
     },
-    [db, queryClient, sessao],
+    [classe, db, queryClient, sessao],
   );
 }

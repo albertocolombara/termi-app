@@ -104,7 +104,7 @@ export type Encerramento = {
   sessaoId: string;
   tipo: 'pouso' | 'pousar-antes';
   encerrouEm: number;
-  rendimentos: Rendimentos;
+  rendimentos: Pick<Rendimentos, 'minutos' | 'milhas' | 'dolares' | 'carimbo' | 'lojaDoDestino'>;
   voo: Voo;
 };
 

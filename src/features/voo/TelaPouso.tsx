@@ -21,6 +21,7 @@ import { useSessaoEncerrada } from '@/data/sessoes/useSessaoEmAndamento';
 import { souvenirDoPais } from '@/domain/colecao/catalogo';
 import { estatisticas } from '@/domain/historico/estatisticas';
 import { chaveDoDia, metaDiariaAlcancada, recompensaDaMeta } from '@/domain/meta/metaDiaria';
+import { DOLARES_POR_MINUTO, MULTIPLICADOR_PLUS } from '@/domain/sessao/rendimentos';
 import { Button, Cauda, color, haptic, Icon, InfoBanner, radius, screenGutter, space, Text } from '@/ds';
 import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
@@ -84,6 +85,8 @@ export function TelaPouso({ id }: { id: string | undefined }) {
   }
 
   const pousou = s.resultado === 'pousou';
+  const bonusPlus2x = s.minutosFoco > 0 && s.dolares >= s.minutosFoco * DOLARES_POR_MINUTO * MULTIPLICADOR_PLUS;
+  const milhasReais = bonusPlus2x ? Math.round(s.milhas / MULTIPLICADOR_PLUS) : s.milhas;
   const cidade = nomeDoLugar(s.voo.destino);
   const codigo = codigoDoLugar(s.voo.destino);
   const { motivo } = s;
@@ -146,6 +149,19 @@ export function TelaPouso({ id }: { id: string | undefined }) {
             <View style={styles.divisorVerticalPapel} />
             <Bloco valor={t('pouso.dolares', { dolares: s.dolares })} rotulo={t('pouso.paraSouvenirs')} destaque />
           </View>
+
+          {bonusPlus2x ? (
+            <View style={styles.faixaPlus2x}>
+              <View style={styles.seloPlus2x}>
+                <Text variant="Caption/Strong 12" style={styles.textoSeloPlus2x}>
+                  {t('pouso.plusBonus2x')}
+                </Text>
+              </View>
+              <Text variant="Caption/Regular 12" tone="onPaper" style={styles.textoDistanciaReal}>
+                {t('pouso.distanciaReal2x', { milhas: milhasReais.toLocaleString('pt-BR') })}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         {pousou ? null : (
@@ -241,6 +257,31 @@ const styles = StyleSheet.create({
   grade: { flexDirection: 'row', alignItems: 'center', paddingTop: space[4] },
   divisorVerticalPapel: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: 'rgba(11, 13, 18, 0.12)' },
   bloco: { flex: 1, alignItems: 'center', gap: space[2], paddingHorizontal: space[4] },
+  faixaPlus2x: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: space[8],
+    paddingTop: space[4],
+  },
+  seloPlus2x: {
+    paddingVertical: 2,
+    paddingHorizontal: space[8],
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(181, 123, 20, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(181, 123, 20, 0.35)',
+  },
+  textoSeloPlus2x: {
+    color: '#9A650B',
+    fontSize: 11,
+    lineHeight: 14,
+  },
+  textoDistanciaReal: {
+    opacity: 0.65,
+    fontSize: 11.5,
+  },
   aviso: { flexDirection: 'row', alignItems: 'center', gap: space[6] },
   linhaDiario: { flexDirection: 'row', alignItems: 'center', gap: space[10], paddingVertical: space[8] },
   checkCirculo: {

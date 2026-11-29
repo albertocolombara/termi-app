@@ -11,6 +11,7 @@ import { rendimentos } from '@/domain/sessao/rendimentos';
 import type { SessaoGravada } from '@/data/sessoes/repositorio';
 import { BottomSheet, Button, Icon, space, Text } from '@/ds';
 import { t } from '@/i18n';
+import { useClasse } from '@/services/compras';
 
 import { codigoDoLugar, duracao, duracaoPorExtenso, nomeDoLugar } from './formato';
 
@@ -28,7 +29,8 @@ export function FolhaEmEspera({
   onContinuar: () => void;
   onPousar: () => void;
 }) {
-  const r = rendimentos(fimPousando(sessao));
+  const classe = useClasse();
+  const r = rendimentos(fimPousando(sessao), classe);
   return (
     <BottomSheet
       visible={visivel}

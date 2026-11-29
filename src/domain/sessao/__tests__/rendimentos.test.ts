@@ -8,9 +8,35 @@ describe('rendimentos', () => {
     expect(rendimentos({ tipo: 'pouso', embarcouEm: T0, pousoPrevistoEm: min(55), encerrouEm: min(55), milhas: 495 })).toEqual({
       minutos: 55,
       milhas: 495,
+      milhasReais: 495,
       dolares: 55,
+      multiplicador: 1,
       carimbo: true,
       lojaDoDestino: true,
+    });
+  });
+
+  it('no Plus (primeira), aplica multiplicador 2x em milhas e dólares preservando a distância real', () => {
+    expect(rendimentos({ tipo: 'pouso', embarcouEm: T0, pousoPrevistoEm: min(55), encerrouEm: min(55), milhas: 495 }, 'primeira')).toEqual({
+      minutos: 55,
+      milhas: 990,
+      milhasReais: 495,
+      dolares: 110,
+      multiplicador: 2,
+      carimbo: true,
+      lojaDoDestino: true,
+    });
+  });
+
+  it('no Plus (primeira), pouso antecipado também aplica 2x sobre o trecho voado', () => {
+    expect(rendimentos({ tipo: 'pousar-antes', embarcouEm: T0, encerrouEm: min(20.9), milhas: 180.4 }, 'primeira')).toEqual({
+      minutos: 20,
+      milhas: 360,
+      milhasReais: 180,
+      dolares: 40,
+      multiplicador: 2,
+      carimbo: false,
+      lojaDoDestino: false,
     });
   });
 
@@ -29,13 +55,20 @@ describe('rendimentos', () => {
     expect(rendimentos({ tipo: 'pousar-antes', embarcouEm: T0, encerrouEm: min(20.9), milhas: 180.4 })).toEqual({
       minutos: 20,
       milhas: 180,
+      milhasReais: 180,
       dolares: 20,
+      multiplicador: 1,
       carimbo: false,
       lojaDoDestino: false,
     });
   });
 
   it('nunca fica negativo', () => {
-    expect(rendimentos({ tipo: 'pousar-antes', embarcouEm: T0, encerrouEm: T0 - 1000, milhas: -3 })).toMatchObject({ minutos: 0, milhas: 0, dolares: 0 });
+    expect(rendimentos({ tipo: 'pousar-antes', embarcouEm: T0, encerrouEm: T0 - 1000, milhas: -3 }, 'primeira')).toMatchObject({
+      minutos: 0,
+      milhas: 0,
+      milhasReais: 0,
+      dolares: 0,
+    });
   });
 });

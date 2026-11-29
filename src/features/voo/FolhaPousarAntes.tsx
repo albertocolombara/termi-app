@@ -10,6 +10,7 @@ import { rendimentos } from '@/domain/sessao/rendimentos';
 import type { SessaoGravada } from '@/data/sessoes/repositorio';
 import { BottomSheet, Button, color, HoldToConfirmButton, Icon, radius, space, Text } from '@/ds';
 import { t } from '@/i18n';
+import { useClasse } from '@/services/compras';
 
 import { codigoDoLugar, duracao, duracaoPorExtenso, nomeDoLugar } from './formato';
 
@@ -26,7 +27,8 @@ export function FolhaPousarAntes({
   onContinuar: () => void;
   onPousar: () => void;
 }) {
-  const r = rendimentos(fimPousandoAntes(sessao, agora));
+  const classe = useClasse();
+  const r = rendimentos(fimPousandoAntes(sessao, agora), classe);
   const falta = Math.max(1, Math.ceil((sessao.pousoPrevistoEm - agora) / 60_000));
   return (
     <BottomSheet
