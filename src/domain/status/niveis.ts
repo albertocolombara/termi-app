@@ -61,3 +61,18 @@ export function progressaoDeNiveis(milhasAcumuladas: number): EtapaDaProgressao[
     faltam: Math.max(0, nivel.milhas - milhas),
   }));
 }
+
+/**
+ * Verifica se o ganho de milhas levou o viajante a um nível mais alto.
+ * Devolve o novo nível alcançado (o mais alto, caso pule mais de um) ou `null`.
+ */
+export function subiuDeNivel(milhasAntes: number, milhasDepois: number): Nivel | null {
+  const antes = statusDeViajante(milhasAntes).atual;
+  const depois = statusDeViajante(milhasDepois).atual;
+  return depois.milhas > antes.milhas ? depois : null;
+}
+
+/** Busca um nível pelo id; devolve `undefined` se não existir. */
+export function nivelPorId(id: string | undefined): Nivel | undefined {
+  return NIVEIS.find((n) => n.id === id);
+}

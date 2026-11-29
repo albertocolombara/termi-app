@@ -466,6 +466,17 @@ export const ptBR = {
     carimboAcessivel: 'Carimbo de {cidade}, {codigo}, {data}',
     nenhuma: 'Não encontramos esse voo.',
   },
+  novoStatus: {
+    tag: 'NOVO STATUS',
+    subtitulo: 'Você ultrapassou {milhas} milhas voadas e conquistou a insígnia de {material}.',
+    desbloqueada: 'Insígnia de {material} desbloqueada',
+    guardadaNaMala: 'Guardada na aba Insígnias da sua mala',
+    proximoNivel: 'Próximo · {nome}',
+    nivelMaximo: 'Nível máximo alcançado',
+    verNaMala: 'Ver na minha mala',
+    continuar: 'Continuar',
+    fechar: 'Fechar',
+  },
   devVoos: {
     semUrl: 'Falta EXPO_PUBLIC_FLIGHT_CACHE_URL neste build.',
     carregando: 'Lendo o cache de voos…',

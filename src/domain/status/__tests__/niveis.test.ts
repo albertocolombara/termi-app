@@ -1,4 +1,4 @@
-import { NIVEIS, progressaoDeNiveis, statusDeViajante } from '../niveis';
+import { NIVEIS, nivelPorId, progressaoDeNiveis, statusDeViajante, subiuDeNivel } from '../niveis';
 
 describe('statusDeViajante (RN-15)', () => {
   it('começa como Turista, a caminho de Mochileiro', () => {
@@ -46,5 +46,28 @@ describe('progressaoDeNiveis (RN-15)', () => {
 
   it('milhas inválidas contam como zero', () => {
     expect(progressaoDeNiveis(Number.NaN)[0].estado).toBe('atual');
+  });
+});
+
+describe('subiuDeNivel', () => {
+  it('retorna null quando permanece no mesmo nível', () => {
+    expect(subiuDeNivel(200, 999)).toBeNull();
+    expect(subiuDeNivel(15_000, 18_500)).toBeNull();
+    expect(subiuDeNivel(120_000, 150_000)).toBeNull();
+  });
+
+  it('retorna o novo nível quando cruza o limite', () => {
+    expect(subiuDeNivel(950, 1_100)?.id).toBe('mochileiro');
+    expect(subiuDeNivel(14_800, 15_420)?.id).toBe('explorador');
+    expect(subiuDeNivel(119_500, 120_000)?.id).toBe('nomade');
+  });
+
+  it('retorna o nível mais alto quando um ganho grande pula mais de um marco', () => {
+    expect(subiuDeNivel(500, 5_500)?.id).toBe('viajante');
+  });
+
+  it('nivelPorId resolve níveis válidos e retorna undefined para ids desconhecidos', () => {
+    expect(nivelPorId('explorador')?.nome).toBe('Explorador');
+    expect(nivelPorId('inexistente')).toBeUndefined();
   });
 });

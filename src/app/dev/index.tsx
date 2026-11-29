@@ -36,6 +36,12 @@ export default function FerramentasDev() {
           description="Testar animação da recompensa (sem alterar saldo)"
           onPress={() => setTestandoMeta(true)}
         />
+        <ActionRow
+          icon="suitcaseLine"
+          title="Novo status de viajante"
+          description="Prévia da tela de subida de nível (Explorador · Platina)"
+          onPress={() => router.push({ pathname: '/novo-status', params: { nivel: 'explorador', milhas: '15420' } })}
+        />
         <ActionRow icon="settings" title={t('dev.diagnostico')} description={t('dev.diagnosticoDescricao')} onPress={() => router.push('/dev/diagnostico')} />
         <ActionRow icon="settings" title={t('dev.designSystem')} description={t('dev.designSystemDescricao')} onPress={() => router.push('/dev/design-system')} />
         <ActionRow icon="windowView" title={t('dev.janela')} description={t('dev.janelaDescricao')} onPress={() => router.push('/dev/janela')} />

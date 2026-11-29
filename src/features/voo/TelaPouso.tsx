@@ -33,7 +33,7 @@ import { codigoDoLugar, duracao, nomeDoLugar } from './formato';
 const dataDoCarimbo = (ms: number) =>
   new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ de /g, ' ').toUpperCase();
 
-export function TelaPouso({ id }: { id: string | undefined }) {
+export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefined; novoNivel?: string; milhasDepois?: number }) {
   const insets = useSafeAreaInsets();
   const q = useSessaoEncerrada(id);
   const s = q.data;
@@ -46,6 +46,7 @@ export function TelaPouso({ id }: { id: string | undefined }) {
   const resgatar = useResgatarMetaDiaria();
   const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
   const abriuAutoMeta = useRef(false);
+  const abriuNovoNivel = useRef(false);
   const vibrouPouso = useRef(false);
 
   const hojeStats = estatisticas(voos.data ?? [], 'dia', agora);
@@ -61,11 +62,24 @@ export function TelaPouso({ id }: { id: string | undefined }) {
   }, [s?.resultado]);
 
   useEffect(() => {
-    if (!abriuAutoMeta.current && s && voos.isSuccess && resgate.isSuccess && metaAlcancada && !jaResgatado) {
+    if (!abriuNovoNivel.current && s && novoNivel) {
+      abriuNovoNivel.current = true;
+      const timer = setTimeout(() => {
+        router.push({
+          pathname: '/novo-status',
+          params: milhasDepois !== undefined ? { nivel: novoNivel, milhas: String(milhasDepois) } : { nivel: novoNivel },
+        });
+      }, 450);
+      return () => clearTimeout(timer);
+    }
+  }, [s, novoNivel, milhasDepois]);
+
+  useEffect(() => {
+    if (!abriuAutoMeta.current && !novoNivel && s && voos.isSuccess && resgate.isSuccess && metaAlcancada && !jaResgatado) {
       abriuAutoMeta.current = true;
       setFolhaMetaAberta(true);
     }
-  }, [s, voos.isSuccess, resgate.isSuccess, metaAlcancada, jaResgatado]);
+  }, [s, novoNivel, voos.isSuccess, resgate.isSuccess, metaAlcancada, jaResgatado]);
 
   const handleResgatarMeta = () => {
     const r = recompensaDaMeta(metaDoDia);

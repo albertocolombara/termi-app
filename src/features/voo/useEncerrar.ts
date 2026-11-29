@@ -12,6 +12,7 @@ import { encerrarSessao, type SessaoGravada } from '@/data/sessoes/repositorio';
 import { CHAVE_SESSAO_EM_ANDAMENTO } from '@/data/sessoes/useSessaoEmAndamento';
 import { fimPousandoAntes, fimPousando } from '@/domain/sessao/encerramento';
 import { rendimentos } from '@/domain/sessao/rendimentos';
+import { subiuDeNivel } from '@/domain/status/niveis';
 import { cancelarAvisos, esconderNotificacaoFixa } from '@/services/avisos';
 import { useClasse } from '@/services/compras';
 
@@ -27,8 +28,19 @@ export function useEncerrar(sessao: SessaoGravada) {
       if (emAndamento.current) return;
       emAndamento.current = true;
       try {
+        const antesRow = await db.getFirstAsync<{ total: number | null }>(
+          `SELECT COALESCE((SELECT SUM(milhas) FROM sessoes WHERE resultado IN ('pousou', 'pousou_antes')), 0)
+                + COALESCE((SELECT SUM(milhas) FROM resgates_meta_diaria), 0) AS total`,
+        );
+        const milhasAntes = antesRow?.total ?? 0;
+
         const fim = tipo === 'pouso' ? (continuacao ? fimPousando(sessao, agora, continuacao.desde) : fimPousando(sessao)) : fimPousandoAntes(sessao, agora);
-        await encerrarSessao(db, { sessaoId: sessao.id, tipo, encerrouEm: fim.encerrouEm, rendimentos: rendimentos(fim, classe), voo: sessao.voo });
+        const rend = rendimentos(fim, classe);
+        await encerrarSessao(db, { sessaoId: sessao.id, tipo, encerrouEm: fim.encerrouEm, rendimentos: rend, voo: sessao.voo });
+
+        const milhasDepois = milhasAntes + rend.milhas;
+        const novoNivel = subiuDeNivel(milhasAntes, milhasDepois);
+
         // Pousar antes cancela o aviso de pouso; no pouso ele já tocou ou é inútil.
         await cancelarAvisos();
         try {
@@ -39,7 +51,10 @@ export function useEncerrar(sessao: SessaoGravada) {
         await queryClient.invalidateQueries({ queryKey: CHAVE_SESSAO_EM_ANDAMENTO });
         // Início, diário e estatísticas passam a mostrar o voo novo.
         await queryClient.invalidateQueries({ queryKey: CHAVE_HISTORICO });
-        router.replace({ pathname: '/voo/pouso', params: { id: sessao.id } });
+        router.replace({
+          pathname: '/voo/pouso',
+          params: novoNivel ? { id: sessao.id, novoNivel: novoNivel.id, milhasDepois: String(milhasDepois) } : { id: sessao.id },
+        });
       } finally {
         emAndamento.current = false;
       }

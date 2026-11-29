@@ -25,10 +25,10 @@ import { INSIGNIAS } from './insignias';
 
 type AbaColecao = 'souvenirs' | 'insignias';
 
-export function TelaMala() {
+export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao }) {
   const insets = useSafeAreaInsets();
   const plus = useClasse() === 'primeira';
-  const [aba, setAba] = useState<AbaColecao>('souvenirs');
+  const [aba, setAba] = useState<AbaColecao>(abaInicial);
   const naMala = new Set(useSouvenirsNaMala().data ?? []);
   const catalogo = useCatalogo();
   const contagens = useContagens();
