@@ -11,7 +11,7 @@ import { useVoosDisponiveis } from '@/data/voos/useVoos';
 import { DURACAO_MAXIMA_ECONOMICA_MIN } from '@/domain/sessao/duracao';
 import { barrasDoDial } from '@/domain/voos/dial';
 import { voosElegiveis } from '@/domain/voos/elegibilidade';
-import { Button, color, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
+import { Button, color, InfoBanner, radius, screenGutter, Skeleton, space, Text, TopBar } from '@/ds';
 import { t } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
@@ -42,7 +42,12 @@ export function TelaTempoDeFoco() {
   const maisProximo = elegiveis[0];
 
   let banner;
-  if (q.isPending) banner = <InfoBanner type="live" title={t('dial.procurando')} />;
+  if (q.isPending)
+    banner = (
+      <View style={{ alignSelf: 'center' }} accessible accessibilityLabel={t('dial.procurando')}>
+        <Skeleton width={168} height={32} borderRadius={radius.full} />
+      </View>
+    );
   else if (q.isError) banner = <InfoBanner message={t('dial.semInternet')} />;
   else if (daPrimeira) banner = <InfoBanner message={t('dial.primeiraClasse')} />;
   else if (elegiveis.length === 0) banner = <InfoBanner message={t('dial.nenhumVoo')} />;

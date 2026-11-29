@@ -15,7 +15,7 @@ import { useSouvenirsNaMala } from '@/data/historico/useHistorico';
 import { useVoosDisponiveis } from '@/data/voos/useVoos';
 import { temposProximos, voosElegiveis, TOLERANCIA_ELEGIVEL_MIN } from '@/domain/voos/elegibilidade';
 import { filtrarDestinosFaltantesNaMala, filtrarPorRegiao, filtrosDisponiveis, type FiltroDeRegiao } from '@/domain/voos/regioes';
-import { Button, CabecalhoDoPainel, Chip, color, InfoBanner, LinhaDoPainel, Plus, screenGutter, SectionHeader, space, Text, TopBar } from '@/ds';
+import { Button, CabecalhoDoPainel, Chip, color, InfoBanner, LinhaDoPainel, LinhaDoPainelSkeleton, Plus, radius, screenGutter, SectionHeader, Skeleton, space, Text, TopBar } from '@/ds';
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
@@ -82,15 +82,14 @@ export function TelaPartidas() {
   };
 
   let vazio = null;
-  if (q.isPending) vazio = <InfoBanner type="live" title={t('dial.procurando')} />;
-  else if (q.isError)
+  if (q.isError)
     vazio = (
       <View style={{ gap: space[12] }}>
         <InfoBanner message={t('dial.semInternet')} />
         <Button variant="secondary" size="medium" icon={null} label={t('embarque.tentarDeNovo')} loading={q.isFetching} onPress={() => q.refetch()} />
       </View>
     );
-  else if (elegiveis.length === 0)
+  else if (!q.isPending && elegiveis.length === 0)
     vazio = (
       <View style={{ gap: space[12] }}>
         <InfoBanner message={t('partidas.nenhum', { tempo: duracao(tempoMin) })} />
@@ -130,7 +129,7 @@ export function TelaPartidas() {
   return (
     <View style={{ flex: 1, backgroundColor: color.bg.app }}>
       <FlashList
-        data={vazio ? [] : lista}
+        data={q.isPending || vazio ? [] : lista}
         keyExtractor={(e) => e.voo.hex}
         contentContainerStyle={{ paddingTop: insets.top + space[6], paddingBottom: insets.bottom + 160 }}
         ListHeaderComponent={
@@ -144,7 +143,13 @@ export function TelaPartidas() {
                 <Text variant="Body/Large 16" tone="tertiary" style={{ paddingHorizontal: screenGutter }}>
                   {t('partidas.subtitulo', { de: duracao(Math.max(15, tempoMin - TOLERANCIA_ELEGIVEL_MIN)), ate: duracao(tempoMin + TOLERANCIA_ELEGIVEL_MIN), tempo: duracao(tempoMin) })}
                 </Text>
-                {mostrarFiltros ? (
+                {q.isPending ? (
+                  <View style={{ flexDirection: 'row', gap: space[8], paddingHorizontal: screenGutter }}>
+                    <Skeleton width={132} height={36} borderRadius={radius.full} />
+                    <Skeleton width={104} height={36} borderRadius={radius.full} />
+                    <Skeleton width={84} height={36} borderRadius={radius.full} />
+                  </View>
+                ) : mostrarFiltros ? (
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[8], paddingHorizontal: screenGutter }}>
                     <Chip
                       label={t('partidas.faltamNaMala')}
@@ -164,7 +169,14 @@ export function TelaPartidas() {
                 <InfoBanner message={t('dial.vooDeOntem')} />
               </View>
             ) : null}
-            {vazio ? (
+            {q.isPending ? (
+              <View>
+                <CabecalhoDoPainel voo={t('partidas.colunaVoo')} destino={t('partidas.colunaDestino')} tempo={t('partidas.colunaTempo')} />
+                {(['74%', '58%', '82%', '64%', '70%', '54%'] as const).map((largura, i) => (
+                  <LinhaDoPainelSkeleton key={i} alternado={i % 2 === 1} larguraDestino={largura} />
+                ))}
+              </View>
+            ) : vazio ? (
               <View style={{ paddingHorizontal: screenGutter }}>{vazio}</View>
             ) : (
               <CabecalhoDoPainel voo={t('partidas.colunaVoo')} destino={t('partidas.colunaDestino')} tempo={t('partidas.colunaTempo')} />

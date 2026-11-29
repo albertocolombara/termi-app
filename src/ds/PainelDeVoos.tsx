@@ -10,9 +10,10 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Cauda } from './bandeiras/Cauda';
 import { Letreiro, useAlternancia } from './Letreiro';
 import { useStateProgress } from './motion';
+import { Skeleton } from './Skeleton';
 import { Text } from './Text';
 import { TextoCorrido } from './TextoCorrido';
-import { color as C, fontFamily, space } from './tokens';
+import { color as C, fontFamily, radius, space } from './tokens';
 
 const pixel = (tamanho: number) => ({ fontFamily: fontFamily.pixel, fontSize: tamanho, letterSpacing: -0.03 * tamanho });
 
@@ -83,6 +84,27 @@ export const LinhaDoPainel = memo(function LinhaDoPainel(p: LinhaDoPainelProps) 
     </Pressable>
   );
 });
+
+/** Skeleton com a mesma geometria da `LinhaDoPainel` enquanto a lista de partidas carrega. */
+export function LinhaDoPainelSkeleton({ alternado, larguraDestino = '72%' }: { alternado?: boolean; larguraDestino?: `${number}%` }) {
+  return (
+    <View style={[styles.linha, { backgroundColor: alternado ? C.painel.linhaAlternada : C.painel.linha }]}>
+      <View style={styles.colunas}>
+        <View style={styles.identificacao}>
+          <Skeleton width={36} height={36} borderRadius={radius.md} />
+          <View style={{ width: LARGURA_DO_TEXTO, gap: 6 }}>
+            <Skeleton width={56} height={13} borderRadius={radius.sm} />
+            <Skeleton width={76} height={10} borderRadius={radius.sm} />
+          </View>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Skeleton width={larguraDestino} height={16} borderRadius={radius.sm} />
+        </View>
+        <Skeleton width={46} height={16} borderRadius={radius.sm} />
+      </View>
+    </View>
+  );
+}
 
 /**
  * Companhia e rota se revezam a cada 6 s, todas as linhas juntas, com um fade (pedido do Alberto,

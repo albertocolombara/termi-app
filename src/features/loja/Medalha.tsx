@@ -4,22 +4,30 @@
  * lançamento, decidido pelo Alberto em 25/11/2026), mostra uma medalha provisória no metal do tipo,
  * com o nome do país na forma nativa, como na medalha de verdade.
  */
-import { Image, View } from 'react-native';
+import { useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { env } from '@/config/env';
 import type { Souvenir } from '@/domain/colecao/catalogo';
-import { loja, Text } from '@/ds';
+import { loja, Skeleton, Text } from '@/ds';
 
 export function Medalha({ souvenir, tamanho }: { souvenir: Souvenir; tamanho: number }) {
+  const [carregadaUri, setCarregadaUri] = useState<string | null>(null);
   const sombra = { shadowColor: loja.sombra, shadowOpacity: 1, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 };
   if (souvenir.imagem2d && env.tilesBaseUrl) {
+    const uri = `${env.tilesBaseUrl}/${souvenir.imagem2d}`;
+    const pronta = carregadaUri === uri;
     return (
-      <Image
-        source={{ uri: `${env.tilesBaseUrl}/${souvenir.imagem2d}` }}
-        style={[{ width: tamanho, height: tamanho, borderRadius: tamanho / 2 }, sombra]}
-        accessibilityIgnoresInvertColors
-      />
+      <View style={[{ width: tamanho, height: tamanho, borderRadius: tamanho / 2, overflow: 'hidden' }, sombra]}>
+        {!pronta ? <Skeleton style={StyleSheet.absoluteFill} borderRadius={tamanho / 2} /> : null}
+        <Image
+          source={{ uri }}
+          style={[StyleSheet.absoluteFill, { borderRadius: tamanho / 2 }, !pronta && { opacity: 0 }]}
+          onLoad={() => setCarregadaUri(uri)}
+          accessibilityIgnoresInvertColors
+        />
+      </View>
     );
   }
   const m = loja.metal[souvenir.metal];
