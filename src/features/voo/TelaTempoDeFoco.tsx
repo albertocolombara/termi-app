@@ -46,11 +46,35 @@ export function TelaTempoDeFoco() {
   else if (q.isError) banner = <InfoBanner message={t('dial.semInternet')} />;
   else if (daPrimeira) banner = <InfoBanner message={t('dial.primeiraClasse')} />;
   else if (elegiveis.length === 0) banner = <InfoBanner message={t('dial.nenhumVoo')} />;
+  else if (q.data?.origem === 'ontem')
+    banner = (
+      <View
+        style={{
+          alignSelf: 'stretch',
+          gap: space[4],
+          paddingVertical: space[10],
+          paddingHorizontal: space[14],
+          borderRadius: radius.card,
+          backgroundColor: color.surface.card,
+        }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[8] }}>
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color.status.warning }} />
+          <Text variant="Caption/Medium 12" style={{ fontSize: 12.5, flexShrink: 1 }}>
+            {t(elegiveis.length === 1 ? 'dial.umVoo' : 'dial.voosNoAr', { n: elegiveis.length })}
+          </Text>
+        </View>
+        <Text variant="Caption/Regular 12" tone="tertiary">
+          {t('dial.vooDeOntem')}
+        </Text>
+      </View>
+    );
   else
     banner = (
       <View
         style={{
           alignSelf: 'center',
+          maxWidth: '100%',
           flexDirection: 'row',
           alignItems: 'center',
           gap: space[8],
@@ -61,14 +85,9 @@ export function TelaTempoDeFoco() {
         }}
       >
         <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color.status.success }} />
-        <Text variant="Caption/Medium 12" style={{ fontSize: 12.5 }}>
+        <Text variant="Caption/Medium 12" style={{ fontSize: 12.5, flexShrink: 1 }}>
           {t(elegiveis.length === 1 ? 'dial.umVoo' : 'dial.voosNoAr', { n: elegiveis.length })}
         </Text>
-        {q.data?.origem === 'ontem' ? (
-          <Text variant="Caption/Regular 12" tone="tertiary">
-            · {t('dial.vooDeOntem')}
-          </Text>
-        ) : null}
       </View>
     );
 
