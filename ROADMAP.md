@@ -105,8 +105,8 @@ flowchart LR
 - [x] Nuvens reais do mundo no R2, atualizadas a cada 3 h (VIIRS, ~22 MB fixos) — PR #40 e workflow "Nuvens" do coletor, 20/11/2026
 - [x] Lofi no R2 (31 faixas CC0, 64 MB, fora do APK) — PR #43 e workflow "Música" do coletor, 20/11/2026
 - [ ] Gerar texturas comprimidas (KTX2/Basis) [Proposta]
-- [ ] Monitorar o uso da cota do adsb.lol — hoje ~864 chamadas por dia (limite de 1.000 com a chave), visíveis no log de cada coleta
-- [ ] Cache atualizado a cada 10–20 min por 7 dias sem falha (em medição desde 20/11/2026 00:20 UTC; janela de 7 dias fechou em 27/11 — falta conferir logs do coletor para marcar `[x]`)
+- [ ] Monitorar o uso da cota do adsb.lol — em 28/11/2026 (18:10 BRT) a cadência antiga (864/dia = 6.048/semana) estourou o **limite semanal de 5.000 chamadas** (`5.021/5.000`, reset segunda `00:00 UTC`). Ajustado para **14 regiões (incluindo Buenos Aires e Joanesburgo), 7 a cada 15 min** (`672/dia = 4.704/semana`, ~296 de folga; cada região a cada 30 min) e pausa automática após 3 `429` seguidos respeitando `Retry-After` (`voo-ao-vivo-teste` `8837dd8`); pausado até o reset semanal de 30/11 `00:01 UTC`
+- [ ] Cache atualizado a cada 15–30 min por 7 dias sem falha — primeira janela foi interrompida em 28/11 pelo estouro da cota semanal; nova medição de 7 dias começa após o reset de 30/11 `00:01 UTC` (fecha em 07/12/2026)
 
 ---
 
