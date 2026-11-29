@@ -36,3 +36,4 @@ export function metaDiariaAlcancada(minutosHoje: number, metaH: number): boolean
   if (metaH <= 0) return false;
   return minutosHoje >= metaH * 60;
 }
+

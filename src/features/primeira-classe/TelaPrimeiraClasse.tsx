@@ -183,11 +183,17 @@ export function TelaPrimeiraClasse() {
 
         <Button label={cta} icon={null} animateLabel onPress={assinar} disabled={!mostrarFerramentasDev} />
 
-        <Animated.View style={estiloCondicoes}>
+        {!mostrarFerramentasDev ? (
           <Text variant="Caption/Regular 12" tone="tertiary" style={styles.centro}>
-            {condicoes}
+            {t('primeiraClasse.emBreve')}
           </Text>
-        </Animated.View>
+        ) : (
+          <Animated.View style={estiloCondicoes}>
+            <Text variant="Caption/Regular 12" tone="tertiary" style={styles.centro}>
+              {condicoes}
+            </Text>
+          </Animated.View>
+        )}
 
         <View style={styles.linksLegais}>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('restaurar')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>

@@ -24,3 +24,4 @@ export const INSIGNIAS: Record<NivelId, MetaInsignia> = {
   'cidadao-do-mundo': { material: 'Rubi', materialDetalhe: 'Rubi corte Marquise', nomeCurto: 'Cidadão', luz: '#E6455E' },
   nomade: { material: 'Diamante', materialDetalhe: 'Diamante lapidação brilhante', luz: '#D8E4FF' },
 };
+

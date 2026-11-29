@@ -76,3 +76,4 @@ export async function resgatarMetaDiaria(db: BancoDaMeta, p: PedidoDeResgate): P
   });
   return creditou;
 }
+

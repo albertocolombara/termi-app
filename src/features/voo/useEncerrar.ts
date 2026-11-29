@@ -23,8 +23,7 @@ export function useEncerrar(sessao: SessaoGravada) {
   const emAndamento = useRef(false);
 
   return useCallback(
-    /** `continuacao`: fim de "Continuar até o pouso" (RN-09a), com os minutos a mais. */
-    async (tipo: 'pouso' | 'pousar-antes', agora = Date.now(), continuacao?: { desde: number }) => {
+    async (tipo: 'pouso' | 'pousar-antes', agora = Date.now()) => {
       if (emAndamento.current) return;
       emAndamento.current = true;
       try {
@@ -34,7 +33,7 @@ export function useEncerrar(sessao: SessaoGravada) {
         );
         const milhasAntes = antesRow?.total ?? 0;
 
-        const fim = tipo === 'pouso' ? (continuacao ? fimPousando(sessao, agora, continuacao.desde) : fimPousando(sessao)) : fimPousandoAntes(sessao, agora);
+        const fim = tipo === 'pouso' ? fimPousando(sessao) : fimPousandoAntes(sessao, agora);
         const rend = rendimentos(fim, classe);
         await encerrarSessao(db, { sessaoId: sessao.id, tipo, encerrouEm: fim.encerrouEm, rendimentos: rend, voo: sessao.voo });
 

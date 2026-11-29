@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAtualizarMotivoDoVoo, useSessaoEncerrada } from '@/data/sessoes/useSessaoEmAndamento';
 import { dataRelativa } from '@/domain/historico/historico';
 import { agendaDePausas, PAUSA_MAXIMA_MIN } from '@/domain/sessao/pausas';
+import { DOLARES_POR_MINUTO, MULTIPLICADOR_PLUS } from '@/domain/sessao/rendimentos';
 import { Cauda, CategoriaTag, Checkbox, color, Icon, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
 import { t, type ChaveDeTexto } from '@/i18n';
 
@@ -34,6 +35,8 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
   }
 
   const pousou = s.resultado === 'pousou';
+  const bonusPlus2x = s.minutosFoco > 0 && s.dolares >= s.minutosFoco * DOLARES_POR_MINUTO * MULTIPLICADOR_PLUS;
+  const milhasReais = bonusPlus2x ? Math.round(s.milhas / MULTIPLICADOR_PLUS) : s.milhas;
   const { voo, motivo } = s;
   const destino = codigoDoLugar(voo.destino);
   const voado = (s.encerrouEm - s.embarcouEm) / 60_000;
@@ -90,12 +93,26 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
         </View>
       </View>
 
-      <View style={styles.faixaMetricas}>
-        <Bloco valor={duracao(s.minutosFoco)} rotulo={t('detalhe.focados')} />
-        <View style={styles.divisorMetrica} />
-        <Bloco valor={s.milhas.toLocaleString('pt-BR')} rotulo={t('detalhe.milhas')} />
-        <View style={styles.divisorMetrica} />
-        <Bloco valor={t('detalhe.dolares', { valor: s.dolares })} rotulo={t('detalhe.paraSouvenirs')} destaque />
+      <View style={{ gap: space[10] }}>
+        <View style={styles.faixaMetricas}>
+          <Bloco valor={duracao(s.minutosFoco)} rotulo={t('detalhe.focados')} />
+          <View style={styles.divisorMetrica} />
+          <Bloco valor={s.milhas.toLocaleString('pt-BR')} rotulo={t('detalhe.milhas')} />
+          <View style={styles.divisorMetrica} />
+          <Bloco valor={t('detalhe.dolares', { valor: s.dolares })} rotulo={t('detalhe.paraSouvenirs')} destaque />
+        </View>
+        {bonusPlus2x ? (
+          <View style={styles.faixaPlus2x}>
+            <View style={styles.seloPlus2x}>
+              <Text variant="Caption/Strong 12" style={styles.textoSeloPlus2x}>
+                {t('pouso.plusBonus2x')}
+              </Text>
+            </View>
+            <Text variant="Caption/Regular 12" tone="tertiary">
+              {t('pouso.distanciaReal2x', { milhas: milhasReais.toLocaleString('pt-BR') })}
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       <Pressable
@@ -221,6 +238,16 @@ const styles = StyleSheet.create({
   },
   divisorMetrica: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: color.border.subtle },
   bloco: { flex: 1, alignItems: 'center', gap: space[2], paddingHorizontal: space[6] },
+  faixaPlus2x: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8], flexWrap: 'wrap' },
+  seloPlus2x: {
+    paddingHorizontal: space[8],
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    backgroundColor: color.plus.fundo,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.plus.borda,
+  },
+  textoSeloPlus2x: { color: color.accent.default, fontSize: 11, lineHeight: 14 },
   linhaCarimbo: {
     flexDirection: 'row',
     alignItems: 'center',

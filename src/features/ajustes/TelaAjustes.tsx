@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { mostrarFerramentasDev } from '@/config/env';
 import { useVoosEncerrados } from '@/data/historico/useHistorico';
 import { useResgateDoDia } from '@/data/meta/useMetaDiaria';
-import { useAjustes, type QualidadeDaJanela } from '@/data/preferencias/ajustes';
+import { useAjustes } from '@/data/preferencias/ajustes';
 import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSomDeFundo } from '@/data/preferencias/somDeFundo';
 import { estatisticas } from '@/domain/historico/estatisticas';
@@ -30,13 +30,35 @@ import { FolhaDados } from './FolhaDados';
 import { LinhaComInterruptor, LinhaComValor, Secao } from './Grupo';
 import { MedidorDeDados } from './MedidorDeDados';
 
-const QUALIDADES: { valor: QualidadeDaJanela; nome: ChaveDeTexto; descricao: ChaveDeTexto }[] = [
-  { valor: 'automatica', nome: 'ajustes.qualidade.automatica', descricao: 'ajustes.qualidade.automaticaDescricao' },
-  { valor: 'alta', nome: 'ajustes.qualidade.alta', descricao: 'ajustes.qualidade.altaDescricao' },
-  { valor: 'economica', nome: 'ajustes.qualidade.economica', descricao: 'ajustes.qualidade.economicaDescricao' },
+type DesempenhoDaJanela = 'economico' | 'padrao' | 'fluido';
+
+const DESEMPENHOS: {
+  valor: DesempenhoDaJanela;
+  nome: ChaveDeTexto;
+  descricao: ChaveDeTexto;
+  aplicar: { economiaDeBateria: boolean; qualidadeDaJanela: 'automatica' | 'alta' | 'economica'; janelaFluida: boolean };
+}[] = [
+  {
+    valor: 'economico',
+    nome: 'ajustes.desempenho.economico',
+    descricao: 'ajustes.desempenho.economicoDescricao',
+    aplicar: { economiaDeBateria: true, qualidadeDaJanela: 'economica', janelaFluida: false },
+  },
+  {
+    valor: 'padrao',
+    nome: 'ajustes.desempenho.padrao',
+    descricao: 'ajustes.desempenho.padraoDescricao',
+    aplicar: { economiaDeBateria: false, qualidadeDaJanela: 'automatica', janelaFluida: false },
+  },
+  {
+    valor: 'fluido',
+    nome: 'ajustes.desempenho.fluido',
+    descricao: 'ajustes.desempenho.fluidoDescricao',
+    aplicar: { economiaDeBateria: false, qualidadeDaJanela: 'alta', janelaFluida: true },
+  },
 ];
 
-type Folha = 'meta' | 'intervalo' | 'som' | 'qualidade' | 'dados' | null;
+type Folha = 'meta' | 'intervalo' | 'som' | 'desempenho' | 'dados' | null;
 
 export function TelaAjustes() {
   const insets = useSafeAreaInsets();
@@ -56,7 +78,9 @@ export function TelaAjustes() {
   const servicoLigado = a.servicoDeBordo !== 'desligado';
   const ultimoIntervalo: Exclude<IntervaloServicoDeBordo, 'desligado'> = a.servicoDeBordo === 50 ? 50 : 25;
   const somAtual = somEmUso(som.escolhido, classe);
-  const qualidade = QUALIDADES.find((q) => q.valor === a.qualidadeDaJanela) ?? QUALIDADES[0];
+  const temAlgumAviso = a.avisoDePouso || a.somDoServico;
+  const desempenhoAtual: DesempenhoDaJanela = a.economiaDeBateria ? 'economico' : a.janelaFluida ? 'fluido' : 'padrao';
+  const desempenho = DESEMPENHOS.find((d) => d.valor === desempenhoAtual) ?? DESEMPENHOS[1];
 
   return (
     <View style={{ flex: 1, backgroundColor: color.bg.app }}>
@@ -99,23 +123,17 @@ export function TelaAjustes() {
             valor={a.somDoServico}
             onMudar={(v) => a.mudar({ somDoServico: v })}
           />
-          <Slider label={t('ajustes.volumeDosAvisos')} value={a.volumeDosAvisos} onChange={(v) => a.mudar({ volumeDosAvisos: v })} style={{ paddingVertical: space[12] }} />
+          {temAlgumAviso ? (
+            <Slider label={t('ajustes.volumeDosAvisos')} value={a.volumeDosAvisos} onChange={(v) => a.mudar({ volumeDosAvisos: v })} style={{ paddingVertical: space[12] }} />
+          ) : null}
         </Secao>
 
         <Secao titulo={t('ajustes.telaEBateria')}>
-          <LinhaComInterruptor
-            titulo={t('ajustes.economiaDeBateria')}
-            descricao={t('ajustes.economiaDeBateriaDescricao')}
-            valor={a.economiaDeBateria}
-            // Economia e 30 quadros por segundo não andam juntos: ligar um desliga o outro (Alberto, build-33).
-            onMudar={(v) => a.mudar(v ? { economiaDeBateria: true, janelaFluida: false } : { economiaDeBateria: false })}
-          />
-          <LinhaComValor titulo={t('ajustes.qualidadeDaJanela')} valor={t(qualidade.nome)} onPress={() => setFolha('qualidade')} />
-          <LinhaComInterruptor
-            titulo={t('ajustes.janelaFluida')}
-            descricao={t('ajustes.janelaFluidaDescricao')}
-            valor={a.janelaFluida}
-            onMudar={(v) => a.mudar(v ? { janelaFluida: true, economiaDeBateria: false } : { janelaFluida: false })}
+          <LinhaComValor
+            titulo={t('ajustes.desempenhoDaJanela')}
+            descricao={t(desempenho.descricao)}
+            valor={t(desempenho.nome)}
+            onPress={() => setFolha('desempenho')}
           />
         </Secao>
 
@@ -159,16 +177,16 @@ export function TelaAjustes() {
         ))}
       </BottomSheet>
 
-      <BottomSheet visible={folha === 'qualidade'} onClose={() => setFolha(null)} title={t('ajustes.qualidadeDaJanela')} subtitle={t('ajustes.qualidadeSubtitulo')}>
-        {QUALIDADES.map((q) => (
+      <BottomSheet visible={folha === 'desempenho'} onClose={() => setFolha(null)} title={t('ajustes.desempenhoDaJanela')} subtitle={t('ajustes.desempenhoSubtitulo')}>
+        {DESEMPENHOS.map((d) => (
           <ListOption
-            key={q.valor}
+            key={d.valor}
             icon="window"
-            title={t(q.nome)}
-            description={t(q.descricao)}
-            selected={a.qualidadeDaJanela === q.valor}
+            title={t(d.nome)}
+            description={t(d.descricao)}
+            selected={desempenhoAtual === d.valor}
             onPress={() => {
-              a.mudar({ qualidadeDaJanela: q.valor });
+              a.mudar(d.aplicar);
               setFolha(null);
             }}
           />

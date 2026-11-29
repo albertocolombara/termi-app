@@ -55,6 +55,18 @@ export function FolhaPousarAntes({
           <View style={styles.divisor} />
           <Metrica valor={`+$ ${r.dolares}`} rotulo={t('pouso.paraSouvenirs')} destaque />
         </View>
+        {r.multiplicador > 1 ? (
+          <View style={styles.faixaPlus2x}>
+            <View style={styles.seloPlus2x}>
+              <Text variant="Caption/Strong 12" style={styles.textoSeloPlus2x}>
+                {t('pouso.plusBonus2x')}
+              </Text>
+            </View>
+            <Text variant="Caption/Regular 12" tone="tertiary">
+              {t('pouso.distanciaReal2x', { milhas: r.milhasReais.toLocaleString('pt-BR') })}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.avisoCarimbo}>
           <Icon name="passport" size={16} color={color.text.tertiary} />
           <Text variant="Caption/Regular 12" tone="tertiary" style={{ flex: 1 }}>
@@ -90,5 +102,15 @@ const styles = StyleSheet.create({
   },
   divisor: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: color.border.subtle },
   bloco: { flex: 1, alignItems: 'center', gap: space[2] },
+  faixaPlus2x: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8], flexWrap: 'wrap' },
+  seloPlus2x: {
+    paddingHorizontal: space[8],
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    backgroundColor: color.plus.fundo,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.plus.borda,
+  },
+  textoSeloPlus2x: { color: color.accent.default, fontSize: 11, lineHeight: 14 },
   avisoCarimbo: { flexDirection: 'row', alignItems: 'center', gap: space[10], paddingHorizontal: space[4] },
 });

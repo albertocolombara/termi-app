@@ -24,7 +24,7 @@ import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
 import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
 import { GloboDeRotas } from '@/globo-rotas/GloboDeRotas';
-import { statusDeViajante } from '@/domain/status/niveis';
+import { statusDeViajante, subiuDeNivel } from '@/domain/status/niveis';
 import { t } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
@@ -77,9 +77,21 @@ export function TelaInicio() {
 
   const handleResgatarMeta = () => {
     const r = recompensaDaMeta(metaDoDia);
+    const milhasAntes = milhasTotais;
+    const milhasDepois = milhasAntes + r.milhas;
     resgatar.mutate(
       { dia, metaH: r.metaH, milhas: r.milhas, dolares: r.dolares, quando: Date.now() },
-      { onSettled: () => setFolhaMetaAberta(false) },
+      {
+        onSuccess: () => {
+          const subiu = subiuDeNivel(milhasAntes, milhasDepois);
+          if (subiu) {
+            setTimeout(() => {
+              router.push({ pathname: '/novo-status', params: { nivel: subiu.id, milhas: String(milhasDepois) } });
+            }, 260);
+          }
+        },
+        onSettled: () => setFolhaMetaAberta(false),
+      },
     );
   };
 
@@ -153,7 +165,7 @@ export function TelaInicio() {
               ) : null}
             </View>
             <View style={styles.diarioLink}>
-              <Text variant="Caption/Regular 12" tone="tertiary">Diário</Text>
+              <Text variant="Caption/Regular 12" tone="tertiary">{t('diario.rotuloCurto')}</Text>
               <Icon name="chevronRight" size={14} color={color.text.tertiary} />
             </View>
           </Pressable>
@@ -175,7 +187,7 @@ export function TelaInicio() {
       </View>
 
       <View style={{ gap: space[16], paddingHorizontal: screenGutter }}>
-        {semHistorico ? (
+        {!voos.isSuccess ? null : semHistorico ? (
           <View style={{ gap: space[8], paddingHorizontal: space[8] }}>
             <Text variant="Heading/Data 24" tone="accent" style={{ textAlign: 'center' }}>
               {t('inicio.primeiroVooTitulo')}
@@ -226,7 +238,7 @@ export function TelaInicio() {
                     {duracao(ultimo.tempoEscolhidoMin)}
                   </Text>
                   <Text variant="Caption/Regular 12" tone="tertiary" style={{ fontSize: 11, lineHeight: 14 }}>
-                    Rápido
+                    {t('inicio.rapido')}
                   </Text>
                 </View>
               </Animated.View>

@@ -19,3 +19,4 @@ describe('metaDiaria', () => {
     expect(chaveDoDia(new Date(2026, 10, 5, 14, 30).getTime())).toBe('2026-11-05');
   });
 });
+

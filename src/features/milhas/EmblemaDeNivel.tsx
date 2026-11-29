@@ -43,3 +43,4 @@ const styles = StyleSheet.create({
   wrap: { alignItems: 'center', justifyContent: 'center' },
   apagado: { opacity: 0.32 },
 });
+

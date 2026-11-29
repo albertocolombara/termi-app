@@ -18,7 +18,7 @@ import { cancelarAvisos } from '@/services/avisos';
 import { useClasse } from '@/services/compras';
 
 /** Chaves do aparelho ligadas ao voo em andamento (as preferências ficam). */
-const CHAVES_DO_VOO = ['voo.continuarAtePouso', 'servico.voltouAoFoco'];
+const CHAVES_DO_VOO = ['servico.voltouAoFoco'];
 
 type Estado = { tipo: 'escolha' } | { tipo: 'confirmar' } | { tipo: 'exportado'; arquivo: string } | { tipo: 'erro'; mensagem: string };
 

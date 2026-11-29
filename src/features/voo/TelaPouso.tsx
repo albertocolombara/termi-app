@@ -10,18 +10,20 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCatalogo } from '@/data/colecao/catalogo';
-import { useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
 import { useResgateDoDia, useResgatarMetaDiaria } from '@/data/meta/useMetaDiaria';
 import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSessaoEncerrada } from '@/data/sessoes/useSessaoEmAndamento';
 import { souvenirDoPais } from '@/domain/colecao/catalogo';
 import { estatisticas } from '@/domain/historico/estatisticas';
+import { resumoDoDiario } from '@/domain/historico/historico';
 import { chaveDoDia, metaDiariaAlcancada, recompensaDaMeta } from '@/domain/meta/metaDiaria';
 import { DOLARES_POR_MINUTO, MULTIPLICADOR_PLUS } from '@/domain/sessao/rendimentos';
+import { subiuDeNivel } from '@/domain/status/niveis';
 import { Button, Cauda, color, haptic, Icon, InfoBanner, radius, screenGutter, space, Text } from '@/ds';
 import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
@@ -35,10 +37,12 @@ const dataDoCarimbo = (ms: number) =>
 
 export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefined; novoNivel?: string; milhasDepois?: number }) {
   const insets = useSafeAreaInsets();
+  const focada = useIsFocused();
   const q = useSessaoEncerrada(id);
   const s = q.data;
   const catalogo = useCatalogo();
   const voos = useVoosEncerrados();
+  const contagens = useContagens();
   const metaDiariaH = useOnboarding((st) => st.metaDiariaH);
   const [agora] = useState(() => Date.now());
   const dia = chaveDoDia(agora);
@@ -47,9 +51,12 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
   const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
   const abriuAutoMeta = useRef(false);
   const abriuNovoNivel = useRef(false);
+  const passouPeloNovoNivel = useRef(false);
   const vibrouPouso = useRef(false);
 
-  const hojeStats = estatisticas(voos.data ?? [], 'dia', agora);
+  const listaVoos = voos.data ?? [];
+  const milhasTotais = resumoDoDiario(listaVoos).milhas + (contagens.data?.milhasBonus ?? 0);
+  const hojeStats = estatisticas(listaVoos, 'dia', agora);
   const metaDoDia = resgate.data?.metaH ?? metaDiariaH;
   const metaAlcancada = !!resgate.data || metaDiariaAlcancada(hojeStats.minutos, metaDoDia);
   const jaResgatado = !!resgate.data;
@@ -75,17 +82,36 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
   }, [s, novoNivel, milhasDepois]);
 
   useEffect(() => {
-    if (!abriuAutoMeta.current && !novoNivel && s && voos.isSuccess && resgate.isSuccess && metaAlcancada && !jaResgatado) {
+    if (abriuNovoNivel.current && !focada) {
+      passouPeloNovoNivel.current = true;
+    }
+  }, [focada]);
+
+  useEffect(() => {
+    const podeAbrirMeta = !novoNivel || passouPeloNovoNivel.current;
+    if (!abriuAutoMeta.current && focada && podeAbrirMeta && s && voos.isSuccess && resgate.isSuccess && metaAlcancada && !jaResgatado) {
       abriuAutoMeta.current = true;
       setFolhaMetaAberta(true);
     }
-  }, [s, novoNivel, voos.isSuccess, resgate.isSuccess, metaAlcancada, jaResgatado]);
+  }, [s, novoNivel, focada, voos.isSuccess, resgate.isSuccess, metaAlcancada, jaResgatado]);
 
   const handleResgatarMeta = () => {
     const r = recompensaDaMeta(metaDoDia);
+    const milhasAntes = milhasTotais;
+    const milhasDepoisDoBonus = milhasAntes + r.milhas;
     resgatar.mutate(
       { dia, metaH: r.metaH, milhas: r.milhas, dolares: r.dolares, quando: Date.now() },
-      { onSettled: () => setFolhaMetaAberta(false) },
+      {
+        onSuccess: () => {
+          const subiu = subiuDeNivel(milhasAntes, milhasDepoisDoBonus);
+          if (subiu) {
+            setTimeout(() => {
+              router.push({ pathname: '/novo-status', params: { nivel: subiu.id, milhas: String(milhasDepoisDoBonus) } });
+            }, 260);
+          }
+        },
+        onSettled: () => setFolhaMetaAberta(false),
+      },
     );
   };
 
@@ -198,7 +224,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
               : t('pouso.vooSalvoNoDiario')}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-            <Text variant="Caption/Regular 12" tone="tertiary">Diário</Text>
+            <Text variant="Caption/Regular 12" tone="tertiary">{t('diario.rotuloCurto')}</Text>
             <Icon name="chevronRight" size={14} color={color.text.tertiary} />
           </View>
         </Pressable>

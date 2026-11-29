@@ -28,6 +28,9 @@ const PERGUNTAS: [ChaveDeTexto, ChaveDeTexto][] = [
   ['ajuda.pousoNaoBateu', 'ajuda.pousoNaoBateuResposta'],
   ['ajuda.pausar', 'ajuda.pausarResposta'],
   ['ajuda.pousarAntes', 'ajuda.pousarAntesResposta'],
+  ['ajuda.metaDiaria', 'ajuda.metaDiariaResposta'],
+  ['ajuda.statusEInsignias', 'ajuda.statusEInsigniasResposta'],
+  ['ajuda.beneficiosPlus', 'ajuda.beneficiosPlusResposta'],
   ['ajuda.cancelarPlus', 'ajuda.cancelarPlusResposta'],
 ];
 

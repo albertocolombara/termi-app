@@ -6,3 +6,4 @@ export default function PaginaInsignia() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   return <TelaInsignia nivelId={id ?? ''} />;
 }
+

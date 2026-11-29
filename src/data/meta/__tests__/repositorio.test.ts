@@ -48,3 +48,4 @@ describe('repositório de resgates da meta diária', () => {
     expect(await resgatarMetaDiaria(db, { dia: '2026-11-29', metaH: 2, milhas: 200, dolares: 30, quando: 2000 })).toBe(true);
   });
 });
+

@@ -27,17 +27,8 @@ describe('estadoDaSessao', () => {
 
   it('no horário é pouso completo, com o avião real no ar ou não (RN-09)', () => {
     expect(estadoDaSessao(sessao(), min(55), 'pousou')).toEqual({ tipo: 'pousou', em: min(55) });
+    expect(estadoDaSessao(sessao(), min(56), 'no-ar')).toEqual({ tipo: 'pousou', em: min(55) });
     expect(estadoDaSessao(sessao(), min(70), 'desconhecido')).toEqual({ tipo: 'pousou', em: min(55) });
-  });
-
-  it('Em espera: horário chegou e o avião real segue no ar (RN-09a)', () => {
-    expect(estadoDaSessao(sessao(), min(56), 'no-ar')).toEqual({ tipo: 'em-espera' });
-  });
-
-  it('Continuar até o pouso termina quando o avião pousa', () => {
-    const s = sessao({ continuarAtePousoDesde: min(56) });
-    expect(estadoDaSessao(s, min(60), 'no-ar')).toEqual({ tipo: 'continuando-ate-o-pouso' });
-    expect(estadoDaSessao(s, min(64), 'pousou')).toEqual({ tipo: 'pousou', em: min(64) });
   });
 
   it('encerramentos registrados mandam no estado', () => {
