@@ -114,7 +114,7 @@ export function TelaCartao() {
                   </View>
                 </View>
                 <Dado rotulo={t('cartao.aeronave')} valor={voo.aeronave ?? '—'} />
-                <Dado rotulo={t('cartao.assento')} valor="23A" />
+                <Dado rotulo={t('cartao.assento')} valor={assentoDoVoo(voo.hex || voo.callsign)} />
                 <Dado rotulo={t('cartao.data')} valor={hoje} />
               </View>
               {/* Picote entre as duas partes do bilhete (1:1 Figma: bilhete único com recortes semicirculares) */}
@@ -168,6 +168,17 @@ export function TelaCartao() {
       />
     </View>
   );
+}
+
+const ASSENTOS_DA_ASA = ['22A', '23A', '24A'] as const;
+
+/** Varia de forma determinística entre 22A, 23A e 24A mantendo coerência com a vista da asa. */
+function assentoDoVoo(chave: string): (typeof ASSENTOS_DA_ASA)[number] {
+  let soma = 0;
+  for (let i = 0; i < chave.length; i++) {
+    soma = (soma * 31 + chave.charCodeAt(i)) >>> 0;
+  }
+  return ASSENTOS_DA_ASA[soma % ASSENTOS_DA_ASA.length];
 }
 
 /** "Estudo · Revisar o capítulo 3 · 3 tarefas", só com o que foi preenchido. */

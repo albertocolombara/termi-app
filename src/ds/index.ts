@@ -44,4 +44,5 @@ export { EmVooRota } from './EmVooRota';
 export { LinhaTracejada } from './LinhaTracejada';
 export { Letreiro, useAlternancia } from './Letreiro';
 export { TextoCorrido } from './TextoCorrido';
+export { Skeleton, type SkeletonProps } from './Skeleton';
 export { IndicadorDePaginas, PaywallPlano, type PaywallPlanoProps } from './Paywall';

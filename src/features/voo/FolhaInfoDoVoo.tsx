@@ -5,13 +5,14 @@
  * para todos, com o crédito do fotógrafo e o link para a página da foto (exceção à regra 7 aberta
  * pelo Alberto para avaliar a imersão; ver `services/fotos`).
  */
+import { useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import type { PosicaoProjetada } from '@/domain/voos/projecao';
 import { distanciaKm } from '@/domain/voos/geo';
 import { minutosDesde, nomeDaAeronave, pontoCardeal } from '@/domain/voos/infoDoVoo';
 import type { Voo } from '@/domain/voos/tipos';
-import { BottomSheet, Cauda, color, EmVooRota, radius, space, Text } from '@/ds';
+import { BottomSheet, Cauda, color, EmVooRota, radius, Skeleton, space, Text } from '@/ds';
 import { t } from '@/i18n';
 import { useFotoDoAviao } from '@/services/fotos';
 
@@ -98,11 +99,18 @@ export function FolhaInfoDoVoo({
   );
 }
 
-/** Foto do avião real com o crédito; some se não houver foto ou se der erro. */
+/** Foto do avião real com o crédito; exibe skeleton enquanto carrega e some se não houver foto ou se der erro. */
 function FotoDoAviao({ hex, ativo }: { hex: string; ativo: boolean }) {
   const { foto, imagem, carregando } = useFotoDoAviao(hex, ativo);
-  if (!carregando && (!foto || !imagem)) return null;
+  const [imagemCarregada, setImagemCarregada] = useState<string | null>(null);
+  const [imagemComErro, setImagemComErro] = useState<string | null>(null);
+
+  const erroAtual = !!imagem && imagemComErro === imagem;
+  if ((!carregando && (!foto || !imagem)) || erroAtual) return null;
+
+  const pronta = !!imagem && imagemCarregada === imagem;
   const proporcao = foto ? foto.largura / foto.altura : 3 / 2;
+
   return (
     <View style={{ gap: space[6] }}>
       <Pressable
@@ -112,13 +120,24 @@ function FotoDoAviao({ hex, ativo }: { hex: string; ativo: boolean }) {
         onPress={() => foto && Linking.openURL(foto.link).catch(() => {})}
         style={[styles.foto, { aspectRatio: proporcao }]}
       >
-        {imagem ? <Image source={{ uri: imagem }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+        {!pronta ? <Skeleton style={StyleSheet.absoluteFill} borderRadius={radius.card} /> : null}
+        {imagem ? (
+          <Image
+            source={{ uri: imagem }}
+            style={[StyleSheet.absoluteFill, !pronta && { opacity: 0 }]}
+            resizeMode="cover"
+            onLoad={() => setImagemCarregada(imagem)}
+            onError={() => setImagemComErro(imagem)}
+          />
+        ) : null}
       </Pressable>
       {foto ? (
         <Text variant="Caption/Regular 12" tone="tertiary" onPress={() => Linking.openURL(foto.link).catch(() => {})}>
           {t('infoDoVoo.fotoCredito', { fotografo: foto.fotografo })}
         </Text>
-      ) : null}
+      ) : (
+        <Skeleton width={148} height={12} borderRadius={radius.sm} />
+      )}
     </View>
   );
 }
