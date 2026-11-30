@@ -1,13 +1,13 @@
 # Roadmap — Termi: Focus Flights
 
 > Planejamento da evolução do produto em fases. Escopo e regras: [PRD.md](PRD.md). Decisões técnicas: [ARCHITECTURE.md](ARCHITECTURE.md).
-> Última atualização: 28/11/2026.
+> Última atualização: 30/11/2026.
 
 Prioridades: **P0** bloqueia o lançamento · **P1** necessário para a v1 · **P2** desejável · **P3** pós-lançamento.
 
 Regra: só marque `[x]` com evidência (PR mergeado, teste passando ou medição registrada).
 
-**Situação em 28/11/2026:** núcleo do voo da Fase 3 conferido no aparelho; redesign **v4 Clean** avançado na branch `feat/v4-clean-ui` (Início com globo de rotas transparente e meta diária com bônus único por dia, Passaporte com dobra ajustada, Diário com barra proporcional em pouso antecipado, Estatísticas v4, Ajustes/Sobre/Ajuda, Exportar/Apagar dados com `HoldToConfirmButton`, 7 insígnias 3D de status na Mala e novo Paywall P1 com imagens WebP e animações Reanimated). 47/47 suítes (236 testes) passando e `tsc --noEmit` limpo. Principais frentes abertas da Fase 4: RevenueCat, conta/backup no Supabase, oferta de boas-vindas/P4/P5 e conferências finais no aparelho.
+**Situação em 30/11/2026:** núcleo do voo da Fase 3 conferido no aparelho; redesign **v4 Clean** avançado na branch `feat/v4-clean-ui` (Início com globo de rotas transparente e meta diária com bônus único por dia, Passaporte com dobra ajustada, Diário com barra proporcional em pouso antecipado, Estatísticas v4, Ajustes unificados/Sobre/Ajuda, Exportar/Apagar dados com `HoldToConfirmButton`, 7 insígnias 3D de status na Mala, tela de Novo Status com animações coreografadas, benefícios Plus `2×` e filtro *Faltam na mala*, novo Paywall P1 com WebP e animações Reanimated, skeleton loaders e remoção de *Em espera / Continuar até o pouso*). 47/47 suítes (239 testes) passando e `tsc --noEmit` limpo; coletor `adsb.lol` retomado após reset semanal de 30/11 (14 regiões, 7 a cada 15 min). Principais frentes abertas da Fase 4: RevenueCat, conta/backup no Supabase, oferta de boas-vindas/P4/P5 e conferências finais no aparelho.
 
 ```mermaid
 flowchart LR
@@ -259,7 +259,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - **Prioridade:** P0.
 - **Critérios de conclusão:** app aprovado e publicado; compras reais funcionando; créditos e avisos legais completos.
 
-- [ ] **Decidir se "Continuar até o pouso" (RN-09a, E5/E5b) fica no lançamento** [Pendente, Alberto] — situação em 25/11/2026: funciona, mas só nos destinos dentro das 12 áreas do coletor, e a previsão do avião real só se atualiza a cada leitura (20 min). No teste da build-66, o avião pousou às 18:07 com previsão de 18:14 e o voo só terminou na leitura seguinte (corrigido: agora termina na previsão). O ideal seria a previsão ser recalculada ao longo da rota, o que o limite de chamadas ao adsb.lol não permite hoje. Dúvida do Alberto: quantos usuários vão querer esperar ainda mais. Opções na análise de 25/11/2026: manter, trocar por uma informação na tela de pouso ou tirar
+- [x] **Decidir se "Continuar até o pouso" (RN-09a, E5/E5b) fica no lançamento** — **decidido e removido** pelo Alberto em 29/11/2026 (`d2a555f` em `feat/v4-clean-ui`): sem atualização em tempo real das coordenadas/previsão pelo limite de cota do adsb.lol, o fluxo só adicionava complexidade; o voo agora sempre encerra no horário escolhido (RN-09)
 - [ ] Confirmar o nome com agente de propriedade industrial; registrar marca mista (classes 9 e 41)
 - [ ] Tirar o coletor do GitHub Actions: Oracle Cloud grátis (configuração automática) ou Cloudflare Workers pago (US$ 5/mês), antes do teste fechado
 - [ ] Definir o identificador do pacote de produção
@@ -268,7 +268,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Ficha da loja, capturas e vídeo
 - [ ] Avisar o adsb.lol da ida à produção; créditos ODbL no app
 - [x] ~~Preencher a data de acesso na citação do GMIS~~ — não se aplica: o GMIS saiu em 21/11/2026 (ESA WorldCover, atribuição no Figma, tela M6)
-- [ ] Teste fechado com estudantes (público principal)
+- [ ] Teste fechado na Play Console (14 dias contínuos, 12+ testadores) — usar **Testers Community** para garantir a exigência mínima de testadores/dias, combinado com 3–5 usuários reais (estudantes) e 1–2 builds de ajuste durante a janela para comprovar evolução real na revisão de produção
 - [ ] Lançamento em produção
 
 ---
