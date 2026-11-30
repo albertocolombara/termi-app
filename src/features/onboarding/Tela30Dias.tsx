@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOnboarding } from '@/data/preferencias/onboarding';
-import { comparacaoComOMundo, projecao } from '@/domain/onboarding/plano';
+import { comparacaoComOMundo, META_DIARIA_PADRAO, projecao } from '@/domain/onboarding/plano';
 import { rotasDeExemplo } from '@/domain/onboarding/voos';
 import { color, Icon, radius, space, Text, type IconName } from '@/ds';
 import { GloboAoVivo } from '@/globo-rotas/GloboAoVivo';
@@ -21,7 +21,7 @@ import { useVoosDoOnboarding } from './useVoosDoOnboarding';
 export function Tela30Dias() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const meta = useOnboarding((s) => s.metaDiariaH);
+  const meta = useOnboarding((s) => s.metaDiariaH) ?? META_DIARIA_PADRAO;
   const { voos, ativo } = useVoosDoOnboarding(60_000);
   const rotas = useMemo(() => rotasDeExemplo(voos, 10), [voos]);
   const p = projecao(meta);

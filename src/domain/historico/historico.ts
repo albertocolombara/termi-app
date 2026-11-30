@@ -75,6 +75,14 @@ export function resumoDoDiario(voos: readonly VooDoDiario[]): ResumoDoDiario {
   );
 }
 
+/** O diário vem do mais recente para o mais antigo. Pousos antecipados não encerram a introdução. */
+export function ePrimeiroPouso(voos: readonly Pick<VooDoDiario, 'id' | 'resultado'>[], id: string): boolean {
+  for (let i = voos.length - 1; i >= 0; i--) {
+    if (voos[i].resultado === 'pousou') return voos[i].id === id;
+  }
+  return false;
+}
+
 export type Periodo = 'dia' | 'semana' | 'mes' | 'ano';
 
 /**

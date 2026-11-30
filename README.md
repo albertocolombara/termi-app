@@ -109,7 +109,7 @@ Para mudanças em telas, textos e regras, não precisa esperar o APK: o app de d
 
 Só gere um APK de desenvolvimento novo quando entrar algo nativo: biblioteca nativa nova, módulo em `modules/`, permissão, ícone ou mudança no `app.config.ts`. Som em segundo plano, tela bloqueada, notificações e desempenho continuam sendo testados no APK de teste ("APK Android"), que se comporta como o app de verdade.
 
-**Ferramentas de desenvolvimento** (só fora de produção, no Início): catálogo do design system, janela de teste e teste de avisos e notificação fixa.
+**Ferramentas de desenvolvimento** (só fora de produção, no menu do Início): catálogo do design system, janela de teste, teste de avisos e notificação fixa e **Onboarding v2**. O atalho reabre a introdução, volta o dial a 25 min e reapresenta o aviso e o convite de meta no próximo voo completo do cache. O histórico é mantido. Para testar o Diário vazio, use uma instalação de desenvolvimento sem voos anteriores.
 
 ## Variáveis de ambiente
 

@@ -1,8 +1,6 @@
 /**
- * Respostas do onboarding (Figma "Onboarding · v3"; PRD RF-02; UC-01), salvas no aparelho.
- * - categorias (OB3): só guardadas por enquanto (decisão do Alberto, 26/11/2026).
- * - tempo (OB4): o dial abre nele; o intervalo do serviço de bordo vai para os Ajustes.
- * - meta diária (OB5): usada só no onboarding (OB5 e OB7).
+ * Preferências salvas no aparelho. Categorias e tempo também atendem ao onboarding anterior,
+ * que continua nas ferramentas de desenvolvimento.
  */
 import { Storage } from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
@@ -23,7 +21,8 @@ type Respostas = {
   tempo: OpcaoDeTempo;
   /** O usuário escolheu o tempo no OB4 (pulando o onboarding, o dial abre no padrão do app). */
   tempoEscolhido: boolean;
-  metaDiariaH: MetaDiariaH;
+  metaDiariaH: MetaDiariaH | null;
+  avisoDoPrimeiroVooVisto: boolean;
 };
 
 const PADRAO: Respostas = {
@@ -31,14 +30,23 @@ const PADRAO: Respostas = {
   categorias: [...CATEGORIAS_PADRAO],
   tempo: OPCAO_DE_TEMPO_PADRAO,
   tempoEscolhido: false,
-  metaDiariaH: META_DIARIA_PADRAO,
+  metaDiariaH: null,
+  avisoDoPrimeiroVooVisto: false,
 };
 const CHAVE = 'onboarding';
 
 function lidas(): Respostas {
   try {
     const j = Storage.getItemSync(CHAVE);
-    return j ? { ...PADRAO, ...(JSON.parse(j) as Partial<Respostas>) } : PADRAO;
+    if (!j) return PADRAO;
+    const salvo = JSON.parse(j) as Partial<Respostas>;
+    return {
+      ...PADRAO,
+      ...salvo,
+      // Perfis que já passaram pelo fluxo antigo já tiveram a oportunidade de ativar os avisos.
+      avisoDoPrimeiroVooVisto: salvo.avisoDoPrimeiroVooVisto ?? (salvo.concluido === true),
+      metaDiariaH: salvo.metaDiariaH === undefined && salvo.concluido ? META_DIARIA_PADRAO : salvo.metaDiariaH ?? null,
+    };
   } catch {
     return PADRAO;
   }
@@ -46,9 +54,9 @@ function lidas(): Respostas {
 
 export const useOnboarding = create<Respostas & { mudar: (parcial: Partial<Respostas>) => void; recomecar: () => void }>((set, get) => {
   const salvar = () => {
-    const { concluido, categorias, tempo, tempoEscolhido, metaDiariaH } = get();
+    const { concluido, categorias, tempo, tempoEscolhido, metaDiariaH, avisoDoPrimeiroVooVisto } = get();
     try {
-      Storage.setItemSync(CHAVE, JSON.stringify({ concluido, categorias, tempo, tempoEscolhido, metaDiariaH }));
+      Storage.setItemSync(CHAVE, JSON.stringify({ concluido, categorias, tempo, tempoEscolhido, metaDiariaH, avisoDoPrimeiroVooVisto }));
     } catch {
       // sem persistência: vale só enquanto o app está aberto
     }

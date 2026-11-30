@@ -7,10 +7,10 @@
  * Serviço de bordo: E2 (pausa em andamento, com "Voltar ao foco") e E1 (aviso "De volta ao foco").
  * Ainda não está aqui: Em solo (E8), adiado para a Fase 5 (decisão do Alberto em 25/11/2026).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -94,6 +94,13 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   const voltaram = useIndicesQueVoltaram(sessao.id);
   const voltarAoFoco = useVoltouAoFoco((s) => s.voltar);
   const [escolhendoVista, setEscolhendoVista] = useState(false);
+  const reabrirVistas = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (reabrirVistas.current) {
+      reabrirVistas.current = false;
+      setEscolhendoVista(true);
+    }
+  }, []));
   const classe = useClasse();
   const ajustes = useAjustes();
   const { escolhida, escolher } = useVistaDaJanela();
@@ -319,7 +326,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
               onFechar={() => fecharAviso(`radar-voltou-${radarVoltou.em}`)}
             />
           ) : mostrarBoasVindas ? (
-            <AvisoDeBoasVindas voo={voo.callsign} origem={origem} destino={destino} onFechar={() => setBoasVindasFechada(true)} />
+            <AvisoDeBoasVindas voo={voo.callsign} onFechar={() => setBoasVindasFechada(true)} />
           ) : null}
         </View>
       </View>
@@ -476,6 +483,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
         }}
         onPrimeiraClasse={() => {
           setEscolhendoVista(false);
+          reabrirVistas.current = true;
           router.push('/primeira-classe');
         }}
         onFechar={() => setEscolhendoVista(false)}

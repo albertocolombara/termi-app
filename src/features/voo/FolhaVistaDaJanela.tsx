@@ -58,11 +58,12 @@ export function FolhaVistaDaJanela({
         onFechar();
       }}
       title={t('vista.titulo')}
+      subtitle={classe !== 'primeira' ? t('onboardingV2.vistaIncluida') : undefined}
       headerRight={
         classe !== 'primeira' ? (
           <View style={styles.badgePlus}>
             <Text variant="Caption/Medium 12" tone="accent" style={{ fontSize: 11.5 }}>
-              2 vistas no Plus
+              {t('onboardingV2.vistasPlus')}
             </Text>
           </View>
         ) : undefined

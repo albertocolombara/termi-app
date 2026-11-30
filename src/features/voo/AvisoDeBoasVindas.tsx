@@ -7,11 +7,11 @@ import { t } from '@/i18n';
 
 import { AvisoNoApp } from './AvisoNoApp';
 
-export function AvisoDeBoasVindas({ voo, origem, destino, onFechar }: { voo: string; origem: string; destino: string; onFechar: () => void }) {
+export function AvisoDeBoasVindas({ voo, onFechar }: { voo: string; onFechar: () => void }) {
   return (
     <AvisoNoApp
       titulo={t('emVoo.boasVindasTitulo', { voo })}
-      texto={t('emVoo.boasVindasTexto', { origem, destino })}
+      texto={t('emVoo.boasVindasTexto')}
       rotuloFechar={t('emVoo.fecharBoasVindas')}
       onFechar={onFechar}
     />

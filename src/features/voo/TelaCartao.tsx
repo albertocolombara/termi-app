@@ -15,6 +15,7 @@ import { motivoVazio, type MotivoDaViagem } from '@/domain/sessao/motivo';
 import { ActionRow, Button, Cauda, color, Icon, InfoBanner, LinhaTracejada, radius, screenGutter, space, Suitcase, Text, TopBar, type IconName } from '@/ds';
 import { t } from '@/i18n';
 
+import { FolhaAvisoDoPrimeiroVoo, useAvisoDoPrimeiroVoo } from './AvisoDoPrimeiroVoo';
 import { CodigoDeBarras } from './CodigoDeBarras';
 import { FolhaMotivoDaViagem } from './FolhaMotivoDaViagem';
 import { ImpressaoDoBilhete } from './ImpressaoDoBilhete';
@@ -37,6 +38,7 @@ export function TelaCartao() {
   const [largura, setLargura] = useState(348);
   // Data do dia em que o cartão foi impresso.
   const [hoje] = useState(() => dataCurta(Date.now()));
+  const { solicitarEmbarque, folha } = useAvisoDoPrimeiroVoo(() => router.push('/voo/embarque'));
   const voo = q.data?.voos.find((v) => v.hex === vooHex);
   const agora = q.data?.consultadoEm ?? 0;
 
@@ -155,7 +157,7 @@ export function TelaCartao() {
             </Pressable>
           )}
         </View>
-        <Button label={t('cartao.embarcar')} onPress={() => router.push('/voo/embarque')} />
+        <Button label={t('cartao.embarcar')} onPress={() => solicitarEmbarque(voo)} />
       </ScrollView>
       <FolhaMotivoDaViagem
         visivel={folhaAberta}
@@ -166,6 +168,7 @@ export function TelaCartao() {
           setFolhaAberta(false);
         }}
       />
+      <FolhaAvisoDoPrimeiroVoo {...folha} />
     </View>
   );
 }

@@ -47,6 +47,8 @@ export type LinhaDoPainelProps = {
   tempo: string;
   alternado?: boolean;
   selecionado?: boolean;
+  /** Sugestão do dial: rota e companhia junto da cauda, com o tempo à direita. */
+  compacto?: boolean;
   accessibilityLabel: string;
   onPress: () => void;
 };
@@ -65,18 +67,20 @@ export const LinhaDoPainel = memo(function LinhaDoPainel(p: LinhaDoPainelProps) 
       ]}
     >
       <View style={styles.colunas}>
-        <View style={styles.identificacao}>
+        <View style={[styles.identificacao, p.compacto && styles.identificacaoCompacta]}>
           <Cauda pais={p.pais} />
-          <View style={{ width: LARGURA_DO_TEXTO, gap: 2 }}>
+          <View style={p.compacto ? styles.textoCompacto : { width: LARGURA_DO_TEXTO, gap: 2 }}>
             <Text variant="Label/Medium 14" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1}>
-              {p.codigo}
+              {p.compacto ? p.rota : p.codigo}
             </Text>
-            <LinhaQueAlterna companhia={p.companhia} rota={p.rota} />
+            <LinhaQueAlterna companhia={p.companhia} rota={p.compacto ? undefined : p.rota} />
           </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Letreiro texto={p.destino} style={[pixel(17), { color: C.text.accent }]} correr />
-        </View>
+        {p.compacto ? null : (
+          <View style={{ flex: 1 }}>
+            <Letreiro texto={p.destino} style={[pixel(17), { color: C.text.accent }]} correr />
+          </View>
+        )}
         <Text variant="Body/Large Medium 16" style={{ fontSize: 16, letterSpacing: 0, fontVariant: ['tabular-nums'] }}>
           {p.tempo}
         </Text>
@@ -152,6 +156,8 @@ const styles = StyleSheet.create({
   colunas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[12], maxWidth: 380, width: '100%', alignSelf: 'center' },
   linha: { paddingHorizontal: space[16], paddingVertical: space[10], minHeight: 56 },
   identificacao: { flexDirection: 'row', alignItems: 'center', gap: space[10], height: 36 },
+  identificacaoCompacta: { flex: 1 },
+  textoCompacto: { flex: 1, gap: space[2] },
   // Altura de uma linha do pixel 12, para as duas camadas do revezamento ficarem no mesmo lugar.
   revezamento: { height: 16 },
 });

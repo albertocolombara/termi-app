@@ -97,7 +97,7 @@ export function TelaPrimeiraClasse() {
   const { width, height } = useWindowDimensions();
   const reduzir = useReducedMotion();
   const larguraOferta = Math.min(width, 440) - 2 * screenGutter;
-  const alturaIlustracao = Math.round(Math.min(392, Math.max(250, height * 0.44)));
+  const alturaIlustracao = Math.round(Math.min(392, Math.max(206, height * 0.38)));
 
   const [plano, setPlano] = useState<Plano>('anual');
   const [slideAtual, setSlideAtual] = useState(0);
@@ -195,6 +195,8 @@ export function TelaPrimeiraClasse() {
           </Animated.View>
         )}
 
+        <Button variant="link" size="medium" label={t('primeiraClasse.continuarNaEconomica')} onPress={fechar} />
+
         <View style={styles.linksLegais}>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('restaurar')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
             <Text variant="Caption/Regular 12" tone="muted" style={styles.textoLegal}>
@@ -255,7 +257,7 @@ function Carrossel({
 
   const aoRolar = useAnimatedScrollHandler({
     onScroll: (e) => {
-      scrollX.value = e.contentOffset.x;
+      scrollX.set(e.contentOffset.x);
     },
   });
 

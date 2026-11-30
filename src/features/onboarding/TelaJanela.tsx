@@ -43,7 +43,7 @@ export function TelaJanela() {
   const pos = voo ? projetar(voo, agora) : null;
 
   const terminar = () => {
-    mudar({ concluido: true });
+    mudar({ concluido: true, avisoDoPrimeiroVooVisto: true });
     // Depois do OB10: paywall comum (P1); fechar ou "Continuar na econômica" volta ao Início.
     router.dismissTo('/');
     router.push('/primeira-classe');

@@ -1,6 +1,6 @@
 import type { Aeroporto } from '@/domain/voos/tipos';
 
-import { dataRelativa, inicioDoPeriodo, resumoDoDiario, rotasVoadas, rotuloDoDia, voosDoPeriodo, voosPorDia, type VooDoDiario } from '../historico';
+import { dataRelativa, ePrimeiroPouso, inicioDoPeriodo, resumoDoDiario, rotasVoadas, rotuloDoDia, voosDoPeriodo, voosPorDia, type VooDoDiario } from '../historico';
 
 const aeroporto = (iata: string, lat: number, lon: number): Aeroporto => ({ iata, icao: null, nome: null, cidade: iata, pais: null, lat, lon });
 const BCN = aeroporto('BCN', 41.3, 2.08);
@@ -54,6 +54,21 @@ describe('resumoDoDiario', () => {
     expect(
       resumoDoDiario([voo('1', BCN, LHR, em(20)), voo('2', BCN, LHR, em(21), { resultado: 'pousou_antes', minutosFoco: 20, milhas: 150 })]),
     ).toEqual({ voos: 2, concluidos: 1, minutos: 70, milhas: 550 });
+  });
+});
+
+describe('ePrimeiroPouso', () => {
+  it('só reconhece a primeira chegada completa, mesmo após pousar antes', () => {
+    const antecipado = voo('1', BCN, LHR, em(20), { resultado: 'pousou_antes' });
+    const primeiro = voo('2', BCN, LHR, em(21));
+    const segundo = voo('3', GRU, BCN, em(22));
+    const historico = [segundo, primeiro, antecipado];
+
+    expect(ePrimeiroPouso(historico, primeiro.id)).toBe(true);
+    expect(ePrimeiroPouso(historico, segundo.id)).toBe(false);
+    expect(ePrimeiroPouso(historico, antecipado.id)).toBe(false);
+    expect(ePrimeiroPouso([antecipado], antecipado.id)).toBe(false);
+    expect(ePrimeiroPouso([], primeiro.id)).toBe(false);
   });
 });
 

@@ -34,41 +34,35 @@ Ações simples que já acontecem dentro dos fluxos (ver o passaporte, mudar um 
 <a id="uc-01"></a>
 ### UC-01 — Primeira abertura e onboarding
 
-- **Objetivo:** entender o app, conceder as permissões necessárias e chegar ao primeiro voo, sem cadastro.
+- **Objetivo:** entender o app e chegar ao primeiro voo no momento que fizer sentido, sem cadastro.
 - **Ator principal:** Viajante (novo).
 - **Pré-condições:** app instalado; primeira abertura.
 - **Gatilho:** o Viajante abre o app.
 
 **Fluxo principal**
 
-Telas do Figma "Onboarding · v3" (fluxo decidido pelo Alberto em 26/11/2026).
+Proposta enxuta da v4 Clean (30/11/2026).
 
-1. O Sistema mostra OB1: quantos aviões estão no ar agora (do cache) e o globo com eles.
-2. O Sistema mostra OB2 (o voo é de verdade).
-3. O Viajante escolhe no que precisa focar (OB3; uma ou mais categorias, guardadas).
-4. O Viajante escolhe por quanto tempo foca (OB4); o Sistema guarda o tempo em que o dial abre e o intervalo do serviço de bordo.
-5. O Viajante escolhe a meta diária (OB5); o Sistema mostra voos reais dessa duração e as milhas por dia.
-6. O Sistema monta o plano de voo (OB6, animação do Termi) e avança sozinho.
-7. O Sistema mostra a projeção de 30 dias (OB7) e como o Termi ajuda a focar (OB8).
-8. O Sistema mostra Avisos da tripulação (OB9) e explica as notificações de pouso e serviço de bordo.
-9. O Viajante toca em "Ativar avisos"; o Sistema pede a permissão de notificações e, se faltar, abre "Alarmes e lembretes" do Android.
-10. O Sistema mostra a janela ao vivo de um voo real (OB10).
-11. O Sistema mostra o paywall comum (P1, UC-13).
-12. O Viajante toca em "Continuar na econômica" ou fecha; o Sistema leva ao Início, no plano grátis. O dial abre no tempo escolhido no passo 4.
+1. A abertura apresenta a dificuldade de focar e convida o Viajante a ver uma sessão por dentro.
+2. A prévia ilustra a cabine com um voo de exemplo. “Escolher meu tempo” conclui a introdução e abre o dial.
+3. O Viajante escolhe o tempo. Com o cache disponível, o dial sugere o voo mais próximo e informa sua duração. “Ver outros voos” abre Partidas (UC-02).
+4. Ao confirmar o primeiro embarque, o Sistema explica o aviso de pouso. Se o Viajante ativar, pede a permissão de notificações e explica “Alarmes e lembretes” quando necessário.
+5. O Sistema prepara o voo e abre a cabine. Em “Vista”, tocar em uma vista exclusiva abre o Plus. “Continuar na Econômica” retorna às vistas.
+6. No primeiro pouso completo, o Sistema celebra o voo, mostra o registro no Diário e oferece uma meta diária opcional. Os minutos já registrados no dia contam ao salvar a meta.
 
 **Fluxos alternativos**
 
-- **A1 — Recusa de permissão ou "Agora não" (passo 9):** o Sistema segue o onboarding. Sem notificações, o Início mostra o aviso de ativação (RF-48).
-- **A2 — Assina no paywall (passo 11):** segue UC-13 e, ao concluir, vai ao Início no Plus.
-- **A3 — "Já conheço o Termi" (passo 1):** o Sistema marca o onboarding como visto e abre o dial.
-- **A4 — Sem dados de voo:** OB1 mostra o título sem contador, OB5 avisa que não há voos dessa duração agora e OB10 mostra a mensagem sem voo. Nada impede seguir.
+- **A1 — Recusa de permissão ou “Embarcar sem aviso de pouso”:** o embarque segue. O aviso pode ser ativado depois nos Ajustes.
+- **A2 — “Já conheço o Termi” ou “Ir para o início”:** o Sistema marca a introdução como vista. O Início permite escolher o tempo do primeiro voo e abrir o Diário vazio.
+- **A3 — “Agora não” na meta:** o Viajante pode voltar ao Início com o progresso salvo e sem meta.
+- **A4 — Sem dados de voo:** a abertura e a prévia seguem disponíveis. No dial e em Partidas, valem os estados e as alternativas de UC-02.
 - **A5 — Quem já voou (app atualizado):** com histórico ou voo em andamento, o onboarding não aparece.
 
 **Exceções e erros**
 
 - **E1 — Compra falha ou é cancelada:** o Sistema volta à oferta sem mudar o preço nem o desconto.
 
-**Pós-condições:** onboarding marcado como concluído; respostas guardadas; Viajante no Início.
+**Pós-condições:** introdução marcada como concluída ao sair dela. As decisões sobre aviso e meta são registradas quando o Viajante chega a cada etapa.
 
 **Regras relacionadas:** RN-19, RN-20, RN-21. Requisitos: RF-01 a RF-04.
 
@@ -76,7 +70,8 @@ Telas do Figma "Onboarding · v3" (fluxo decidido pelo Alberto em 26/11/2026).
 
 - [ ] Nenhum passo exige cadastro, e-mail ou telefone.
 - [ ] Toda permissão do sistema é precedida da tela explicativa.
-- [ ] "Continuar na econômica" está visível sem rolar a tela.
+- [ ] “Continuar na Econômica” está disponível ao abrir o Plus a partir da cabine.
+- [ ] O primeiro pouso registra o progresso mesmo ao dispensar a meta.
 - [ ] O preço da oferta não muda ao tentar fechar a tela e não há contador.
 
 ---
@@ -497,7 +492,7 @@ Telas do Figma "Onboarding · v3" (fluxo decidido pelo Alberto em 26/11/2026).
 
 **Fluxos alternativos**
 
-- **A1 — Variante boas-vindas:** depois do 3º voo (no fim do onboarding abre o paywall comum desde 26/11/2026), o anual mostra R$ 59,90 no 1º ano, com o preço cheio riscado e "−33%".
+- **A1 — Variante boas-vindas:** depois do 3º voo, o anual mostra R$ 59,90 no 1º ano, com o preço cheio riscado e "−33%".
 - **A2 — Continuar na econômica:** o Sistema fecha o paywall sem perda.
 - **A3 — Restaurar compras:** o Sistema consulta a loja e reativa a primeira classe se houver compra.
 

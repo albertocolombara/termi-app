@@ -19,12 +19,12 @@ export default function Inicio() {
   const carregando = voos.isPending || sessao.isPending;
 
   useEffect(() => {
-    if (!concluido && jaVoou) mudar({ concluido: true });
+    if (!concluido && jaVoou) mudar({ concluido: true, avisoDoPrimeiroVooVisto: true });
   }, [concluido, jaVoou, mudar]);
 
   if (!concluido && !jaVoou) {
     if (carregando) return null;
-    return <Redirect href="/onboarding" />;
+    return <Redirect href="/onboarding-v2" />;
   }
   return <TelaInicio />;
 }

@@ -64,18 +64,20 @@ export function TelaInicio() {
   const rotas = rotasVoadas(lista);
   const hojeStats = estatisticas(lista, 'dia', agora);
   const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
+  const avisoVisto = useOnboarding((s) => s.avisoDoPrimeiroVooVisto);
   const mudarOnboarding = useOnboarding((s) => s.mudar);
   const dia = chaveDoDia(agora);
   const resgate = useResgateDoDia(dia);
   const resgatar = useResgatarMetaDiaria();
   const metaDoDia = resgate.data?.metaH ?? metaDiariaH;
-  const metaAlcancada = !!resgate.data || metaDiariaAlcancada(hojeStats.minutos, metaDoDia);
+  const metaAlcancada = metaDoDia !== null && (!!resgate.data || metaDiariaAlcancada(hojeStats.minutos, metaDoDia));
   const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
   const [folhaAlterarMetaAberta, setFolhaAlterarMetaAberta] = useState(false);
   const ultimo = lista[0];
   const semHistorico = voos.isSuccess && lista.length === 0;
 
   const handleResgatarMeta = () => {
+    if (metaDoDia === null) return;
     const r = recompensaDaMeta(metaDoDia);
     const milhasAntes = milhasTotais;
     const milhasDepois = milhasAntes + r.milhas;
@@ -196,7 +198,7 @@ export function TelaInicio() {
               {t('inicio.primeiroVooTexto')}
             </Text>
           </View>
-        ) : (
+        ) : metaDoDia !== null ? (
           /* Meta de hoje / Meta diária alcançada (Figma I1 / I1b) */
           <MetaDiariaBloco
             metaH={metaDoDia}
@@ -205,9 +207,9 @@ export function TelaInicio() {
             onAbrirFolha={() => setFolhaMetaAberta(true)}
             onAlterarMeta={metaAlcancada ? undefined : () => setFolhaAlterarMetaAberta(true)}
           />
-        )}
+        ) : null}
 
-        {avisos.desligados || avisos.atrasados ? <AvisosDesligados atrasados={avisos.atrasados} onAtivar={avisos.ativar} /> : null}
+        {avisoVisto && (avisos.desligados || avisos.atrasados) ? <AvisosDesligados atrasados={avisos.atrasados} onAtivar={avisos.ativar} /> : null}
 
         {sessao.data ? (
           <Button label={t('inicio.vooEmAndamentoDescricao')} onPress={() => router.push('/voo/em-voo')} />
@@ -247,7 +249,7 @@ export function TelaInicio() {
           </View>
         ) : (
           <Button
-            label={t('inicio.novoVoo')}
+            label={t(semHistorico ? 'onboardingV2.escolherTempo' : 'inicio.novoVoo')}
             onPress={() => router.push('/voo')}
             style={semHistorico ? styles.sombraDoBotao : undefined}
           />
@@ -263,14 +265,16 @@ export function TelaInicio() {
         carimbos={contagens.data?.carimbos ?? 0}
       />
 
-      <FolhaMetaDiaria
-        visivel={folhaMetaAberta}
-        metaH={metaDoDia}
-        jaResgatado={!!resgate.data}
-        resgatando={resgatar.isPending}
-        onResgatar={handleResgatarMeta}
-        onFechar={() => setFolhaMetaAberta(false)}
-      />
+      {metaDoDia !== null ? (
+        <FolhaMetaDiaria
+          visivel={folhaMetaAberta}
+          metaH={metaDoDia}
+          jaResgatado={!!resgate.data}
+          resgatando={resgatar.isPending}
+          onResgatar={handleResgatarMeta}
+          onFechar={() => setFolhaMetaAberta(false)}
+        />
+      ) : null}
 
       <FolhaAlterarMeta
         visivel={folhaAlterarMetaAberta}

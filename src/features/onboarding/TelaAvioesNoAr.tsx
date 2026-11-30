@@ -30,7 +30,7 @@ export function TelaAvioesNoAr() {
 
   // "Já conheço o Termi": pula o onboarding e abre o dial (Figma: "Link · pular para o dial").
   const pular = () => {
-    mudar({ concluido: true });
+    mudar({ concluido: true, avisoDoPrimeiroVooVisto: true });
     router.dismissTo('/');
     router.push('/voo');
   };

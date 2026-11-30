@@ -69,8 +69,8 @@ export function TelaAjustes() {
   const [agora] = useState(() => Date.now());
   const resgateHoje = useResgateDoDia(chaveDoDia(agora));
   const hojeStats = estatisticas(voos.data ?? [], 'dia', agora);
-  const metaEfetivaHoje = (resgateHoje.data?.metaH ?? metaDiariaH) as MetaDiariaH;
-  const metaBloqueadaHoje = !!resgateHoje.data || metaDiariaAlcancada(hojeStats.minutos, metaEfetivaHoje);
+  const metaEfetivaHoje = (resgateHoje.data?.metaH ?? metaDiariaH) as MetaDiariaH | null;
+  const metaBloqueadaHoje = metaEfetivaHoje !== null && (!!resgateHoje.data || metaDiariaAlcancada(hojeStats.minutos, metaEfetivaHoje));
   const som = useSomDeFundo();
   const classe = useClasse();
   const trocarClasse = useTrocarClasseDeTeste();
@@ -91,7 +91,7 @@ export function TelaAjustes() {
           <LinhaComValor
             titulo={t('ajustes.metaDiaria')}
             descricao={metaBloqueadaHoje ? t('ajustes.metaBloqueadaHoje') : undefined}
-            valor={t('ajustes.metaPorDia', { h: metaEfetivaHoje })}
+            valor={metaEfetivaHoje === null ? t('onboardingV2.metaNaoDefinida') : t('ajustes.metaPorDia', { h: metaEfetivaHoje })}
             onPress={() => setFolha('meta')}
           />
           <LinhaComInterruptor

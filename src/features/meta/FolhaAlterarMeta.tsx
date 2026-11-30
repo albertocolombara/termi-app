@@ -6,55 +6,67 @@
  * - chips inativos sem contorno (só o chip selecionado usa borda amarela);
  * - prévia de bônus em bloco tonal recuado (`color.bg.app` sobre `color.bg.sheet`), sem borda.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { recompensaDaMeta } from '@/domain/meta/metaDiaria';
-import { METAS_DIARIAS_H, type MetaDiariaH } from '@/domain/onboarding/plano';
+import { META_DIARIA_PADRAO, METAS_DIARIAS_H, type MetaDiariaH } from '@/domain/onboarding/plano';
 import { BottomSheet, Button, color, haptic, radius, space, Text } from '@/ds';
+import { duracao } from '@/features/voo/formato';
 import { t } from '@/i18n';
 
 export type FolhaAlterarMetaProps = {
   visivel: boolean;
-  metaAtual: MetaDiariaH;
+  metaAtual: MetaDiariaH | null;
+  /** Minutos já contabilizados hoje quando a meta é apresentada pela primeira vez. */
+  minutosQueContam?: number;
   /** Verdadeiro quando o usuário já alcançou/resgatou a meta de hoje: impede trocar até amanhã. */
   bloqueadaHoje?: boolean;
   onSalvar: (novaMeta: MetaDiariaH) => void;
   onFechar: () => void;
 };
 
-export function FolhaAlterarMeta({ visivel, metaAtual, bloqueadaHoje, onSalvar, onFechar }: FolhaAlterarMetaProps) {
-  const [selecionada, setSelecionada] = useState<MetaDiariaH>(metaAtual);
-
-  useEffect(() => {
-    if (visivel) setSelecionada(metaAtual);
-  }, [visivel, metaAtual]);
+export function FolhaAlterarMeta({ visivel, metaAtual, minutosQueContam, bloqueadaHoje, onSalvar, onFechar }: FolhaAlterarMetaProps) {
+  const [escolha, setEscolha] = useState<MetaDiariaH | null>(null);
+  const selecionada = escolha ?? metaAtual ?? META_DIARIA_PADRAO;
 
   const { milhas, dolares } = recompensaDaMeta(selecionada);
+  const definindo = metaAtual === null;
+  let subtitulo = t(definindo ? 'onboardingV2.metaTexto' : 'metaDiaria.alterarSubtitulo');
+  if (bloqueadaHoje && metaAtual !== null) subtitulo = t('metaDiaria.alterarBloqueadaSubtitulo', { h: metaAtual });
+  else if (minutosQueContam) subtitulo = t('onboardingV2.metaComProgresso', { tempo: duracao(minutosQueContam) });
 
   const tocarChip = (h: MetaDiariaH) => {
     if (bloqueadaHoje) return;
     if (h !== selecionada) haptic.selecao();
-    setSelecionada(h);
+    setEscolha(h);
+  };
+
+  const fechar = () => {
+    setEscolha(null);
+    onFechar();
   };
 
   const salvar = () => {
-    if (bloqueadaHoje) return onFechar();
+    if (bloqueadaHoje) return fechar();
     onSalvar(selecionada);
-    onFechar();
+    fechar();
   };
 
   return (
     <BottomSheet
       visible={visivel}
-      onClose={onFechar}
-      title={t('metaDiaria.alterarTitulo')}
-      subtitle={bloqueadaHoje ? t('metaDiaria.alterarBloqueadaSubtitulo', { h: metaAtual }) : t('metaDiaria.alterarSubtitulo')}
+      onClose={fechar}
+      title={t(definindo ? 'onboardingV2.definirMeta' : 'metaDiaria.alterarTitulo')}
+      subtitle={subtitulo}
       footer={
         bloqueadaHoje ? (
-          <Button variant="secondary" size="medium" icon={null} label={t('metaDiaria.fechar')} onPress={onFechar} />
+          <Button variant="secondary" size="medium" icon={null} label={t('metaDiaria.fechar')} onPress={fechar} />
         ) : (
-          <Button variant="primary" size="medium" icon={null} label={t('metaDiaria.salvar')} onPress={salvar} />
+          <View style={{ gap: space[8] }}>
+            <Button variant="primary" size="medium" icon={null} label={t('metaDiaria.salvar')} onPress={salvar} />
+            {definindo ? <Button variant="link" size="medium" label={t('onboarding.agoraNao')} onPress={fechar} /> : null}
+          </View>
         )
       }
     >

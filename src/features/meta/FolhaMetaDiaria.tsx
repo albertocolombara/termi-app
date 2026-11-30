@@ -42,6 +42,7 @@ export function FolhaMetaDiaria({ visivel, metaH, jaResgatado, resgatando, onRes
   const reduced = useReducedMotion();
   const [celebrando, setCelebrando] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  if (!visivel && celebrando) setCelebrando(false);
 
   // Valores animados (apenas transform e opacity — 100% UI thread)
   const entrada = useSharedValue(1);
@@ -56,7 +57,6 @@ export function FolhaMetaDiaria({ visivel, metaH, jaResgatado, resgatando, onRes
 
   useEffect(() => {
     if (!visivel) {
-      setCelebrando(false);
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;

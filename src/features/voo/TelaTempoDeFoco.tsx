@@ -7,16 +7,19 @@ import { View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useVoosDisponiveis } from '@/data/voos/useVoos';
 import { DURACAO_MAXIMA_ECONOMICA_MIN } from '@/domain/sessao/duracao';
 import { barrasDoDial } from '@/domain/voos/dial';
 import { voosElegiveis } from '@/domain/voos/elegibilidade';
-import { Button, color, InfoBanner, radius, screenGutter, Skeleton, space, Text, TopBar } from '@/ds';
+import { Button, color, InfoBanner, LinhaDoPainel, radius, screenGutter, Skeleton, space, Text, TopBar } from '@/ds';
 import { t } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
+import { FolhaAvisoDoPrimeiroVoo, useAvisoDoPrimeiroVoo } from './AvisoDoPrimeiroVoo';
 import { DialDeTempo, LegendaDoDial, TAMANHO_DO_DIAL } from './DialDeTempo';
-import { duracao } from './formato';
+import { duracao, nomeDoLugar } from './formato';
 import { useNovoVoo } from './novoVoo';
 import { SeletorDeTempo } from './SeletorDeTempo';
 
@@ -27,6 +30,15 @@ export function TelaTempoDeFoco() {
   const insets = useSafeAreaInsets();
   const classe = useClasse();
   const { tempoMin, setTempo, setVoo } = useNovoVoo();
+  const avisoVisto = useOnboarding((s) => s.avisoDoPrimeiroVooVisto);
+  const testarOnboarding = useNovoVoo((s) => s.etapaDoTesteDeOnboarding !== null);
+  const historico = useVoosEncerrados();
+  const semPouso = historico.data?.every((v) => v.resultado !== 'pousou') === true;
+  const fluxoDoPrimeiroVoo = !avisoVisto || semPouso || testarOnboarding;
+  const { solicitarEmbarque, folha } = useAvisoDoPrimeiroVoo((voo) => {
+    setVoo(voo.hex);
+    router.push('/voo/embarque?rapido=1');
+  });
   const [seletor, setSeletor] = useState(false);
   // Sem rolagem (Alberto, build-47): o dial ocupa o espaço que sobra e encolhe se precisar.
   const { width } = useWindowDimensions();
@@ -40,6 +52,8 @@ export function TelaTempoDeFoco() {
   const elegiveis = useMemo(() => voosElegiveis(voos, tempoMin, agora, classe), [voos, tempoMin, agora, classe]);
   const daPrimeira = classe === 'economica' && tempoMin > DURACAO_MAXIMA_ECONOMICA_MIN;
   const maisProximo = elegiveis[0];
+  const irParaPartidas = () => router.push('/voo/partidas');
+  const sugestao = fluxoDoPrimeiroVoo ? maisProximo : undefined;
 
   let banner;
   if (q.isPending)
@@ -74,7 +88,24 @@ export function TelaTempoDeFoco() {
         </Text>
       </View>
     );
-  else
+  else if (sugestao) {
+    const { voo, minutosAtePouso: minutos } = sugestao;
+    const destino = nomeDoLugar(voo.destino);
+    const rota = `${nomeDoLugar(voo.origem)} → ${destino}`;
+    banner = (
+      <LinhaDoPainel
+        compacto
+        codigo={voo.callsign}
+        companhia={voo.companhiaNome}
+        pais={voo.companhiaPais}
+        destino={destino}
+        rota={rota}
+        tempo={duracao(minutos)}
+        accessibilityLabel={t('onboardingV2.vooSugerido', { rota, tempo: duracao(minutos) })}
+        onPress={() => solicitarEmbarque(voo)}
+      />
+    );
+  } else
     banner = (
       <View
         style={{
@@ -110,13 +141,13 @@ export function TelaTempoDeFoco() {
         }}
       >
         <View style={{ flex: 1, gap: space[16] }}>
-          <TopBar title={t('comum.voltar')} onBack={() => router.back()} step={1} />
+          <TopBar title={t('comum.voltar')} onBack={() => router.back()} step={fluxoDoPrimeiroVoo ? undefined : 1} />
           <View style={{ gap: space[6] }}>
             <Text variant="Heading/Data 24" style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.78, fontWeight: '500' }} accessibilityRole="header">
-              {t('dial.titulo')}
+              {t(fluxoDoPrimeiroVoo ? 'onboardingV2.tempoTitulo' : 'dial.titulo')}
             </Text>
             <Text variant="Body/Small 13" tone="tertiary">
-              {t('dial.subtitulo')}
+              {t(fluxoDoPrimeiroVoo ? 'onboardingV2.tempoTexto' : 'dial.subtitulo')}
             </Text>
           </View>
           <View
@@ -142,19 +173,21 @@ export function TelaTempoDeFoco() {
         <View style={{ gap: space[4] }}>
           {q.isError ? (
             <Button variant="secondary" icon={null} label={t('embarque.tentarDeNovo')} loading={q.isFetching} onPress={() => q.refetch()} />
+          ) : sugestao && podeSeguir ? (
+            <Button
+              label={t('onboardingV2.embarcarComTempo', { tempo: duracao(sugestao.minutosAtePouso) })}
+              onPress={() => solicitarEmbarque(sugestao.voo)}
+            />
           ) : (
-            <Button label={t('dial.encontrarVoos')} disabled={!podeSeguir} onPress={() => router.push('/voo/partidas')} />
+            <Button label={t('dial.encontrarVoos')} disabled={!podeSeguir} onPress={irParaPartidas} />
           )}
           {podeSeguir && maisProximo ? (
             <Button
               variant="link"
               size="medium"
               style={{ alignSelf: 'center' }}
-              label={t('dial.maisProximo', { tempo: duracao(maisProximo.minutosAtePouso) })}
-              onPress={() => {
-                setVoo(maisProximo.voo.hex);
-                router.push('/voo/embarque?rapido=1'); // UC-03: sem partidas e sem cartão
-              }}
+              label={sugestao ? t('onboardingV2.verOutrosVoos') : t('dial.maisProximo', { tempo: duracao(maisProximo.minutosAtePouso) })}
+              onPress={sugestao ? irParaPartidas : () => solicitarEmbarque(maisProximo.voo)}
             />
           ) : null}
         </View>
@@ -170,6 +203,7 @@ export function TelaTempoDeFoco() {
           setSeletor(false);
         }}
       />
+      <FolhaAvisoDoPrimeiroVoo {...folha} />
     </View>
   );
 }

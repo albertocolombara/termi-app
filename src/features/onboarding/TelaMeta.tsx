@@ -8,11 +8,11 @@ import { router } from 'expo-router';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 
 import { useOnboarding } from '@/data/preferencias/onboarding';
-import { METAS_DIARIAS_H, milhasPorDia, type MetaDiariaH } from '@/domain/onboarding/plano';
+import { META_DIARIA_PADRAO, METAS_DIARIAS_H, milhasPorDia, type MetaDiariaH } from '@/domain/onboarding/plano';
 import { voosDeExemplo } from '@/domain/onboarding/voos';
 import { minutosAtePouso } from '@/domain/voos/elegibilidade';
 import type { Voo } from '@/domain/voos/tipos';
-import { Cauda, color, Icon, radius, space, Text } from '@/ds';
+import { Cauda, color, radius, space, Text } from '@/ds';
 import { duracao, duracaoPorExtenso, nomeDoLugar } from '@/features/voo/formato';
 import { t } from '@/i18n';
 
@@ -20,14 +20,17 @@ import { Cabecalho, TelaDoOnboarding } from './TelaDoOnboarding';
 import { useVoosDoOnboarding } from './useVoosDoOnboarding';
 
 export function TelaMeta() {
-  const meta = useOnboarding((s) => s.metaDiariaH);
+  const meta = useOnboarding((s) => s.metaDiariaH) ?? META_DIARIA_PADRAO;
   const mudar = useOnboarding((s) => s.mudar);
   const { voos, agora, consultadoEm } = useVoosDoOnboarding(60_000);
   // A lista não muda a cada minuto, só ao trocar a meta ou chegarem voos novos.
   const exemplos = useMemo(() => voosDeExemplo(voos, meta * 60, consultadoEm), [voos, meta, consultadoEm]);
 
   return (
-    <TelaDoOnboarding etapa={3} rolar cta={{ label: t('onboarding.montarPlano'), onPress: () => router.push('/onboarding/plano') }}>
+    <TelaDoOnboarding etapa={3} rolar cta={{ label: t('onboarding.montarPlano'), onPress: () => {
+      mudar({ metaDiariaH: meta });
+      router.push('/onboarding/plano');
+    } }}>
       <View style={{ gap: space[24], paddingBottom: space[24] }}>
         <Cabecalho titulo={t('onboarding.metaTitulo')} texto={t('onboarding.metaTexto')} />
         <View style={styles.chips} accessibilityRole="radiogroup">
