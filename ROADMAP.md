@@ -172,7 +172,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - **Prioridade:** P0/P1.
 - **Critérios de conclusão:** fluxo completo do onboarding ao souvenir na mala; compra de teste na Play com restauração; progresso restaurado após reinstalar.
 
-- [ ] Onboarding (10 telas do Figma "Onboarding · v3", decidido em 26/11/2026) com permissões explicadas e "Alarmes e lembretes" — telas, regras (`src/domain/onboarding`, com testes) e navegação implementadas (ajustes OB3/OB6 em `feat/v4-clean-ui`); falta a animação nova do Termi no Rive (OB6) e conferir ponta a ponta no aparelho
+- [ ] Onboarding 03 como entrada padrão (30/11/2026), com prévia ao vivo, avisos opcionais e Plus. As versões v2 e OB1–OB10 ficam nas ferramentas de desenvolvimento. Falta conferir o fluxo de primeira abertura ponta a ponta no aparelho.
 - [x] Início com o Termi em Rive (`pensando`, `novoVoo`) e transição da mala — **trocado pelo Início v4 Clean** (`TelaInicio.tsx`, `feat/v4-clean-ui`, conferido no aparelho em 28/11/2026): globo de rotas transparente sem halo, bloco de meta diária com bônus único por dia, resumo do diário, último voo com "Repetir" e marca Plus
 - [ ] Menu lateral e Perfil — menu lateral v4 Clean (`MenuLateral.tsx`, `feat/v4-clean-ui`) com emblema 3D, status de viajante e progresso conferido no aparelho; falta apenas "Criar conta" (entra com o backup/Supabase abaixo)
 - [x] Catálogo da coleção remoto e versionado (13 países; novos sem nova versão do app) — aprovado pelo Alberto em 25/11/2026; publicado no R2 pelo coletor (PR #17 do voo-ao-vivo-teste) e lido pelo app com cópia embutida (PR "Catálogo remoto"); a mala já usa

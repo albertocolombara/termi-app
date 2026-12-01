@@ -20,7 +20,7 @@ const EXEMPLOS: { titulo: ChaveDeTexto; texto: ChaveDeTexto; ha: string }[] = [
   { titulo: 'onboarding.exemploServico', texto: 'onboarding.exemploServicoTexto', ha: '15m' },
 ];
 
-export function TelaAvisos({ onContinuar }: { onContinuar?: () => void } = {}) {
+export function TelaAvisos({ onContinuar }: { onContinuar?: (avisoAtivado: boolean) => void } = {}) {
   const mudarAjustes = useAjustes((s) => s.mudar);
   const seguir = onContinuar ?? (() => router.push('/onboarding/janela'));
   const solicitando = useRef(false);
@@ -31,10 +31,10 @@ export function TelaAvisos({ onContinuar }: { onContinuar?: () => void } = {}) {
     solicitando.current = true;
     setOcupado(true);
     try {
-      mudarAjustes({ avisoDePouso: true });
+      if (!onContinuar) mudarAjustes({ avisoDePouso: true });
       const permitido = await pedirPermissaoDeNotificacoes().catch(() => false);
       if (permitido && (await alarmeExatoPermitido()) === false) await pedirAlarmeExato().catch(() => false);
-      seguir();
+      seguir(permitido);
     } finally {
       solicitando.current = false;
       setOcupado(false);
@@ -45,7 +45,7 @@ export function TelaAvisos({ onContinuar }: { onContinuar?: () => void } = {}) {
     <TelaDoOnboarding
       rolar
       cta={{ label: t('onboarding.ativarAvisos'), onPress: ativar, disabled: ocupado }}
-      link={{ label: t('onboarding.agoraNao'), onPress: () => { if (!solicitando.current) seguir(); } }}
+      link={{ label: t('onboarding.agoraNao'), onPress: () => { if (!solicitando.current) seguir(false); } }}
     >
       <View style={{ gap: space[40] + space[12] }}>
         <Cabecalho titulo={t('onboarding.avisosTitulo')} texto={t('onboarding.avisosTexto')} />

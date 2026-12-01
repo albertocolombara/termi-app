@@ -12,6 +12,14 @@ import { useNovoVoo } from '@/features/voo/novoVoo';
 import { t } from '@/i18n';
 import { useClasse, useTrocarClasseDeTeste } from '@/services/compras';
 
+function abrirOnboardingDeTeste(rota: '/onboarding-03' | '/onboarding-v2' | '/onboarding') {
+  const voo = useNovoVoo.getState();
+  const testarPrimeiroVoo = rota === '/onboarding-v2';
+  if (testarPrimeiroVoo) voo.setTempo(25);
+  voo.setEtapaDoTesteDeOnboarding(testarPrimeiroVoo ? 'aviso' : null);
+  router.push(rota);
+}
+
 /** Ferramentas de desenvolvimento (só em builds de teste). Saíram do Início com o Início v3. */
 export default function FerramentasDev() {
   const insets = useSafeAreaInsets();
@@ -52,19 +60,14 @@ export default function FerramentasDev() {
         <ActionRow icon="windowView" title={t('dev.janela')} description={t('dev.janelaDescricao')} onPress={() => router.push('/dev/janela')} />
         <ActionRow icon="globe" title={t('dev.globo')} description={t('dev.globoDescricao')} onPress={() => router.push('/dev/globo')} />
         <ActionRow icon="crewServiceTile" title={t('dev.avisos')} description={t('dev.avisosDescricao')} onPress={() => router.push('/dev/avisos')} />
-        <ActionRow icon="help" title={t('dev.onboarding03')} description={t('dev.onboarding03Descricao')} onPress={() => router.push('/onboarding-03')} />
+        <ActionRow icon="help" title={t('dev.onboarding03')} description={t('dev.onboarding03Descricao')} onPress={() => abrirOnboardingDeTeste('/onboarding-03')} />
         <ActionRow
           icon="help"
           title={t('dev.onboardingV2')}
           description={t('dev.onboardingV2Descricao')}
-          onPress={() => {
-            const voo = useNovoVoo.getState();
-            voo.setTempo(25);
-            voo.setEtapaDoTesteDeOnboarding('aviso');
-            router.push('/onboarding-v2');
-          }}
+          onPress={() => abrirOnboardingDeTeste('/onboarding-v2')}
         />
-        <ActionRow icon="help" title={t('dev.onboarding')} description={t('dev.onboardingDescricao')} onPress={() => router.push('/onboarding')} />
+        <ActionRow icon="help" title={t('dev.onboarding')} description={t('dev.onboardingDescricao')} onPress={() => abrirOnboardingDeTeste('/onboarding')} />
         <ActionRow icon="plane" title={t('dev.voos')} description={t('dev.voosDescricao')} onPress={() => router.push('/dev/voos')} />
       </View>
 

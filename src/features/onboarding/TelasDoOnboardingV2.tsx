@@ -2,19 +2,14 @@ import { useMemo, useState } from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
 
-import { useOnboarding } from '@/data/preferencias/onboarding';
 import { avioesParaOGlobo } from '@/domain/onboarding/voos';
 import { color, radius, screenGutter, space, Text } from '@/ds';
 import { GloboAoVivo } from '@/globo-rotas/GloboAoVivo';
 import { t } from '@/i18n';
 
 import { TelaDoOnboarding } from './TelaDoOnboarding';
+import { concluirOnboarding } from './concluirOnboarding';
 import { useDestaque, useVoosDoOnboarding } from './useVoosDoOnboarding';
-
-function abrirInicio() {
-  useOnboarding.getState().mudar({ concluido: true });
-  router.dismissTo('/');
-}
 
 export function TelaAberturaV2() {
   const { width } = useWindowDimensions();
@@ -29,7 +24,7 @@ export function TelaAberturaV2() {
     <TelaDoOnboarding
       rolar
       cta={{ label: t('onboardingV2.verPrevia'), onPress: () => router.push('/onboarding-v2/previa') }}
-      link={{ label: t('onboarding.jaConheco'), onPress: abrirInicio }}
+      link={{ label: t('onboarding.jaConheco'), onPress: concluirOnboarding }}
       style={styles.tela}
     >
       <View style={styles.texto}>
@@ -63,11 +58,11 @@ export function TelaPreviaV2() {
       cta={{
         label: t('onboardingV2.escolherMeuTempo'),
         onPress: () => {
-          abrirInicio();
+          concluirOnboarding();
           router.push('/voo');
         },
       }}
-      link={{ label: t('onboardingV2.irParaInicio'), onPress: abrirInicio }}
+      link={{ label: t('onboardingV2.irParaInicio'), onPress: concluirOnboarding }}
       style={styles.tela}
     >
       <View style={styles.resumoDaPrevia}>

@@ -10,6 +10,7 @@ import { t } from '@/i18n';
 
 import { codigoDoLugar, duracao, duracaoPorExtenso, nomeDoLugar } from '../voo/formato';
 import { ContadorPixel } from './ContadorPixel';
+import { concluirOnboarding } from './concluirOnboarding';
 import { TelaDoOnboarding } from './TelaDoOnboarding';
 import { useVooDaPrevia } from './VooDaPrevia';
 import { destaqueDoVoo, useVoosDoOnboarding } from './useVoosDoOnboarding';
@@ -33,7 +34,7 @@ export function TelaAbertura03() {
       rolar
       style={styles.abertura}
       cta={{ label: t('onboarding03.comoFunciona'), onPress: () => router.push('/onboarding-03/voo-de-verdade') }}
-      link={{ label: t('onboarding.jaConheco'), onPress: () => router.dismissTo('/') }}
+      link={{ label: t('onboarding.jaConheco'), onPress: concluirOnboarding }}
     >
       <View style={styles.proposta}>
         <Text variant="Heading/Screen 32" accessibilityRole="header" style={styles.centro}>{t('onboardingV2.aberturaTitulo')}</Text>

@@ -97,7 +97,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 #### Onboarding
 
 - **RF-01** O app deve permitir começar sem cadastro, login ou telefone.
-- **RF-02** O onboarding segue a [proposta enxuta no Figma](https://www.figma.com/design/JfjmulB7Itgc59PGQBJvr5/Termi?node-id=961-6101), decidida em 30/11/2026. A abertura apresenta a dificuldade de focar e oferece uma prévia da cabine. “Já conheço o Termi” e “Ir para o início” permitem fazer o primeiro voo depois. O dial começa em 25 min para novos perfis, sugere um voo elegível e mantém Partidas como opção. A meta diária é opcional no primeiro pouso e usa o tempo de foco já registrado no dia. O onboarding anterior (OB1–OB10) continua disponível nas ferramentas de desenvolvimento.
+- **RF-02** O [Onboarding 03](https://www.figma.com/design/JfjmulB7Itgc59PGQBJvr5/Termi--Focus-Flights?node-id=1029-11550) é o padrão da primeira abertura (decidido em 30/11/2026). A introdução passa pela abertura, Partidas, prévia da cabine em Janela e Globo, benefícios, avisos e Plus. “Já conheço o Termi” e fechar o Plus concluem a introdução e levam ao Início. O dial começa em 25 min para novos perfis, sugere um voo elegível e mantém Partidas como opção. A meta diária é opcional no primeiro pouso e usa o tempo de foco já registrado no dia. As versões v2 e OB1–OB10 ficam nas ferramentas de desenvolvimento para comparação.
 - **RF-03** Cada pedido de permissão do sistema (notificações, "Alarmes e lembretes" no Android 14+, localização aproximada) deve ser precedido de uma tela que explica o motivo. Recusar não bloqueia o uso.
 - **RF-04** O Plus pode ser aberto ao tocar em uma vista exclusiva na cabine. “Continuar na Econômica” e o botão fechar retornam às vistas disponíveis para o voo.
 
@@ -242,7 +242,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 - **RN-19 — Planos (Brasil, lançamento):** Mensal R$ 14,90; Anual R$ 89,90 (7 dias grátis, "Economize 50%"); Vitalício R$ 179,90 (compra única). Oferta de boas-vindas: 1º ano do anual por R$ 59,90 (−33%), com os 7 dias grátis. O período grátis existe só no anual.
 - **RN-20 — Quando o paywall abre:**
   - **Regra geral (decidida em 19/11/2026): na econômica, tocar em qualquer recurso da primeira classe abre o paywall, a qualquer momento, inclusive durante o voo.** Exemplos: comprar o 3º souvenir, comprar pela tela "Lojas" fora do pouso, uma vista da janela ou um som exclusivo, mês ou ano nas estatísticas, o Termi Premium no Início, o item "Primeira classe" do menu e "Conhecer a primeira classe" na mala.
-  - Oferta de boas-vindas: depois do 3º voo (sem contador), sempre fora do voo. O onboarding v2 oferece Plus quando o viajante toca em um recurso exclusivo.
+  - O Plus também é apresentado no fim do Onboarding 03. Fechar conclui a introdução sem exigir compra. A oferta de boas-vindas após o 3º voo continua sem contador e fora do voo.
   - **Entre o embarque e o pouso, nenhum paywall, banner ou lembrete de assinatura abre sozinho.** Só o toque do usuário abre.
   - **Exceção: o dial.** A faixa acima de 3 h aparece visualmente como conteúdo da primeira classe, mas não abre o paywall, para não atrapalhar a escolha do tempo (RF-09; decidido em 19/11/2026).
 - **RN-21 — Honestidade comercial.** O desconto não muda ao tentar fechar a tela; sem contador de urgência; sem selos como "mais escolhido" ou "melhor valor" sem dado real; lembrete antes da primeira cobrança.
