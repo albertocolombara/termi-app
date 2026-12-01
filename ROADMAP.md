@@ -217,14 +217,13 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 ## Fase 6 — Funcionalidades complementares
 
 - **Objetivo:** recursos da primeira classe que dependem de aprovação ou definição.
-- **Entregáveis:** bloqueio de apps (se aprovado), widgets (se definidos).
+- **Entregáveis:** bloqueio de apps (se aprovado) e lembrete de voo diário.
 - **Dependências:** Fase 4; teste na Play.
-- **Prioridade:** P1 (bloqueio) / P2 (widgets, lembrete).
+- **Prioridade:** P1 (bloqueio) / P2 (lembrete).
 - **Critérios de conclusão:** recurso aprovado pela Play e incluído no paywall; ou retirado da v1 com o paywall ajustado.
 
 - [ ] Teste do bloqueio de apps na Play ("Acesso ao uso" + `specialUse`, sem Acessibilidade e sem QUERY_ALL_PACKAGES)
 - [ ] Implementar UC-07 se aprovado; senão, remover o slide do paywall
-- [ ] Definir e implementar widgets
 - [ ] Lembrete de voo diário (desligado por padrão)
 
 ---
@@ -289,6 +288,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Validação server-side de resgates da meta diária, saldo e sequência (com conta/backend Supabase) para impedir burla por alteração manual do relógio do aparelho antes de liberar recursos sociais/competitivos
 - [ ] "Voo de companhia" (não conta como foco)
 - [ ] Loja geral de colecionáveis
+- [ ] Definir e implementar widgets (movido da Fase 6 por decisão do Alberto em 01/12/2026)
 
 ---
 
