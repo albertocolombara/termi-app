@@ -1,6 +1,6 @@
 import type { Voo } from '@/domain/voos/tipos';
 
-import { avioesNoAr, momentoDoDia, rotasDeExemplo, vooDaJanela, vooEmDestaque, voosDeExemplo } from '../voos';
+import { avioesNoAr, fixarVooDaPrevia, momentoDoDia, rotasDeExemplo, vooDaJanela, vooEmDestaque, voosDeExemplo } from '../voos';
 
 const AGORA = Date.UTC(2026, 10, 26, 12);
 const aeroporto = (cidade: string, pais: string, lat: number, lon: number) => ({ iata: cidade.slice(0, 3).toUpperCase(), icao: null, nome: null, cidade, pais, lat, lon });
@@ -47,6 +47,25 @@ describe('voos do onboarding', () => {
     const b = voo('b', 100, { lat: 50 });
     const sol = (lat: number) => (lat > 40 ? 5 : 60);
     expect(vooDaJanela([a, b], AGORA, sol)?.hex).toBe('b');
+  });
+
+  it('aceita o limite exato de 30 min e ignora chegadas passadas ou mais distantes', () => {
+    const limite = voo('limite', 30);
+    const acima = voo('acima', 30, { pousoPrevistoEm: limite.pousoPrevistoEm + 1 });
+    expect(fixarVooDaPrevia(null, true, [voo('pousou', 0), acima], AGORA)).toBeNull();
+    expect(fixarVooDaPrevia(null, true, [acima, limite], AGORA)).toBe(limite);
+  });
+
+  it('não apresenta o cache de ontem como voo ao vivo', () => {
+    expect(fixarVooDaPrevia(null, false, [voo('ontem', 25)], AGORA)).toBeNull();
+  });
+
+  it('escolhe perto de 25 min e preserva o primeiro voo ao atualizar o cache ou chegar ao pouso', () => {
+    const primeiro = voo('primeiro', 26);
+    const escolhido = fixarVooDaPrevia(null, true, [voo('maisLonge', 30), primeiro], AGORA);
+    expect(escolhido).toBe(primeiro);
+    expect(fixarVooDaPrevia(escolhido, true, [voo('novo', 25)], AGORA)).toBe(primeiro);
+    expect(fixarVooDaPrevia(escolhido, false, [], primeiro.pousoPrevistoEm)).toBe(primeiro);
   });
 
   it('momento do dia pela elevação do sol', () => {

@@ -90,12 +90,14 @@ export function TelaJanela() {
   );
 }
 
-/** A janela ao vivo do voo, na vista com a asa e a moldura. */
-function JanelaDoVoo({ voo, agora, largura }: { voo: Voo; agora: number; largura: number }) {
+/** Janela da prévia do onboarding, com a vista Econômica ou com a asa do Plus. */
+export function JanelaDoVoo({
+  voo, agora, largura, comAsa = true,
+}: { voo: Voo; agora: number; largura: number; comAsa?: boolean }) {
   const ajustes = useAjustes();
   const [abertaEm] = useState(() => Date.now());
-  const kmPorS = ((voo.velocidadeNos ?? 450) * 1.852) / 3600;
   const pos = projetar(voo, agora);
+  const kmPorS = pos.noSolo ? 0 : ((voo.velocidadeNos ?? 450) * 1.852) / 3600;
   const seguinte = projetar(voo, agora + 1000);
   const posicao = useMemo(() => ({ lat: pos.lat, lon: pos.lon, rumo: pos.rumo }), [pos.lat, pos.lon, pos.rumo]);
   const posicaoSeguinte = useMemo(() => ({ lat: seguinte.lat, lon: seguinte.lon }), [seguinte.lat, seguinte.lon]);
@@ -114,7 +116,7 @@ function JanelaDoVoo({ voo, agora, largura }: { voo: Voo; agora: number; largura
       showMeter={false}
       showLandscape
       showOverlay
-      asa
+      asa={comAsa}
       moldura
     />
   );

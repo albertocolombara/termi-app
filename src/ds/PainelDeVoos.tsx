@@ -50,22 +50,17 @@ export type LinhaDoPainelProps = {
   /** Sugestão do dial: rota e companhia junto da cauda, com o tempo à direita. */
   compacto?: boolean;
   accessibilityLabel: string;
-  onPress: () => void;
+  /** Uma linha de exemplo, sem ação, usa a mesma aparência do painel. */
+  onPress?: () => void;
 };
 
 export const LinhaDoPainel = memo(function LinhaDoPainel(p: LinhaDoPainelProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={p.accessibilityLabel}
-      accessibilityState={{ selected: !!p.selecionado }}
-      onPress={p.onPress}
-      style={({ pressed }) => [
-        styles.linha,
-        { backgroundColor: p.alternado ? C.painel.linhaAlternada : C.painel.linha },
-        (pressed || p.selecionado) && { backgroundColor: C.surface.default },
-      ]}
-    >
+  const linha = [
+    styles.linha,
+    { backgroundColor: p.alternado ? C.painel.linhaAlternada : C.painel.linha },
+    p.selecionado && { backgroundColor: C.surface.default },
+  ];
+  const conteudo = (
       <View style={styles.colunas}>
         <View style={[styles.identificacao, p.compacto && styles.identificacaoCompacta]}>
           <Cauda pais={p.pais} />
@@ -85,6 +80,17 @@ export const LinhaDoPainel = memo(function LinhaDoPainel(p: LinhaDoPainelProps) 
           {p.tempo}
         </Text>
       </View>
+  );
+  if (!p.onPress) return <View style={linha} accessible accessibilityLabel={p.accessibilityLabel}>{conteudo}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={p.accessibilityLabel}
+      accessibilityState={{ selected: !!p.selecionado }}
+      onPress={p.onPress}
+      style={({ pressed }) => [linha, pressed && { backgroundColor: C.surface.default }]}
+    >
+      {conteudo}
     </Pressable>
   );
 });

@@ -3,6 +3,7 @@
  * de notificação e, se faltar, a de alarmes exatos (sem ela o Android atrasa os avisos).
  * "Agora não" segue sem pedir nada.
  */
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
@@ -19,20 +20,33 @@ const EXEMPLOS: { titulo: ChaveDeTexto; texto: ChaveDeTexto; ha: string }[] = [
   { titulo: 'onboarding.exemploServico', texto: 'onboarding.exemploServicoTexto', ha: '15m' },
 ];
 
-export function TelaAvisos() {
+export function TelaAvisos({ onContinuar }: { onContinuar?: () => void } = {}) {
   const mudarAjustes = useAjustes((s) => s.mudar);
-  const seguir = () => router.push('/onboarding/janela');
+  const seguir = onContinuar ?? (() => router.push('/onboarding/janela'));
+  const solicitando = useRef(false);
+  const [ocupado, setOcupado] = useState(false);
 
   const ativar = async () => {
-    mudarAjustes({ avisoDePouso: true });
-    const permitido = await pedirPermissaoDeNotificacoes().catch(() => false);
-    // Sem "Alarmes e lembretes", abre o ajuste do Android; o onboarding segue por trás.
-    if (permitido && (await alarmeExatoPermitido()) === false) pedirAlarmeExato().catch(() => false);
-    seguir();
+    if (solicitando.current) return;
+    solicitando.current = true;
+    setOcupado(true);
+    try {
+      mudarAjustes({ avisoDePouso: true });
+      const permitido = await pedirPermissaoDeNotificacoes().catch(() => false);
+      if (permitido && (await alarmeExatoPermitido()) === false) await pedirAlarmeExato().catch(() => false);
+      seguir();
+    } finally {
+      solicitando.current = false;
+      setOcupado(false);
+    }
   };
 
   return (
-    <TelaDoOnboarding rolar cta={{ label: t('onboarding.ativarAvisos'), onPress: ativar }} link={{ label: t('onboarding.agoraNao'), onPress: seguir }}>
+    <TelaDoOnboarding
+      rolar
+      cta={{ label: t('onboarding.ativarAvisos'), onPress: ativar, disabled: ocupado }}
+      link={{ label: t('onboarding.agoraNao'), onPress: () => { if (!solicitando.current) seguir(); } }}
+    >
       <View style={{ gap: space[40] + space[12] }}>
         <Cabecalho titulo={t('onboarding.avisosTitulo')} texto={t('onboarding.avisosTexto')} />
         <View style={{ gap: space[10] }} accessible accessibilityLabel={t('onboarding.exemploDeAvisos')}>

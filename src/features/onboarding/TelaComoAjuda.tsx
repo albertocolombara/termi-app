@@ -14,9 +14,9 @@ const PASSOS: { icone: IconName; titulo: 'onboarding.ajuda1' | 'onboarding.ajuda
 ];
 const CIRCULO = 44;
 
-export function TelaComoAjuda() {
+export function TelaComoAjuda({ onContinuar }: { onContinuar?: () => void } = {}) {
   return (
-    <TelaDoOnboarding cta={{ label: t('onboarding.continuar'), onPress: () => router.push('/onboarding/avisos') }}>
+    <TelaDoOnboarding rolar cta={{ label: t('onboarding.continuar'), onPress: onContinuar ?? (() => router.push('/onboarding/avisos')) }}>
       <View style={{ gap: space[32], paddingBottom: space[24] }}>
         <Cabecalho titulo={t('onboarding.ajudaTitulo')} />
         <View style={{ gap: space[24] }}>

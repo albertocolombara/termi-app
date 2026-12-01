@@ -111,6 +111,8 @@ Só gere um APK de desenvolvimento novo quando entrar algo nativo: biblioteca na
 
 **Ferramentas de desenvolvimento** (só fora de produção, no menu do Início): catálogo do design system, janela de teste, teste de avisos e notificação fixa e **Onboarding v2**. O atalho reabre a introdução, volta o dial a 25 min e reapresenta o aviso e o convite de meta no próximo voo completo do cache. O histórico é mantido. Para testar o Diário vazio, use uma instalação de desenvolvimento sem voos anteriores.
 
+**Onboarding 03** (30/11/2026): versão do [Figma](https://www.figma.com/design/JfjmulB7Itgc59PGQBJvr5/Termi--Focus-Flights?node-id=1029-11550), disponível no mesmo menu para testes. Na abertura, a primeira rota em destaque vem do cache ao vivo e tem pouso previsto em até 30 min. Compare o voo com o painel de Partidas e alterne entre Janela e Globo na prévia. A prévia mantém o mesmo voo mesmo durante uma atualização do cache. Sem um voo elegível, as duas vistas continuam disponíveis em um estado sem rota ao vivo.
+
 ## Variáveis de ambiente
 
 Veja [.env.example](.env.example). Resumo:

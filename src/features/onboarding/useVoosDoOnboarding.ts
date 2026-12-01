@@ -22,14 +22,17 @@ export function useVoosDoOnboarding(intervaloMs = 10_000) {
   const voos = consulta.data?.voos ?? SEM_VOOS;
   // Hora da consulta: as escolhas de voo ficam estáveis enquanto a lista não muda.
   const consultadoEm = consulta.data?.consultadoEm ?? 0;
-  return { voos, aoVivo: consulta.data?.origem === 'ao-vivo', carregando: consulta.isPending, agora, ativo, consultadoEm };
+  return { voos, aoVivo: consulta.data?.origem === 'ao-vivo', carregando: consulta.isLoading, agora, ativo, consultadoEm };
 }
 
 /** Voo em destaque no globo (OB1 e OB2), com a etiqueta "CALLSIGN · Origem → Destino · 52 min". */
 export function useDestaque(voos: Voo[], consultadoEm: number, agora: number) {
   // Escolhido uma vez por lista: não troca de avião a cada minuto.
   const voo = useMemo(() => vooEmDestaque(voos, consultadoEm), [voos, consultadoEm]);
-  if (!voo) return null;
+  return voo ? destaqueDoVoo(voo, agora) : null;
+}
+
+export function destaqueDoVoo(voo: Voo, agora: number) {
   const p = projetar(voo, agora);
   return {
     voo,
