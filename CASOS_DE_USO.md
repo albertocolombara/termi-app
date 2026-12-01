@@ -70,7 +70,7 @@ Onboarding 03 (30/11/2026).
 
 - [ ] Nenhum passo exige cadastro, e-mail ou telefone.
 - [ ] Toda permissão do sistema é precedida da tela explicativa.
-- [ ] “Continuar na Econômica” está disponível ao abrir o Plus a partir da cabine.
+- [ ] O X do Plus aberto na cabine retorna às vistas disponíveis para o voo.
 - [ ] O primeiro pouso registra o progresso mesmo ao dispensar a meta.
 - [ ] O preço da oferta não muda ao tentar fechar a tela e não há contador.
 
@@ -493,7 +493,7 @@ Onboarding 03 (30/11/2026).
 **Fluxos alternativos**
 
 - **A1 — Variante boas-vindas:** depois do 3º voo, o anual mostra R$ 59,90 no 1º ano, com o preço cheio riscado e "−33%".
-- **A2 — Continuar na econômica:** o Sistema fecha o paywall sem perda.
+- **A2 — Fechar pelo X:** o Sistema volta à tela anterior e mantém o plano Econômica.
 - **A3 — Restaurar compras:** o Sistema consulta a loja e reativa a primeira classe se houver compra.
 
 **Exceções e erros**

@@ -99,7 +99,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 - **RF-01** O app deve permitir começar sem cadastro, login ou telefone.
 - **RF-02** O [Onboarding 03](https://www.figma.com/design/JfjmulB7Itgc59PGQBJvr5/Termi--Focus-Flights?node-id=1029-11550) é o padrão da primeira abertura (decidido em 30/11/2026). A introdução passa pela abertura, Partidas, prévia da cabine em Janela e Globo, benefícios, permissão de notificações do celular e Plus. A escolha de notificações aplica-se à permissão do sistema e preserva os ajustes internos de avisos. “Já conheço o Termi” e fechar o Plus concluem a introdução e levam ao Início. O dial começa em 25 min para novos perfis, sugere um voo elegível e mantém Partidas como opção. A meta diária é opcional no primeiro pouso e usa o tempo de foco já registrado no dia. As versões v2 e OB1–OB10 ficam nas ferramentas de desenvolvimento para comparação.
 - **RF-03** Cada pedido de permissão do sistema (notificações, "Alarmes e lembretes" no Android 14+, localização aproximada) deve ser precedido de uma tela que explica o motivo. Recusar não bloqueia o uso.
-- **RF-04** O Plus pode ser aberto ao tocar em uma vista exclusiva na cabine. “Continuar na Econômica” e o botão fechar retornam às vistas disponíveis para o voo.
+- **RF-04** O Plus pode ser aberto ao tocar em uma vista exclusiva na cabine. O X fecha o paywall e retorna às vistas disponíveis para o voo.
 
 #### Início e navegação
 
@@ -150,7 +150,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 
 #### Monetização
 
-- **RF-36** O paywall (P1) deve ter carrossel de benefícios (automático a cada 3,5 s e ao arrastar), planos Anual, Mensal e Vitalício lado a lado (anual selecionado), condições que mudam com o plano, "Continuar na econômica" e "Restaurar compras · Termos · Privacidade".
+- **RF-36** O paywall (P1) segue o layout do Onboarding 03 em todo o app (01/12/2026). O carrossel de benefícios ocupa o espaço acima dos planos e avança a cada 3,5 s ou ao arrastar. Os planos Anual, Mensal e Vitalício ficam lado a lado, com o Anual selecionado inicialmente. As condições mudam com o plano. O X fecha a tela, e o rodapé oferece "Restaurar compras", "Termos" e "Privacidade".
 - **RF-37** A compra deve ser feita pela loja (Google Play Billing; App Store no iOS), com restauração de compras.
 - **RF-38** Ajustes > Primeira classe (P5) deve mostrar o plano atual, o lembrete antes da cobrança, gerenciar no Google Play, restaurar compras e cancelar em dois toques.
 - **RF-39** A compra concluída (P4) deve mostrar a data do lembrete antes da cobrança.

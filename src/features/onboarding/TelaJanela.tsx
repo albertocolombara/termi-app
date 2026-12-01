@@ -44,7 +44,7 @@ export function TelaJanela() {
 
   const terminar = () => {
     mudar({ concluido: true, avisoDoPrimeiroVooVisto: true });
-    // Depois do OB10: paywall comum (P1); fechar ou "Continuar na econômica" volta ao Início.
+    // Depois do OB10, o X do paywall volta ao Início.
     router.dismissTo('/');
     router.push('/primeira-classe');
   };

@@ -1,8 +1,8 @@
 /**
  * P1 · Plus (paywall padrão, Figma 920:15624 · seção 09 · Paywall). PRD: RN-19, RN-20, RN-21; RF-25.
  *
- * Abre só pelo toque do usuário (ex.: vista ou som com cadeado, também em voo). O voo segue no
- * horário com o paywall aberto; fechar volta para onde estava.
+ * Em voo, abre pelo toque do usuário (ex.: vista ou som com cadeado). O voo segue no horário
+ * com o paywall aberto e o X volta para onde o usuário estava.
  *
  * Carrossel extensível: novos slides de benefícios entram no array `BENEFICIOS` abaixo com sua
  * ilustração otimizada em `assets/paywall/` e modo de enquadramento.
@@ -92,19 +92,11 @@ const PASSA_A_CADA_MS = 3500;
 /** Proporção natural dos mockups de celular (`Paywall-Janela` / `Paywall-Sons`: 1462×2998). */
 const PROPORCAO_CELULAR = 1462 / 2998;
 
-export function TelaPrimeiraClasse({
-  onFechar,
-  variante = 'padrao',
-}: {
-  onFechar?: () => void;
-  variante?: 'padrao' | 'onboarding';
-} = {}) {
+export function TelaPrimeiraClasse({ onFechar }: { onFechar?: () => void } = {}) {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const reduzir = useReducedMotion();
-  const noOnboarding = variante === 'onboarding';
   const larguraOferta = Math.min(width, 440) - 2 * screenGutter;
-  const alturaIlustracao: number | '100%' = noOnboarding ? '100%' : Math.round(Math.min(392, Math.max(206, height * 0.38)));
 
   const [plano, setPlano] = useState<Plano>('anual');
   const [slideAtual, setSlideAtual] = useState(0);
@@ -152,8 +144,8 @@ export function TelaPrimeiraClasse({
 
   return (
     <View style={[styles.tela, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[12]) }]}>
-      <View style={[styles.carrosselBloco, noOnboarding && styles.carrosselExpandido]}>
-        <Carrossel largura={width} alturaIlustracao={alturaIlustracao} atual={slideAtual} onMudar={setSlideAtual} scrollX={scrollX} />
+      <View style={styles.carrosselBloco}>
+        <Carrossel largura={width} atual={slideAtual} onMudar={setSlideAtual} scrollX={scrollX} />
       </View>
 
       <View pointerEvents="none" style={[styles.indicadorTopo, { top: insets.top + space[12] + 15 }]}>
@@ -202,10 +194,6 @@ export function TelaPrimeiraClasse({
           </Animated.View>
         )}
 
-        {!noOnboarding ? (
-          <Button variant="link" size="medium" label={t('primeiraClasse.continuarNaEconomica')} onPress={fechar} />
-        ) : null}
-
         <View style={styles.linksLegais}>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('restaurar')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
             <Text variant="Caption/Regular 12" tone="muted" style={styles.textoLegal}>
@@ -249,13 +237,11 @@ const PERIODO_DO_PLANO: Record<Plano, ChaveDeTexto> = {
 
 function Carrossel({
   largura,
-  alturaIlustracao,
   atual,
   onMudar,
   scrollX,
 }: {
   largura: number;
-  alturaIlustracao: number | '100%';
   atual: number;
   onMudar: (indice: number) => void;
   scrollX: SharedValue<number>;
@@ -291,8 +277,8 @@ function Carrossel({
       showsHorizontalScrollIndicator={false}
       scrollEventThrottle={16}
       onScroll={aoRolar}
-      style={{ width: largura, flexGrow: alturaIlustracao === '100%' ? 1 : 0 }}
-      contentContainerStyle={alturaIlustracao === '100%' ? styles.conteudoCarrosselExpandido : undefined}
+      style={{ width: largura, flexGrow: 1 }}
+      contentContainerStyle={styles.conteudoCarrossel}
       getItemLayout={(_, i) => ({ length: largura, offset: largura * i, index: i })}
       onScrollBeginDrag={() => setArrastando(true)}
       onScrollEndDrag={() => setArrastando(false)}
@@ -306,7 +292,6 @@ function Carrossel({
           beneficio={item}
           indice={index}
           largura={largura}
-          alturaIlustracao={alturaIlustracao}
           scrollX={scrollX}
           reduzir={reduzir}
         />
@@ -319,14 +304,12 @@ function SlideBeneficio({
   beneficio,
   indice,
   largura,
-  alturaIlustracao,
   scrollX,
   reduzir,
 }: {
   beneficio: Beneficio;
   indice: number;
   largura: number;
-  alturaIlustracao: number | '100%';
   scrollX: SharedValue<number>;
   reduzir: boolean;
 }) {
@@ -346,8 +329,8 @@ function SlideBeneficio({
 
   return (
     <View style={[styles.slide, { width: largura }]}>
-      <Animated.View style={[alturaIlustracao === '100%' && styles.arteExpandida, estiloIlustracao]}>
-        <Ilustracao beneficio={beneficio} largura={largura} altura={alturaIlustracao} />
+      <Animated.View style={[styles.arte, estiloIlustracao]}>
+        <Ilustracao beneficio={beneficio} largura={largura} />
       </Animated.View>
       <Animated.View style={[styles.blocoTexto, estiloTexto]}>
         <Plus />
@@ -364,12 +347,12 @@ function SlideBeneficio({
   );
 }
 
-function Ilustracao({ beneficio, largura, altura }: { beneficio: Beneficio; largura: number; altura: number | '100%' }) {
+function Ilustracao({ beneficio, largura }: { beneficio: Beneficio; largura: number }) {
   const larguraCelular = Math.round(Math.min(256, largura * 0.62));
   const alturaCelular = Math.round(larguraCelular / PROPORCAO_CELULAR);
 
   return (
-    <View style={[styles.ilustracao, { width: largura, height: altura }]} importantForAccessibility="no-hide-descendants">
+    <View style={styles.ilustracao} importantForAccessibility="no-hide-descendants">
       {beneficio.modo === 'celular-topo' ? (
         <Image
           source={beneficio.imagem}
@@ -422,24 +405,24 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   carrosselBloco: {
+    flex: 1,
     width: '100%',
     alignItems: 'center',
-  },
-  carrosselExpandido: {
-    flex: 1,
     marginBottom: space[8],
   },
-  conteudoCarrosselExpandido: {
+  conteudoCarrossel: {
     height: '100%',
   },
   slide: {
     alignItems: 'center',
   },
-  arteExpandida: {
+  arte: {
     flex: 1,
     width: '100%',
   },
   ilustracao: {
+    width: '100%',
+    height: '100%',
     backgroundColor: color.bg.app,
     overflow: 'hidden',
     alignItems: 'center',

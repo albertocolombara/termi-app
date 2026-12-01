@@ -157,9 +157,11 @@ Regra: componentes usam **só tokens semânticos**. Um primitivo novo só entra 
 |---|---|---|
 | **Principal** | Amarelo (`accent.default`), texto `accent.on` | Só onde há uma próxima ação clara: "Novo voo", paywall, "Continuar voando", "Abrir a loja", retentativas de erro |
 | **Secundário** | Fundo escuro com borda sutil, texto branco | Ação que não deve pesar: "Pousar antes", fim de voo antecipado, estados vazios, "Ver o carimbo no passaporte" |
-| **Link** | Texto branco a 80%, sublinhado | Apoio abaixo do principal: "Voltar ao início", "Gerenciar assinatura", "Pousar agora", "Continuar na econômica" |
+| **Link** | Texto branco a 80%, sublinhado | Apoio abaixo do principal: "Voltar ao início", "Gerenciar assinatura", "Pousar agora" |
 
 Tamanhos: Large, Medium e Small.
+
+O paywall Plus usa o mesmo layout em todo o app desde 01/12/2026. O carrossel de benefícios ocupa o espaço disponível acima dos planos, como no Onboarding 03. O X no topo fecha a tela.
 
 ## 9. Componentes de interface
 

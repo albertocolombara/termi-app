@@ -604,7 +604,6 @@ export const en = {
   primeiraClasse: {
     fechar: 'Close',
     selo: 'Plus',
-    continuarNaEconomica: 'Continue in Economy',
     planos: 'Plans',
     anual: 'Annual',
     mensal: 'Monthly',

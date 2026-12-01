@@ -594,7 +594,6 @@ export const ptBR = {
   primeiraClasse: {
     fechar: 'Fechar',
     selo: 'Plus',
-    continuarNaEconomica: 'Continuar na Econômica',
     planos: 'Planos',
     anual: 'Anual',
     mensal: 'Mensal',
