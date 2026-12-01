@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { avioesNoAr, avioesParaOGlobo, voosDoPainelDaPrevia } from '@/domain/onboarding/voos';
 import { minutosAtePouso } from '@/domain/voos/elegibilidade';
 import { CabecalhoDoPainel, color, Icon, LinhaDoPainel, radius, screenGutter, space, Text } from '@/ds';
+import { motion, timing } from '@/ds/motion';
 import { GloboAoVivo } from '@/globo-rotas/GloboAoVivo';
 import { t } from '@/i18n';
 
@@ -14,6 +16,8 @@ import { concluirOnboarding } from './concluirOnboarding';
 import { TelaDoOnboarding } from './TelaDoOnboarding';
 import { useVooDaPrevia } from './VooDaPrevia';
 import { destaqueDoVoo, useVoosDoOnboarding } from './useVoosDoOnboarding';
+
+const ENTRADA_DAS_PARTIDAS = { ...timing(motion.duration.short3), easing: motion.easing.easeOut };
 
 function useVoosComDestaque(intervaloMs: number) {
   const dados = useVoosDoOnboarding(intervaloMs);
@@ -73,12 +77,25 @@ export function TelaAbertura03() {
 }
 
 export function TelaVooDeVerdade03() {
-  const { voos, aoVivo, carregando, agora, voo } = useVoosComDestaque(10_000);
+  const { voos, aoVivo, carregando, agora, voo, emExibicao } = useVoosComDestaque(10_000);
   const [sorteios] = useState(() => Array.from({ length: 5 }, () => Math.random()));
   const lista = useMemo(
     () => aoVivo ? voosDoPainelDaPrevia(voos, voo, agora, sorteios) : [],
     [agora, aoVivo, sorteios, voo, voos],
   );
+  const temVoos = lista.length > 0;
+  const mostrouPartidas = useRef(false);
+  const reduzirMovimento = useReducedMotion();
+  const opacidadeDasPartidas = useSharedValue(1);
+  const estiloDasPartidas = useAnimatedStyle(() => ({ opacity: opacidadeDasPartidas.get() }));
+
+  useLayoutEffect(() => {
+    if (!emExibicao || !temVoos || mostrouPartidas.current) return;
+    mostrouPartidas.current = true;
+    if (reduzirMovimento) return;
+    opacidadeDasPartidas.set(0.7);
+    opacidadeDasPartidas.set(withTiming(1, ENTRADA_DAS_PARTIDAS));
+  }, [emExibicao, opacidadeDasPartidas, reduzirMovimento, temVoos]);
 
   return (
     <TelaDoOnboarding
@@ -94,8 +111,8 @@ export function TelaVooDeVerdade03() {
           </View>
           <Text variant="Caption/Regular 12" tone="tertiary">{t('onboarding03.painelTexto')}</Text>
         </View>
-        {lista.length ? (
-          <>
+        {temVoos ? (
+          <Animated.View style={estiloDasPartidas}>
             <CabecalhoDoPainel voo={t('partidas.colunaVoo')} destino={t('partidas.colunaDestino')} tempo={t('onboarding03.colunaFoco')} />
             {lista.map((v, i) => {
               const destino = nomeDoLugar(v.destino);
@@ -114,13 +131,13 @@ export function TelaVooDeVerdade03() {
                 />
               );
             })}
-            {lista.length > 2 ? <View pointerEvents="none" style={styles.degradePainel} /> : null}
-          </>
+          </Animated.View>
         ) : (
           <Text variant="Body/Small 13" tone="secondary" style={styles.painelVazio} accessibilityLiveRegion="polite">
             {t(carregando ? 'dial.procurando' : 'onboarding03.painelVazio')}
           </Text>
         )}
+        {lista.length > 2 ? <View pointerEvents="none" style={styles.degradePainel} /> : null}
       </View>
       <View style={styles.explicacao}>
         <Text variant="Heading/Screen 32" accessibilityRole="header">

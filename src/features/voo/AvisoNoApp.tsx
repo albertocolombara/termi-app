@@ -55,7 +55,7 @@ export function AvisoNoApp({ icone, titulo, texto, rotuloFechar, onFechar }: Avi
             {texto}
           </Text>
         </View>
-        <IconButton icon="fechar" accessibilityLabel={rotuloFechar} onPress={onFechar} style={styles.fechar} />
+        <IconButton compact icon="fechar" accessibilityLabel={rotuloFechar} onPress={onFechar} style={styles.fechar} />
       </View>
     </Animated.View>
   );
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     gap: space[12],
     paddingLeft: space[14],
     paddingVertical: space[14],
-    paddingRight: space[4],
+    paddingRight: space[8],
     borderRadius: radius.xl,
     backgroundColor: color.bg.scrim,
     borderWidth: 1,
@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
     ...effects['Shadow/Small'],
   },
   icone: { width: 36, height: 36, borderRadius: radius.md, backgroundColor: color.surface.default, alignItems: 'center', justifyContent: 'center' },
-  fechar: { backgroundColor: 'transparent', marginTop: -space[8] },
+  fechar: { marginTop: -space[4] },
   estado: { width: 32, height: 32, borderRadius: radius.md, backgroundColor: color.aviso.icone, alignItems: 'center', justifyContent: 'center' },
 });

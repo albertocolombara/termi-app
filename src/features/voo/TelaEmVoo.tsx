@@ -7,9 +7,10 @@
  * Serviço de bordo: E2 (pausa em andamento, com "Voltar ao foco") e E1 (aviso "De volta ao foco").
  * Ainda não está aqui: Em solo (E8), adiado para a Fase 5 (decisão do Alberto em 25/11/2026).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -35,6 +36,7 @@ import type { Voo } from '@/domain/voos/tipos';
 import { fusoDaPosicao, horaNoFuso } from '@/domain/voos/horaLocal';
 import { progressoNaRota, type Amostra } from '@/domain/voos/trilha';
 import { BottomSheet, Button, color, EmVooRota, Icon, IconButton, ICON_BUTTON_SIZE, InfoBanner, radius, screenGutter, SegmentedControl, space, Text, type IconName } from '@/ds';
+import { motion, timing } from '@/ds/motion';
 import { Globo, type ModoGlobo } from '@/globo/Globo';
 import { t } from '@/i18n';
 import { Janela } from '@/janela/Janela';
@@ -54,6 +56,11 @@ import { useRelogio } from './useRelogio';
 import { useSomLiberado } from './somLiberado';
 
 type Vista = 'janela' | 'globo';
+type FaseDoServico = 'proxima-pausa' | 'em-pausa' | 'sem-mais-pausas';
+
+const ATIVACAO_DA_ALCA_DP = 10;
+const CURSO_DA_ALCA_DP = 12;
+const RECOLHER_ALCA = { ...timing(motion.duration.short3), easing: motion.easing.easeOut };
 
 /**
  * Espaço embaixo do horário do pouso: botão de vistas na janela, "Centralizar" no globo. Tem de ser
@@ -184,11 +191,30 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
 
   // Arrastar para cima na alça/rota do painel inferior abre "Sobre este voo" (04G).
   const abrirInfo = () => setVendoInfo(true);
+  const reduzirMovimento = useReducedMotion();
+  const deslocamentoDaAlca = useSharedValue(0);
+  const inicioDaAlca = useSharedValue(0);
+  const estiloDaAlca = useAnimatedStyle(() => ({
+    transform: [{ translateY: reduzirMovimento ? 0 : deslocamentoDaAlca.get() }],
+  }));
   const gestoPainel = usePanGesture({
-    activeOffsetY: -10,
+    activeOffsetY: -ATIVACAO_DA_ALCA_DP,
+    onActivate: (e) => {
+      'worklet';
+      cancelAnimation(deslocamentoDaAlca);
+      // O Android reinicia a translação quando o gesto é reconhecido.
+      inicioDaAlca.set(deslocamentoDaAlca.get() - e.translationY);
+    },
+    onUpdate: (e) => {
+      'worklet';
+      if (reduzirMovimento) return;
+      const arrasto = inicioDaAlca.get() + e.translationY;
+      deslocamentoDaAlca.set(Math.max(-CURSO_DA_ALCA_DP, Math.min(0, arrasto)));
+    },
     onDeactivate: (e) => {
       'worklet';
-      if (e.translationY < -24 || e.velocityY < -350) {
+      deslocamentoDaAlca.set(withTiming(0, RECOLHER_ALCA));
+      if (!e.canceled && (e.translationY < -24 || e.velocityY < -350)) {
         scheduleOnRN(abrirInfo);
       }
     },
@@ -369,7 +395,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
             onPress={abrirInfo}
             style={({ pressed }) => [{ gap: space[12], paddingTop: space[4] }, pressed && { opacity: 0.85 }]}
           >
-            <View style={styles.alcaCabine} />
+            <Animated.View style={[styles.alcaCabine, estiloDaAlca]} />
             <View style={styles.linha}>
               <Lugar cidade={origem} codigo={codigoDoLugar(voo.origem)} />
               <EmVooRota progresso={progressoDaRota} />
@@ -389,19 +415,21 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
           {emPausa ? (
             // E2: "Pausa em andamento" com a contagem regressiva (Figma v3: "Em andamento att").
             <IndicadorDoServico
+              fase="em-pausa"
               texto={t('servico.emAndamento', { tempo: relogioRegressivo(emPausa.restanteMs) })}
               rotulo={t('servico.emAndamentoAcessivel', { tempo: relogioRegressivo(emPausa.restanteMs) })}
               onPress={() => setExplicandoServico(true)}
             />
           ) : pausa ? (
             <IndicadorDoServico
+              fase="proxima-pausa"
               texto={t('emVoo.servicoEm', { tempo: duracao(pausa.emMin) })}
               rotulo={t('emVoo.servicoEm', { tempo: duracao(pausa.emMin) })}
               dica={t('servico.dica')}
               onPress={() => setExplicandoServico(true)}
             />
           ) : sessao.intervaloServico === 'desligado' ? null : (
-            <IndicadorDoServico texto={t('servico.semMaisPausas')} apagado onPress={() => setExplicandoServico(true)} />
+            <IndicadorDoServico fase="sem-mais-pausas" texto={t('servico.semMaisPausas')} onPress={() => setExplicandoServico(true)} />
           )}
         </View>
       </View>
@@ -575,7 +603,27 @@ function IconeDoServico({ apagado }: { apagado?: boolean }) {
 }
 
 /** Figma v3: componente "Serviço de bordo" (próximo serviço, pausa em andamento, sem mais pausas). */
-function IndicadorDoServico({ texto, rotulo, dica, apagado, onPress }: { texto: string; rotulo?: string; dica?: string; apagado?: boolean; onPress: () => void }) {
+function IndicadorDoServico({ fase, texto, rotulo, dica, onPress }: {
+  fase: FaseDoServico;
+  texto: string;
+  rotulo?: string;
+  dica?: string;
+  onPress: () => void;
+}) {
+  const faseAnterior = useRef(fase);
+  const reduzirMovimento = useReducedMotion();
+  const opacidade = useSharedValue(1);
+  const estiloDoRotulo = useAnimatedStyle(() => ({ opacity: opacidade.get() }));
+
+  // O cronômetro atualiza o texto a cada segundo, mas só uma troca de fase dispara o fade.
+  useLayoutEffect(() => {
+    if (faseAnterior.current === fase) return;
+    faseAnterior.current = fase;
+    if (reduzirMovimento) return;
+    opacidade.set(0.65);
+    opacidade.set(withTiming(1, timing(motion.duration.short3)));
+  }, [fase, opacidade, reduzirMovimento]);
+
   return (
     <Pressable
       style={({ pressed }) => [styles.servico, pressed && { opacity: 0.8 }]}
@@ -585,10 +633,12 @@ function IndicadorDoServico({ texto, rotulo, dica, apagado, onPress }: { texto: 
       hitSlop={8}
       onPress={onPress}
     >
-      <IconeDoServico apagado={apagado} />
-      <Text variant="Caption/Regular 12" style={{ letterSpacing: 0, fontVariant: ['tabular-nums'] }}>
-        {texto}
-      </Text>
+      <IconeDoServico apagado={fase === 'sem-mais-pausas'} />
+      <Animated.View style={estiloDoRotulo}>
+        <Text variant="Caption/Regular 12" style={{ letterSpacing: 0, fontVariant: ['tabular-nums'] }}>
+          {texto}
+        </Text>
+      </Animated.View>
     </Pressable>
   );
 }
