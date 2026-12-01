@@ -45,14 +45,14 @@ Onboarding 03 (30/11/2026).
 
 1. A abertura apresenta a dificuldade de focar. O globo destaca um voo ao vivo com pouso previsto entre 15 min e 3 h.
 2. “Como funciona?” abre a demonstração de Partidas. A prévia da cabine mostra o mesmo voo nas vistas Janela e Globo.
-3. O Sistema apresenta os benefícios, explica os avisos e oferece ativá-los. Quando o Viajante aceita, o Sistema solicita as permissões necessárias.
+3. O Sistema apresenta os benefícios e explica para que servem as notificações de pouso e do serviço de bordo. “Permitir notificações” abre o pedido de permissão do celular. Os ajustes de avisos do Termi são preservados.
 4. O Sistema apresenta o Plus. Ao fechar pelo X, a introdução fica concluída e o Viajante chega ao Início.
 5. Quando quiser fazer o primeiro voo, o Viajante escolhe o tempo no dial. Com o cache disponível, há uma sugestão de voo e o caminho “Ver outros voos” para Partidas (UC-02).
 6. No primeiro pouso completo, o Sistema celebra o voo, mostra o registro no Diário e oferece uma meta diária opcional. Os minutos já registrados no dia contam ao salvar a meta.
 
 **Fluxos alternativos**
 
-- **A1 — Recusa de permissão ou “Agora não”:** a introdução segue. O aviso pode ser ativado depois nos Ajustes.
+- **A1 — Recusa de permissão ou “Agora não”:** a introdução segue para o Plus. A permissão pode ser concedida nas configurações de notificações do celular.
 - **A2 — “Já conheço o Termi”:** o Sistema conclui a introdução e vai direto ao Início. A explicação dos avisos fica disponível no primeiro embarque.
 - **A3 — “Agora não” na meta:** o Viajante pode voltar ao Início com o progresso salvo e sem meta.
 - **A4 — Sem dados de voo:** a abertura e a prévia seguem disponíveis. No dial e em Partidas, valem os estados e as alternativas de UC-02.

@@ -1,7 +1,6 @@
 /**
- * OB9 · Avisos da tripulação (Figma 579:9093). Mostra como os avisos aparecem e pede a permissão
- * de notificação e, se faltar, a de alarmes exatos (sem ela o Android atrasa os avisos).
- * "Agora não" segue sem pedir nada.
+ * Exemplos de notificações da tripulação. A OB5 do Onboarding 03 pede a permissão do celular.
+ * A OB9 do fluxo anterior também configura o aviso de pouso e pede alarmes exatos.
  */
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -20,9 +19,11 @@ const EXEMPLOS: { titulo: ChaveDeTexto; texto: ChaveDeTexto; ha: string }[] = [
   { titulo: 'onboarding.exemploServico', texto: 'onboarding.exemploServicoTexto', ha: '15m' },
 ];
 
-export function TelaAvisos({ onContinuar }: { onContinuar?: (avisoAtivado: boolean) => void } = {}) {
-  const mudarAjustes = useAjustes((s) => s.mudar);
-  const seguir = onContinuar ?? (() => router.push('/onboarding/janela'));
+type TelaAvisosProps = { variante?: 'avisos' } | { variante: 'notificacoes'; onContinuar: () => void };
+
+export function TelaAvisos(props: TelaAvisosProps = {}) {
+  const apenasNotificacoes = props.variante === 'notificacoes';
+  const seguir = apenasNotificacoes ? props.onContinuar : () => router.push('/onboarding/janela');
   const solicitando = useRef(false);
   const [ocupado, setOcupado] = useState(false);
 
@@ -31,10 +32,10 @@ export function TelaAvisos({ onContinuar }: { onContinuar?: (avisoAtivado: boole
     solicitando.current = true;
     setOcupado(true);
     try {
-      if (!onContinuar) mudarAjustes({ avisoDePouso: true });
+      if (!apenasNotificacoes) useAjustes.getState().mudar({ avisoDePouso: true });
       const permitido = await pedirPermissaoDeNotificacoes().catch(() => false);
-      if (permitido && (await alarmeExatoPermitido()) === false) await pedirAlarmeExato().catch(() => false);
-      seguir(permitido);
+      if (!apenasNotificacoes && permitido && (await alarmeExatoPermitido()) === false) await pedirAlarmeExato().catch(() => false);
+      seguir();
     } finally {
       solicitando.current = false;
       setOcupado(false);
@@ -44,11 +45,14 @@ export function TelaAvisos({ onContinuar }: { onContinuar?: (avisoAtivado: boole
   return (
     <TelaDoOnboarding
       rolar
-      cta={{ label: t('onboarding.ativarAvisos'), onPress: ativar, disabled: ocupado }}
-      link={{ label: t('onboarding.agoraNao'), onPress: () => { if (!solicitando.current) seguir(false); } }}
+      cta={{ label: t(apenasNotificacoes ? 'onboarding03.permitirNotificacoes' : 'onboarding.ativarAvisos'), onPress: ativar, disabled: ocupado }}
+      link={{ label: t('onboarding.agoraNao'), onPress: () => { if (!solicitando.current) seguir(); } }}
     >
       <View style={{ gap: space[40] + space[12] }}>
-        <Cabecalho titulo={t('onboarding.avisosTitulo')} texto={t('onboarding.avisosTexto')} />
+        <Cabecalho
+          titulo={t(apenasNotificacoes ? 'onboarding03.notificacoesTitulo' : 'onboarding.avisosTitulo')}
+          texto={t(apenasNotificacoes ? 'onboarding03.notificacoesTexto' : 'onboarding.avisosTexto')}
+        />
         <View style={styles.exemplos} accessible accessibilityLabel={t('onboarding.exemploDeAvisos')}>
           {EXEMPLOS.map((e) => (
             <Notificacao key={e.titulo} titulo={t(e.titulo)} texto={t(e.texto)} ha={e.ha} />

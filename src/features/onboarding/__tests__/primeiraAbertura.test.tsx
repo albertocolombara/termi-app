@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Redirect, router, Stack } from 'expo-router';
 
 import Inicio from '@/app/index';
@@ -13,6 +13,7 @@ import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
 import { TelaInicio } from '@/features/inicio/TelaInicio';
 import { TelaPrimeiraClasse } from '@/features/primeira-classe/TelaPrimeiraClasse';
+import { alarmeExatoPermitido, pedirAlarmeExato, pedirPermissaoDeNotificacoes } from '@/services/avisos';
 
 import { concluirOnboarding } from '../concluirOnboarding';
 import { TelaAvisos } from '../TelaAvisos';
@@ -24,12 +25,27 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-sqlite/kv-store', () => ({ Storage: { getItemSync: jest.fn(), setItemSync: jest.fn() } }));
 jest.mock('@/config/env', () => ({ mostrarFerramentasDev: false }));
-jest.mock('@/ds', () => ({ color: { bg: { app: '#141218' } } }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('@/ds', () => {
+  const { Pressable, Text } = jest.requireActual('react-native');
+  return {
+    ...jest.requireActual('@/ds/tokens'),
+    Text,
+    Icon: () => null,
+    Button: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => (
+      <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}><Text>{label}</Text></Pressable>
+    ),
+  };
+});
 jest.mock('@/data/historico/useHistorico', () => ({ useVoosEncerrados: jest.fn() }));
 jest.mock('@/data/sessoes/useSessaoEmAndamento', () => ({ useSessaoEmAndamento: jest.fn() }));
 jest.mock('@/features/inicio/TelaInicio', () => ({ TelaInicio: jest.fn(() => null) }));
 jest.mock('@/features/primeira-classe/TelaPrimeiraClasse', () => ({ TelaPrimeiraClasse: jest.fn(() => null) }));
-jest.mock('../TelaAvisos', () => ({ TelaAvisos: jest.fn(() => null) }));
+jest.mock('@/services/avisos', () => ({
+  alarmeExatoPermitido: jest.fn().mockResolvedValue(false),
+  pedirAlarmeExato: jest.fn().mockResolvedValue(true),
+  pedirPermissaoDeNotificacoes: jest.fn(),
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -71,12 +87,13 @@ it('abre somente a versão atual em produção', async () => {
   expect(Stack).toHaveBeenCalledTimes(1);
 });
 
-it('registra a escolha de avisos e conclui a introdução pelo X do Plus', async () => {
+it('dispensa a permissão sem mudar os avisos e conclui a introdução pelo X do Plus', async () => {
   await render(<Avisos03 />);
-  const aviso = jest.mocked(TelaAvisos).mock.lastCall?.[0];
-  await act(() => aviso?.onContinuar?.(false));
+  await fireEvent.press(screen.getByRole('button', { name: 'Agora não' }));
+  expect(pedirPermissaoDeNotificacoes).not.toHaveBeenCalled();
+  expect(pedirAlarmeExato).not.toHaveBeenCalled();
   expect(useOnboarding.getState()).toMatchObject({ concluido: false, avisoDoPrimeiroVooVisto: true });
-  expect(useAjustes.getState().avisoDePouso).toBe(false);
+  expect(useAjustes.getState().avisoDePouso).toBe(true);
   expect(router.push).toHaveBeenCalledWith('/onboarding-03/plus');
 
   await render(<Plus03 />);
@@ -84,4 +101,29 @@ it('registra a escolha de avisos e conclui a introdução pelo X do Plus', async
   await act(() => plus?.onFechar?.());
   expect(router.dismissTo).toHaveBeenCalledWith('/');
   expect(useOnboarding.getState()).toMatchObject({ concluido: true, avisoDoPrimeiroVooVisto: true });
+});
+
+it.each([true, false])('pede só a permissão do celular e segue com resultado %s', async (permitido) => {
+  useAjustes.getState().mudar({ avisoDePouso: !permitido, somDoServico: false });
+  jest.mocked(pedirPermissaoDeNotificacoes).mockResolvedValueOnce(permitido);
+  await render(<Avisos03 />);
+
+  expect(screen.getByText('Permitir notificações no celular?')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Permitir notificações' }));
+  expect(pedirPermissaoDeNotificacoes).toHaveBeenCalledTimes(1);
+  expect(alarmeExatoPermitido).not.toHaveBeenCalled();
+  expect(pedirAlarmeExato).not.toHaveBeenCalled();
+  expect(useAjustes.getState()).toMatchObject({ avisoDePouso: !permitido, somDoServico: false });
+  expect(router.push).toHaveBeenCalledWith('/onboarding-03/plus');
+});
+
+it('mantém a permissão de alarmes e o aviso de pouso no fluxo anterior', async () => {
+  useAjustes.getState().mudar({ avisoDePouso: false });
+  jest.mocked(pedirPermissaoDeNotificacoes).mockResolvedValueOnce(true);
+  await render(<TelaAvisos />);
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Ativar avisos' }));
+  expect(pedirAlarmeExato).toHaveBeenCalledTimes(1);
+  expect(useAjustes.getState().avisoDePouso).toBe(true);
+  expect(router.push).toHaveBeenCalledWith('/onboarding/janela');
 });
