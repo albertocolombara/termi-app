@@ -29,6 +29,7 @@ import { useClasse, useTrocarClasseDeTeste } from '@/services/compras';
 import { FolhaDados } from './FolhaDados';
 import { LinhaComInterruptor, LinhaComValor, Secao } from './Grupo';
 import { MedidorDeDados } from './MedidorDeDados';
+import { MedidorDeMemoria } from './MedidorDeMemoria';
 
 type DesempenhoDaJanela = 'economico' | 'padrao' | 'fluido';
 
@@ -162,6 +163,7 @@ export function TelaAjustes() {
           <LinhaComValor titulo={t('ajustes.seusDadosTitulo')} valor={t('ajustes.exportarOuApagar')} onPress={() => setFolha('dados')} />
         </Secao>
 
+        {mostrarFerramentasDev ? <MedidorDeMemoria /> : null}
         {mostrarFerramentasDev ? <MedidorDeDados /> : null}
       </ScrollView>
 

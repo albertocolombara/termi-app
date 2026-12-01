@@ -1,0 +1,43 @@
+/**
+ * Só em builds de teste: memória do app agora, por categoria, atualizada a cada 2 s. Serve para
+ * ver se a janela acumula memória durante o voo (Alberto, 01/12/2026; CLAUDE.md §10).
+ * Abra os Ajustes durante o voo: a janela continua montada por baixo.
+ */
+import { useEffect, useState } from 'react';
+
+import { t } from '@/i18n';
+import { memoriaDoApp } from '@/services/diagnostico';
+
+import { LinhaComValor, Secao } from './Grupo';
+
+const mbDeKb = (kb: number) => `${Math.round(kb / 1024).toLocaleString('pt-BR')} MB`;
+
+export function MedidorDeMemoria() {
+  const [m, setM] = useState(memoriaDoApp);
+  useEffect(() => {
+    const id = setInterval(() => setM(memoriaDoApp()), 2000);
+    return () => clearInterval(id);
+  }, []);
+  const app = m.app;
+  return (
+    <Secao titulo={t('ajustes.memoria.titulo')}>
+      <LinhaComValor
+        titulo={t('ajustes.memoria.agora')}
+        descricao={
+          app
+            ? `${t('ajustes.memoria.detalhe', {
+                graficos: mbDeKb(app.graficos),
+                nativo: mbDeKb(app.nativo),
+                js: m.jsBytes === null ? '—' : mbDeKb(m.jsBytes / 1024),
+                java: mbDeKb(app.java),
+                codigo: mbDeKb(app.codigo),
+                outros: mbDeKb(app.outros),
+              })}\n${t('ajustes.memoria.pico', { mb: mbDeKb(m.picoKb) })}`
+            : t('ajustes.memoria.indisponivel')
+        }
+        valor={app ? mbDeKb(app.total) : '—'}
+        onPress={() => setM(memoriaDoApp())}
+      />
+    </Secao>
+  );
+}

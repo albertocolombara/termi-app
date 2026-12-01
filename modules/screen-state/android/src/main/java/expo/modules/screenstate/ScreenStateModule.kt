@@ -195,6 +195,21 @@ class ScreenStateModule : Module() {
     Function("cancelarSinais") { SinalDeBordo.cancelarTodos(context) }
     Function("sinaisTocados") { SinalDeBordo.tocados(context) }
 
+    // Memória do app agora, em KB, pelas mesmas categorias do "dumpsys meminfo" (só para medir).
+    Function("memoriaDoApp") {
+      val mi = android.os.Debug.MemoryInfo()
+      android.os.Debug.getMemoryInfo(mi)
+      fun kb(chave: String) = mi.getMemoryStat(chave)?.toIntOrNull() ?: 0
+      mapOf(
+        "total" to kb("summary.total-pss"),
+        "graficos" to kb("summary.graphics"),
+        "nativo" to kb("summary.native-heap"),
+        "java" to kb("summary.java-heap"),
+        "codigo" to kb("summary.code"),
+        "outros" to kb("summary.private-other") + kb("summary.system") + kb("summary.stack"),
+      )
+    }
+
     Function("stopFlightSound") {
       FlightSoundService.parar(removerNotificacao = false)
       main.post { FlightSoundService.instance?.finish(removeNotification = false) }

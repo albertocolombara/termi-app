@@ -441,6 +441,13 @@ export const en = {
       musica: 'Lofi playlist',
       outros: 'Other',
     },
+    memoria: {
+      titulo: 'Test: app memory',
+      agora: 'Now',
+      pico: 'Highest since the app opened: {mb}',
+      detalhe: 'Graphics {graficos} · Native {nativo} · JavaScript {js} · Java {java} · Code {codigo} · Other {outros}',
+      indisponivel: 'Needs the new APK',
+    },
     privacidade: 'Privacy',
     contaEPrivacidade: 'Account & privacy',
     seusDados: 'Export or delete my data',

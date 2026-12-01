@@ -42,6 +42,15 @@ export function instalarDiagnostico() {
   });
 }
 
+/** Memória do app agora (KB) e o heap do JavaScript (bytes), para medir a janela. */
+let picoKb = 0;
+export function memoriaDoApp() {
+  const hermes = (globalThis as { HermesInternal?: { getInstrumentedStats?: () => { js_heapSize?: number } } }).HermesInternal;
+  const app = ScreenState.memoriaDoApp();
+  if (app) picoKb = Math.max(picoKb, app.total);
+  return { app, picoKb, jsBytes: hermes?.getInstrumentedStats?.().js_heapSize ?? null };
+}
+
 export function ultimoErroJs(): ErroJs | null {
   try {
     const t = Storage.getItemSync(CHAVE_ERRO);
