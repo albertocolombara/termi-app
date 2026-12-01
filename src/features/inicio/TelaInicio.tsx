@@ -25,7 +25,8 @@ import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
 import { GloboDeRotas } from '@/globo-rotas/GloboDeRotas';
 import { statusDeViajante, subiuDeNivel } from '@/domain/status/niveis';
-import { t } from '@/i18n';
+import { nomeDoNivel } from '@/features/mala/insignias';
+import { locale, t } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
 import { duracao, duracaoTotal } from '../voo/formato';
@@ -115,7 +116,7 @@ export function TelaInicio() {
                 {saudacao(agora)}
               </Text>
               <Text variant="Body/Large Medium 16" style={{ lineHeight: 22 }}>
-                {statusDeViajante(milhasTotais).atual.nome}
+                {nomeDoNivel(statusDeViajante(milhasTotais).atual.id)}
               </Text>
             </View>
           </Pressable>
@@ -133,7 +134,7 @@ export function TelaInicio() {
             ) : null}
             <View style={styles.saldoTexto} accessible accessibilityLabel={t('inicio.saldoAcessivel', { valor: contagens.data?.saldo ?? 0 })}>
               <Text variant="Body/Small 13" tone="primary">
-                {t('inicio.saldo', { valor: (contagens.data?.saldo ?? 0).toLocaleString('pt-BR') })}
+                {t('inicio.saldo', { valor: (contagens.data?.saldo ?? 0).toLocaleString(locale()) })}
               </Text>
             </View>
           </View>
@@ -149,11 +150,11 @@ export function TelaInicio() {
             <View style={styles.resumoItens}>
               <View style={styles.resumoPar}>
                 <Text variant="Caption/Strong 12" style={{ fontSize: 12.5 }}>{String(resumo.concluidos)}</Text>
-                <Text variant="Caption/Regular 12" tone="tertiary">{resumo.concluidos === 1 ? 'voo' : 'voos'}</Text>
+                <Text variant="Caption/Regular 12" tone="tertiary">{t(resumo.concluidos === 1 ? 'inicio.resumoVoo' : 'inicio.resumoVoos')}</Text>
               </View>
               <View style={styles.resumoPar}>
                 <Text variant="Caption/Strong 12" style={{ fontSize: 12.5 }}>{duracaoTotal(resumo.minutos)}</Text>
-                <Text variant="Caption/Regular 12" tone="tertiary">foco</Text>
+                <Text variant="Caption/Regular 12" tone="tertiary">{t('inicio.resumoFoco')}</Text>
               </View>
               {hojeStats.sequencia >= 1 ? (
                 <View style={styles.resumoPar}>

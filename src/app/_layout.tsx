@@ -11,7 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { migrar } from '@/data/db/migracoes';
 import { queryClient } from '@/data/remote/queryClient';
 import { Button, color, screenGutter, space, Suitcase, Text } from '@/ds';
-import { t } from '@/i18n';
+import { t, useIdioma } from '@/i18n';
 import { SomDoVoo } from '@/features/voo/SomDoVoo';
 import { mostrarFerramentasDev } from '@/config/env';
 import { configurarAvisos } from '@/services/avisos';
@@ -28,6 +28,7 @@ if (mostrarFerramentasDev) {
 
 export default function RootLayout() {
   const reduced = useReducedMotion();
+  const idioma = useIdioma((s) => s.idioma);
 
   useEffect(() => {
     configurarAvisos().catch(() => {});
@@ -41,6 +42,7 @@ export default function RootLayout() {
             <StatusBar style="light" />
             <SomDoVoo />
             <Stack
+              key={idioma}
               screenOptions={{
                 headerShown: false,
                 animation: reduced ? 'fade' : 'default',

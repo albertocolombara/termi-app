@@ -18,10 +18,10 @@ import { NIVEIS, statusDeViajante } from '@/domain/status/niveis';
 import { color, haptic, Icon, Plus, radius, screenGutter, space, Suitcase, Text, TopBar } from '@/ds';
 import { Medalha } from '@/features/loja/Medalha';
 import { EmblemaDeNivel } from '@/features/milhas/EmblemaDeNivel';
-import { t } from '@/i18n';
+import { locale, t } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
-import { INSIGNIAS } from './insignias';
+import { insigniaDoNivel, nomeDoNivel } from './insignias';
 
 type AbaColecao = 'souvenirs' | 'insignias';
 
@@ -57,7 +57,7 @@ export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao
         <TopBar
           title={t('mala.titulo')}
           onBack={() => router.back()}
-          saldo={t('mala.saldo', { valor: saldo.toLocaleString('pt-BR') })}
+          saldo={t('mala.saldo', { valor: saldo.toLocaleString(locale()) })}
         />
 
         {/* Faixa horizontal extensível de coleções */}
@@ -164,15 +164,16 @@ export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao
             <View style={styles.gradeInsignias}>
               {NIVEIS.map((n) => {
                 const conquistada = milhas >= n.milhas;
-                const meta = INSIGNIAS[n.id];
-                const rotulo = meta.nomeCurto ?? n.nome;
-                const sub = conquistada ? meta.material : `${n.milhas.toLocaleString('pt-BR')} mi`;
+                const meta = insigniaDoNivel(n.id);
+                const nome = nomeDoNivel(n.id);
+                const rotulo = meta.nomeCurto ?? nome;
+                const sub = conquistada ? meta.material : `${n.milhas.toLocaleString(locale())} mi`;
 
                 return (
                   <Pressable
                     key={n.id}
                     accessibilityRole="button"
-                    accessibilityLabel={t('mala.abrirInsignia', { nome: n.nome, material: meta.material })}
+                    accessibilityLabel={t('mala.abrirInsignia', { nome, material: meta.material })}
                     onPress={() => router.push({ pathname: '/mala/insignia/[id]', params: { id: n.id } })}
                     style={({ pressed }) => [
                       styles.celulaInsignia,
@@ -223,8 +224,8 @@ export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao
                 <Text variant="Body/Small 13" tone="tertiary" numberOfLines={1}>
                   {status.proximo
                     ? t('mala.faltamParaInsignia', {
-                        milhas: status.faltam.toLocaleString('pt-BR'),
-                        material: INSIGNIAS[status.proximo.id].material,
+                        milhas: status.faltam.toLocaleString(locale()),
+                        material: insigniaDoNivel(status.proximo.id).material,
                       })
                     : t('mala.todasInsignias')}
                 </Text>

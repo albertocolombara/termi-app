@@ -3,6 +3,7 @@
  * A lista de níveis e milhas vem sempre de `domain/status/niveis` (RN-15).
  */
 import type { NivelId } from '@/domain/status/niveis';
+import { t, type ChaveDeTexto } from '@/i18n';
 
 export type MetaInsignia = {
   /** Nome curto exibido na grade (ex.: "Cobre"). */
@@ -24,4 +25,19 @@ export const INSIGNIAS: Record<NivelId, MetaInsignia> = {
   'cidadao-do-mundo': { material: 'Rubi', materialDetalhe: 'Rubi corte Marquise', nomeCurto: 'Cidadão', luz: '#E6455E' },
   nomade: { material: 'Diamante', materialDetalhe: 'Diamante lapidação brilhante', luz: '#D8E4FF' },
 };
+
+/** Nome localizado do status de viajante no idioma ativo. */
+export function nomeDoNivel(id: NivelId): string {
+  return t(`niveis.${id}.nome` as ChaveDeTexto);
+}
+
+/** Metadados localizados da insígnia (material, detalhe, nome curto e luz ambiente). */
+export function insigniaDoNivel(id: NivelId): MetaInsignia {
+  return {
+    luz: INSIGNIAS[id].luz,
+    material: t(`niveis.${id}.material` as ChaveDeTexto),
+    materialDetalhe: t(`niveis.${id}.materialDetalhe` as ChaveDeTexto),
+    nomeCurto: t(`niveis.${id}.nomeCurto` as ChaveDeTexto),
+  };
+}
 

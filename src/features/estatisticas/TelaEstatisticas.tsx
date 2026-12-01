@@ -33,7 +33,8 @@ import { statusDeViajante } from '@/domain/status/niveis';
 import { rotasVoadas, voosDoPeriodo, type Periodo } from '@/domain/historico/historico';
 import { Button, color, Icon, Plus, radius, screenGutter, space, Text, TopBar, type IconName } from '@/ds';
 import { GloboDeRotas } from '@/globo-rotas/GloboDeRotas';
-import { t, type ChaveDeTexto } from '@/i18n';
+import { nomeDoNivel } from '@/features/mala/insignias';
+import { locale, t, type ChaveDeTexto } from '@/i18n';
 import { useClasse } from '@/services/compras';
 
 import { duracaoTotal } from '../voo/formato';
@@ -340,7 +341,7 @@ export function TelaEstatisticas() {
       <BlocoPlus plus={plus} titulo={t('estatisticas.peloMundo')}>
         <View style={styles.cardSecao}>
           <View style={styles.linhaBase}>
-            <Text variant="Heading/Screen 32">{`${mundo.km.toLocaleString('pt-BR')} km`}</Text>
+            <Text variant="Heading/Screen 32">{`${mundo.km.toLocaleString(locale())} km`}</Text>
             <Text variant="Body/Small 13" tone="tertiary">
               {t('estatisticas.kmVoados')}
             </Text>
@@ -351,7 +352,7 @@ export function TelaEstatisticas() {
               <Text variant="Caption/Regular 12" tone="tertiary">
                 {mundo.voltaDaTerra < 1
                   ? t('estatisticas.voltaDaTerra', { porcento: Math.max(1, Math.round(mundo.voltaDaTerra * 100)) })
-                  : t('estatisticas.voltasDaTerra', { voltas: mundo.voltaDaTerra.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) })}
+                  : t('estatisticas.voltasDaTerra', { voltas: mundo.voltaDaTerra.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}
               </Text>
             </View>
           ) : null}
@@ -383,7 +384,7 @@ export function TelaEstatisticas() {
         >
           <View style={styles.linhaDaCategoria}>
             <Text variant="Label/Medium 14" style={{ flex: 1 }}>
-              {t(`estatisticas.milhasNoPeriodo.${periodo}` as ChaveDeTexto, { milhas: milhas.doPeriodo.toLocaleString('pt-BR') })}
+              {t(`estatisticas.milhasNoPeriodo.${periodo}` as ChaveDeTexto, { milhas: milhas.doPeriodo.toLocaleString(locale()) })}
             </Text>
             <Icon name="chevronRight" />
           </View>
@@ -391,11 +392,11 @@ export function TelaEstatisticas() {
           <Text variant="Caption/Regular 12" tone="tertiary">
             {milhas.status.proximo
               ? t('estatisticas.milhasStatus', {
-                  total: milhas.total.toLocaleString('pt-BR'),
-                  faltam: milhas.status.faltam.toLocaleString('pt-BR'),
-                  proximo: milhas.status.proximo.nome,
+                  total: milhas.total.toLocaleString(locale()),
+                  faltam: milhas.status.faltam.toLocaleString(locale()),
+                  proximo: nomeDoNivel(milhas.status.proximo.id),
                 })
-              : t('estatisticas.milhasNomade', { total: milhas.total.toLocaleString('pt-BR'), atual: milhas.status.atual.nome })}
+              : t('estatisticas.milhasNomade', { total: milhas.total.toLocaleString(locale()), atual: nomeDoNivel(milhas.status.atual.id) })}
           </Text>
         </Pressable>
       </BlocoPlus>
@@ -408,9 +409,10 @@ const dias = (n: number) => (n === 1 ? t('estatisticas.umDia') : t('estatisticas
 /** "quinta" (semana), "12 nov" (mês) ou "março" (ano). */
 function quando(ms: number, periodo: Periodo): string {
   const d = new Date(ms);
-  if (periodo === 'ano') return d.toLocaleDateString('pt-BR', { month: 'long' });
-  if (periodo === 'semana') return d.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0];
-  return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\./g, '').replace(/ de /g, ' ');
+  const loc = locale();
+  if (periodo === 'ano') return d.toLocaleDateString(loc, { month: 'long' });
+  if (periodo === 'semana') return d.toLocaleDateString(loc, { weekday: 'long' }).split('-')[0];
+  return d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }).replace(/\./g, '').replace(/ de /g, ' ');
 }
 
 function Rotulado({ rotulo, valor }: { rotulo: string; valor: string }) {

@@ -14,11 +14,12 @@ import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
 import { resumoDoDiario } from '@/domain/historico/historico';
 import { progressaoDeNiveis, statusDeViajante, type EtapaDaProgressao } from '@/domain/status/niveis';
 import { color, Icon, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
-import { t } from '@/i18n';
+import { nomeDoNivel } from '@/features/mala/insignias';
+import { locale, t } from '@/i18n';
 
 import { EmblemaDeNivel } from './EmblemaDeNivel';
 
-const numero = (n: number) => n.toLocaleString('pt-BR');
+const numero = (n: number) => n.toLocaleString(locale());
 
 export function TelaMilhas() {
   const insets = useSafeAreaInsets();
@@ -47,7 +48,7 @@ export function TelaMilhas() {
               {t('milhas.statusAtual')}
             </Text>
             <Text variant="Heading/Screen 32" tone="accent" accessibilityRole="header">
-              {status.atual.nome}
+              {nomeDoNivel(status.atual.id)}
             </Text>
           </View>
         </View>
@@ -59,7 +60,7 @@ export function TelaMilhas() {
             <View style={[styles.barra, { width: `${porcento}%` }]} />
           </View>
           <Text variant="Body/Small 13" tone="secondary">
-            {status.proximo ? t('menu.faltam', { milhas: numero(status.faltam), nivel: status.proximo.nome }) : t('menu.nivelMaximo')}
+            {status.proximo ? t('menu.faltam', { milhas: numero(status.faltam), nivel: nomeDoNivel(status.proximo.id) }) : t('menu.nivelMaximo')}
           </Text>
         </View>
       </View>
@@ -95,12 +96,12 @@ function Linha({ etapa }: { etapa: EtapaDaProgressao }) {
     <View
       style={[styles.linha, atual && styles.linhaAtual]}
       accessible
-      accessibilityLabel={`${nivel.nome}, ${t('milhas.aPartirDe', { milhas: numero(nivel.milhas) })}, ${detalhe}`}
+      accessibilityLabel={`${nomeDoNivel(nivel.id)}, ${t('milhas.aPartirDe', { milhas: numero(nivel.milhas) })}, ${detalhe}`}
     >
       <EmblemaDeNivel nivel={nivel.id} tamanho={42} apagado={estado === 'futuro'} />
       <View style={{ flex: 1, gap: space[2] }}>
         <Text variant="Body/Large 16" tone={estado === 'futuro' ? 'tertiary' : 'primary'}>
-          {nivel.nome}
+          {nomeDoNivel(nivel.id)}
         </Text>
         <Text variant="Caption/Regular 12" tone="tertiary">
           {t('milhas.aPartirDe', { milhas: numero(nivel.milhas) })}

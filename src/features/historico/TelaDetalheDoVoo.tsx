@@ -12,7 +12,7 @@ import { dataRelativa } from '@/domain/historico/historico';
 import { agendaDePausas, PAUSA_MAXIMA_MIN } from '@/domain/sessao/pausas';
 import { DOLARES_POR_MINUTO, MULTIPLICADOR_PLUS } from '@/domain/sessao/rendimentos';
 import { Cauda, CategoriaTag, Checkbox, color, Icon, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
-import { t, type ChaveDeTexto } from '@/i18n';
+import { locale, t, type ChaveDeTexto } from '@/i18n';
 
 import { CarimboDoPassaporte } from '../passaporte/CarimboDoPassaporte';
 import { codigoDoLugar, duracao, horaLocal, nomeDoLugar } from '../voo/formato';
@@ -97,7 +97,7 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
         <View style={styles.faixaMetricas}>
           <Bloco valor={duracao(s.minutosFoco)} rotulo={t('detalhe.focados')} />
           <View style={styles.divisorMetrica} />
-          <Bloco valor={s.milhas.toLocaleString('pt-BR')} rotulo={t('detalhe.milhas')} />
+          <Bloco valor={s.milhas.toLocaleString(locale())} rotulo={t('detalhe.milhas')} />
           <View style={styles.divisorMetrica} />
           <Bloco valor={t('detalhe.dolares', { valor: s.dolares })} rotulo={t('detalhe.paraSouvenirs')} destaque />
         </View>
@@ -109,7 +109,7 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
               </Text>
             </View>
             <Text variant="Caption/Regular 12" tone="tertiary">
-              {t('pouso.distanciaReal2x', { milhas: milhasReais.toLocaleString('pt-BR') })}
+              {t('pouso.distanciaReal2x', { milhas: milhasReais.toLocaleString(locale()) })}
             </Text>
           </View>
         ) : null}

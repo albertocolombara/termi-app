@@ -17,9 +17,10 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { mostrarFerramentasDev } from '@/config/env';
 import { BottomSheet, Button, color, fontFamily, Icon, Plus, radius, space, Text, type IconName } from '@/ds';
 import { EmblemaDeNivel } from '@/features/milhas/EmblemaDeNivel';
+import { nomeDoNivel } from '@/features/mala/insignias';
 import { motion, project, rubberband } from '@/ds/motion';
 import { statusDeViajante } from '@/domain/status/niveis';
-import { t } from '@/i18n';
+import { locale, t } from '@/i18n';
 import type { Classe } from '@/domain/sessao/duracao';
 
 const LARGURA = 320;
@@ -117,7 +118,7 @@ export function MenuLateral({ visivel, onFechar, classe, milhas, souvenirs, cari
               <View style={styles.perfil}>
                 <EmblemaDeNivel nivel={status.atual.id} tamanho={52} />
                 <View style={{ flex: 1, gap: space[2], alignItems: 'flex-start' }}>
-                  <Text variant="Nav/Title 20">{status.atual.nome}</Text>
+                  <Text variant="Nav/Title 20">{nomeDoNivel(status.atual.id)}</Text>
                   {plus ? (
                     <Plus tamanho="pequeno" />
                   ) : (
@@ -135,7 +136,7 @@ export function MenuLateral({ visivel, onFechar, classe, milhas, souvenirs, cari
               >
                 <View style={styles.linhaDasMilhas}>
                   <Text variant="Body/Small 13" style={{ fontWeight: '500' }}>
-                    {t('menu.milhasAcumuladas', { milhas: milhas.toLocaleString('pt-BR') })}
+                    {t('menu.milhasAcumuladas', { milhas: milhas.toLocaleString(locale()) })}
                   </Text>
                   <Icon name="chevronRight" size={14} color={color.text.tertiary} />
                 </View>
@@ -144,7 +145,7 @@ export function MenuLateral({ visivel, onFechar, classe, milhas, souvenirs, cari
                 </View>
                 <Text variant="Caption/Regular 12" tone="tertiary">
                   {status.proximo
-                    ? t('menu.faltam', { milhas: status.faltam.toLocaleString('pt-BR'), nivel: status.proximo.nome })
+                    ? t('menu.faltam', { milhas: status.faltam.toLocaleString(locale()), nivel: nomeDoNivel(status.proximo.id) })
                     : t('menu.nivelMaximo')}
                 </Text>
               </Pressable>

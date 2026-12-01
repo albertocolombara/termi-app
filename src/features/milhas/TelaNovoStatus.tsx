@@ -28,8 +28,8 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { NIVEIS, nivelPorId, statusDeViajante } from '@/domain/status/niveis';
 import { Button, color, haptic, Icon, IconButton, radius, screenGutter, space, Text } from '@/ds';
 import { motion } from '@/ds/motion';
-import { INSIGNIAS } from '@/features/mala/insignias';
-import { t } from '@/i18n';
+import { insigniaDoNivel, nomeDoNivel } from '@/features/mala/insignias';
+import { locale, t } from '@/i18n';
 
 import { EmblemaDeNivel } from './EmblemaDeNivel';
 
@@ -44,7 +44,8 @@ export function TelaNovoStatus({ nivelId, milhasParam }: { nivelId?: string; mil
   const insets = useSafeAreaInsets();
   const reduzir = useReducedMotion();
   const nivel = nivelPorId(nivelId) ?? NIVEIS[3];
-  const meta = INSIGNIAS[nivel.id];
+  const meta = insigniaDoNivel(nivel.id);
+  const nome = nomeDoNivel(nivel.id);
   const milhasTotais = Math.max(nivel.milhas, Number.isFinite(milhasParam) ? (milhasParam as number) : nivel.milhas);
   const status = statusDeViajante(milhasTotais);
   const progressoAlvo = status.proximo ? Math.max(0.04, Math.min(1, status.progresso)) : 1;
@@ -230,7 +231,7 @@ export function TelaNovoStatus({ nivelId, milhasParam }: { nivelId?: string; mil
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${nivel.nome} — ${meta.materialDetalhe}`}
+            accessibilityLabel={`${nome} — ${meta.materialDetalhe}`}
             onPress={tocarCristal}
             style={styles.emblemaWrap}
           >
@@ -243,10 +244,10 @@ export function TelaNovoStatus({ nivelId, milhasParam }: { nivelId?: string; mil
 
         <Animated.View entering={TEXTO_ENTER} style={styles.textos}>
           <Text variant="Heading/Screen 32" style={styles.titulo} accessibilityRole="header">
-            {nivel.nome}
+            {nome}
           </Text>
           <Text variant="Body/Medium 14" tone="secondary" style={styles.subtitulo}>
-            {t('novoStatus.subtitulo', { milhas: nivel.milhas.toLocaleString('pt-BR'), material: meta.material })}
+            {t('novoStatus.subtitulo', { milhas: nivel.milhas.toLocaleString(locale()), material: meta.material })}
           </Text>
         </Animated.View>
 
@@ -268,12 +269,12 @@ export function TelaNovoStatus({ nivelId, milhasParam }: { nivelId?: string; mil
           <View style={styles.proximoBloco}>
             <View style={styles.proximoLinha}>
               <Text variant="Caption/Medium 12" tone="secondary">
-                {status.proximo ? t('novoStatus.proximoNivel', { nome: status.proximo.nome }) : t('novoStatus.nivelMaximo')}
+                {status.proximo ? t('novoStatus.proximoNivel', { nome: nomeDoNivel(status.proximo.id) }) : t('novoStatus.nivelMaximo')}
               </Text>
               <Text variant="Caption/Medium 12" tone="accent">
                 {status.proximo
-                  ? `${milhasTotais.toLocaleString('pt-BR')} / ${status.proximo.milhas.toLocaleString('pt-BR')} mi`
-                  : `${milhasTotais.toLocaleString('pt-BR')} mi`}
+                  ? `${milhasTotais.toLocaleString(locale())} / ${status.proximo.milhas.toLocaleString(locale())} mi`
+                  : `${milhasTotais.toLocaleString(locale())} mi`}
               </Text>
             </View>
             <View style={styles.trilho}>

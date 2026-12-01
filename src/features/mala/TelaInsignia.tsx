@@ -15,9 +15,9 @@ import { NIVEIS, type NivelId } from '@/domain/status/niveis';
 import { color, InfoBanner, screenGutter, space, Text, TopBar } from '@/ds';
 import { motion } from '@/ds/motion';
 import { EmblemaDeNivel } from '@/features/milhas/EmblemaDeNivel';
-import { t } from '@/i18n';
+import { locale, t } from '@/i18n';
 
-import { INSIGNIAS } from './insignias';
+import { insigniaDoNivel, nomeDoNivel } from './insignias';
 
 const TAMANHO_GEMA = 184;
 
@@ -54,7 +54,8 @@ export function TelaInsignia({ nivelId }: { nivelId: string }) {
     );
   }
 
-  const meta = INSIGNIAS[nivel.id as NivelId];
+  const meta = insigniaDoNivel(nivel.id as NivelId);
+  const nome = nomeDoNivel(nivel.id as NivelId);
   const conquistada = milhas >= nivel.milhas;
   const faltam = Math.max(0, nivel.milhas - milhas);
   const inicial = nivel.milhas === 0;
@@ -78,7 +79,7 @@ export function TelaInsignia({ nivelId }: { nivelId: string }) {
 
         <View style={{ alignItems: 'center', gap: space[4] }}>
           <Text variant="Heading/Screen 32" accessibilityRole="header" style={{ textAlign: 'center' }}>
-            {nivel.nome}
+            {nome}
           </Text>
           <Text variant="Body/Medium 14" tone="tertiary" style={{ textAlign: 'center' }}>
             {inicial
@@ -92,11 +93,11 @@ export function TelaInsignia({ nivelId }: { nivelId: string }) {
         <Linha rotulo={t('mala.material')} valor={meta.materialDetalhe} />
         <Linha
           rotulo={t('mala.desbloqueio')}
-          valor={inicial ? t('mala.desbloqueioInicial') : t('mala.desbloqueioMilhas', { milhas: nivel.milhas.toLocaleString('pt-BR') })}
+          valor={inicial ? t('mala.desbloqueioInicial') : t('mala.desbloqueioMilhas', { milhas: nivel.milhas.toLocaleString(locale()) })}
         />
         <Linha
           rotulo={t('mala.situacao')}
-          valor={conquistada ? t('mala.conquistada') : t('mala.faltamMilhas', { milhas: faltam.toLocaleString('pt-BR') })}
+          valor={conquistada ? t('mala.conquistada') : t('mala.faltamMilhas', { milhas: faltam.toLocaleString(locale()) })}
           ultima
         />
       </View>

@@ -29,14 +29,14 @@ import { Button, Cauda, color, haptic, Icon, InfoBanner, radius, screenGutter, s
 import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
 import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
-import { t } from '@/i18n';
+import { locale, t } from '@/i18n';
 
 import { Carimbo } from './Carimbo';
 import { codigoDoLugar, duracao, nomeDoLugar } from './formato';
 import { useNovoVoo } from './novoVoo';
 
 const dataDoCarimbo = (ms: number) =>
-  new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ de /g, ' ').toUpperCase();
+  new Date(ms).toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ de /g, ' ').toUpperCase();
 
 export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefined; novoNivel?: string; milhasDepois?: number }) {
   const insets = useSafeAreaInsets();
@@ -197,7 +197,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
           <View style={styles.grade}>
             <Bloco valor={t('pouso.minutos', { tempo: duracao(s.minutosFoco) })} rotulo={t('pouso.focados')} />
             <View style={styles.divisorVerticalPapel} />
-            <Bloco valor={t('pouso.milhas', { milhas: s.milhas.toLocaleString('pt-BR') })} rotulo={t('pouso.milhasRotulo')} />
+            <Bloco valor={t('pouso.milhas', { milhas: s.milhas.toLocaleString(locale()) })} rotulo={t('pouso.milhasRotulo')} />
             <View style={styles.divisorVerticalPapel} />
             <Bloco valor={t('pouso.dolares', { dolares: s.dolares })} rotulo={t('pouso.paraSouvenirs')} destaque />
           </View>
@@ -210,7 +210,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
                 </Text>
               </View>
               <Text variant="Caption/Regular 12" tone="onPaper" style={styles.textoDistanciaReal}>
-                {t('pouso.distanciaReal2x', { milhas: milhasReais.toLocaleString('pt-BR') })}
+                {t('pouso.distanciaReal2x', { milhas: milhasReais.toLocaleString(locale()) })}
               </Text>
             </View>
           ) : null}

@@ -23,7 +23,7 @@ import { somEmUso } from '@/domain/sons/catalogo';
 import { BottomSheet, color, ListOption, screenGutter, Slider, space, TopBar } from '@/ds';
 import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
 import { FolhaSons } from '@/features/voo/FolhaSons';
-import { t, type ChaveDeTexto } from '@/i18n';
+import { t, useIdioma, type ChaveDeTexto, type PreferenciaDeIdioma } from '@/i18n';
 import { useClasse, useTrocarClasseDeTeste } from '@/services/compras';
 
 import { FolhaDados } from './FolhaDados';
@@ -58,7 +58,13 @@ const DESEMPENHOS: {
   },
 ];
 
-type Folha = 'meta' | 'intervalo' | 'som' | 'desempenho' | 'dados' | null;
+type Folha = 'meta' | 'intervalo' | 'som' | 'desempenho' | 'idioma' | 'dados' | null;
+
+const OPCOES_IDIOMA: { valor: PreferenciaDeIdioma; nome: ChaveDeTexto }[] = [
+  { valor: 'auto', nome: 'ajustes.idiomaAuto' },
+  { valor: 'pt-BR', nome: 'ajustes.idiomaPtBR' },
+  { valor: 'en', nome: 'ajustes.idiomaEn' },
+];
 
 export function TelaAjustes() {
   const insets = useSafeAreaInsets();
@@ -74,7 +80,10 @@ export function TelaAjustes() {
   const som = useSomDeFundo();
   const classe = useClasse();
   const trocarClasse = useTrocarClasseDeTeste();
+  const { preferencia: idiomaPref, idioma: idiomaAtivo, escolher: escolherIdioma } = useIdioma();
   const [folha, setFolha] = useState<Folha>(null);
+  const nomeIdiomaAtivo = idiomaAtivo === 'en' ? t('ajustes.idiomaEn') : t('ajustes.idiomaPtBR');
+  const valorIdioma = idiomaPref === 'auto' ? `${t('ajustes.idiomaAuto')} (${nomeIdiomaAtivo})` : nomeIdiomaAtivo;
   const servicoLigado = a.servicoDeBordo !== 'desligado';
   const ultimoIntervalo: Exclude<IntervaloServicoDeBordo, 'desligado'> = a.servicoDeBordo === 50 ? 50 : 25;
   const somAtual = somEmUso(som.escolhido, classe);
@@ -135,6 +144,11 @@ export function TelaAjustes() {
             valor={t(desempenho.nome)}
             onPress={() => setFolha('desempenho')}
           />
+          <LinhaComValor
+            titulo={t('ajustes.idioma')}
+            valor={valorIdioma}
+            onPress={() => setFolha('idioma')}
+          />
         </Secao>
 
         <Secao titulo={t('ajustes.contaEPrivacidade')}>
@@ -188,6 +202,22 @@ export function TelaAjustes() {
             onPress={() => {
               a.mudar(d.aplicar);
               setFolha(null);
+            }}
+          />
+        ))}
+      </BottomSheet>
+
+      <BottomSheet visible={folha === 'idioma'} onClose={() => setFolha(null)} title={t('ajustes.idioma')} subtitle={t('ajustes.idiomaSubtitulo')}>
+        {OPCOES_IDIOMA.map((op) => (
+          <ListOption
+            key={op.valor}
+            icon="globe"
+            title={t(op.nome)}
+            description={op.valor === 'auto' ? t('ajustes.idiomaAutoDescricao', { atual: nomeIdiomaAtivo }) : undefined}
+            selected={idiomaPref === op.valor}
+            onPress={() => {
+              setFolha(null);
+              escolherIdioma(op.valor);
             }}
           />
         ))}

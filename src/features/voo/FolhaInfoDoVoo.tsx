@@ -63,7 +63,7 @@ export function FolhaInfoDoVoo({
         <View style={styles.radarPill}>
           <View style={[styles.radarPonto, { backgroundColor: radar === 'ok' ? color.status.success : color.text.tertiary }]} />
           <Text variant="Caption/Regular 12" tone="secondary" style={{ fontSize: 11.5 }}>
-            {radar === 'ok' ? 'Radar ao vivo' : 'Estimado'}
+            {radar === 'ok' ? t('infoDoVoo.radarAoVivo') : t('infoDoVoo.estimado')}
           </Text>
         </View>
       }
@@ -79,7 +79,7 @@ export function FolhaInfoDoVoo({
             <Lugar codigo={codigoDoLugar(voo.destino)} cidade={nomeDoLugar(voo.destino)} direita />
           </View>
           <Text variant="Caption/Regular 12" tone="tertiary" style={{ textAlign: 'center' }}>
-            {`${km(faltaKm)} restantes`}
+            {t('infoDoVoo.restantes', { distancia: km(faltaKm) })}
           </Text>
         </View>
 
