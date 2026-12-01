@@ -1,6 +1,5 @@
 /**
- * Globo pontilhado "ao vivo" do onboarding (Figma "Onboarding · v3"): o mesmo globo preto do Início
- * (shader e geometria de `GloboDeRotas`), só para ver, sem toque.
+ * Globo pontilhado "ao vivo" do onboarding, com o shader e a geometria de `GloboDeRotas`.
  *
  * - `avioes`: aviões reais no ar (posição projetada do cache), desenhados no rumo deles (OB1).
  * - `destaque`: um voo real com a rota em amarelo, o avião amarelo e uma etiqueta que o acompanha (OB1).
@@ -19,7 +18,7 @@ import Animated, { useAnimatedStyle, useDerivedValue, useFrameCallback, useReduc
 import { color, radius, space, Text } from '@/ds';
 
 import { arcoNaTela, centroDaRota, escondido, projetar, slerp, vetor, type Vec3 } from './geometria';
-import { MASCARA, SKSL_GLOBO_DE_ROTAS } from './shader';
+import { CORES_GLOBO_DE_ROTAS, MASCARA, RAIO_RELATIVO_GLOBO_DE_ROTAS, SKSL_GLOBO_DE_ROTAS } from './shader';
 
 const efeito = Skia.RuntimeEffect.Make(SKSL_GLOBO_DE_ROTAS)!;
 const RAD = Math.PI / 180;
@@ -48,6 +47,7 @@ export type GloboAoVivoProps = {
   rotas?: RotaNoGloboAoVivo[];
   /** Centro inicial da câmera (graus). Padrão: o destaque, ou o Atlântico. */
   centro?: { lat: number; lon: number };
+  aparencia?: 'inicio' | 'ao-vivo';
   /** Raio do globo em relação ao menor lado da área. */
   raioRelativo?: number;
   ativo?: boolean;
@@ -85,7 +85,18 @@ function naRota(a: Vec3, b: Vec3, p: Vec3): { pos: Vec3; frente: Vec3 } {
   return { pos: slerp(a, b, u), frente: slerp(a, b, Math.min(1, u + 0.02)) };
 }
 
-export function GloboAoVivo({ largura, altura, avioes = [], destaque = null, rotas = [], centro, raioRelativo = 0.42, ativo = true, rotuloAcessivel }: GloboAoVivoProps) {
+export function GloboAoVivo({
+  largura,
+  altura,
+  avioes = [],
+  destaque = null,
+  rotas = [],
+  centro,
+  aparencia = 'ao-vivo',
+  raioRelativo = aparencia === 'inicio' ? RAIO_RELATIVO_GLOBO_DE_ROTAS : 0.42,
+  ativo = true,
+  rotuloAcessivel,
+}: GloboAoVivoProps) {
   const mascara = useImage(require('../../assets/globo/terra-mascara.png'));
   const reduzir = useReducedMotion();
 
@@ -131,15 +142,15 @@ export function GloboAoVivo({ largura, altura, avioes = [], destaque = null, rot
     quadro.setActive(ativo && (gira || rotas.length > 0) && !reduzir);
   }, [ativo, gira, rotas.length, reduzir, quadro]);
 
-  const cores = useMemo(
-    () => ({
+  const cores = useMemo(() => {
+    if (aparencia === 'inicio') return CORES_GLOBO_DE_ROTAS;
+    return {
       corTerra: [...Skia.Color(color.globo.terra)].slice(0, 3).concat(0.95),
       corMarCentro: [...Skia.Color(color.globo.marCentro)],
       corMarBorda: [...Skia.Color(color.globo.marBorda)],
       corHalo: [...Skia.Color(color.globo.halo)],
-    }),
-    [],
-  );
+    };
+  }, [aparencia]);
   const uniforms = useDerivedValue(() => ({ centro: [cx, cy], raio, yaw: yaw.get(), tilt: tilt.get(), linhas: LINHAS, ...cores }));
 
   const desenho = useDerivedValue(() => {

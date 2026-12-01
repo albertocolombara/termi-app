@@ -57,25 +57,12 @@ export function vooEmDestaque(voos: readonly Voo[], agora: number): Voo | null {
   return [...lista].sort((a, b) => b.distanciaRestanteKm - a.distanciaRestanteKm || a.hex.localeCompare(b.hex))[0];
 }
 
-const POUSO_MAXIMO_DO_DESTAQUE_MS = 30 * 60_000;
-const TEMPO_DO_EXEMPLO_MS = 25 * 60_000;
-
-/** OB1 e OB3 usam a primeira rota apresentada, inclusive se o cache mudar depois. */
-export function fixarVooDaPrevia(atual: Voo | null, aoVivo: boolean, voos: readonly Voo[], agora: number): Voo | null {
+/** OB1 sorteia entre os voos no ar. OB3 mantém o primeiro voo escolhido. */
+export function fixarVooDaPrevia(atual: Voo | null, aoVivo: boolean, voos: readonly Voo[], agora: number, sorteio: number): Voo | null {
   if (atual || !aoVivo) return atual;
 
-  let escolhido: Voo | null = null;
-  let menorDiferenca = Infinity;
-  for (const voo of voos) {
-    const restante = voo.pousoPrevistoEm - agora;
-    if (!(restante > 0 && restante <= POUSO_MAXIMO_DO_DESTAQUE_MS)) continue;
-    const diferenca = Math.abs(restante - TEMPO_DO_EXEMPLO_MS);
-    if (diferenca < menorDiferenca) {
-      escolhido = voo;
-      menorDiferenca = diferenca;
-    }
-  }
-  return escolhido;
+  const candidatos = semRepetidos(voos.filter((voo) => voo.pousoPrevistoEm > agora));
+  return candidatos[Math.floor(sorteio * candidatos.length)] ?? null;
 }
 
 /**

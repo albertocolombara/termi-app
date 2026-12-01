@@ -13,7 +13,8 @@ export function VooDaPreviaProvider({ children }: { children: ReactNode }) {
   const [voo, setVoo] = useState<Voo | null>(null);
   const fixar = useCallback((voos: readonly Voo[], aoVivo: boolean) => {
     const agora = Date.now();
-    setVoo((atual) => fixarVooDaPrevia(atual, aoVivo, voos, agora));
+    const sorteio = Math.random();
+    setVoo((atual) => fixarVooDaPrevia(atual, aoVivo, voos, agora, sorteio));
   }, []);
   const valor = useMemo(() => ({ voo, fixar }), [voo, fixar]);
   return <ContextoDoVoo.Provider value={valor}>{children}</ContextoDoVoo.Provider>;

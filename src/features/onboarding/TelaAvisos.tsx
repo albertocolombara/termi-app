@@ -49,7 +49,7 @@ export function TelaAvisos({ onContinuar }: { onContinuar?: () => void } = {}) {
     >
       <View style={{ gap: space[40] + space[12] }}>
         <Cabecalho titulo={t('onboarding.avisosTitulo')} texto={t('onboarding.avisosTexto')} />
-        <View style={{ gap: space[10] }} accessible accessibilityLabel={t('onboarding.exemploDeAvisos')}>
+        <View style={styles.exemplos} accessible accessibilityLabel={t('onboarding.exemploDeAvisos')}>
           {EXEMPLOS.map((e) => (
             <Notificacao key={e.titulo} titulo={t(e.titulo)} texto={t(e.texto)} ha={e.ha} />
           ))}
@@ -89,9 +89,10 @@ function Notificacao({ titulo, texto, ha }: { titulo: string; texto: string; ha:
 }
 
 const styles = StyleSheet.create({
+  exemplos: { gap: space[10], paddingBottom: space[24] },
   notificacao: { flexDirection: 'row', alignItems: 'center', gap: space[14], padding: space[16], borderRadius: radius.lg, backgroundColor: color.surface.card },
   icone: { width: 24, height: 24, borderRadius: radius.sm, backgroundColor: color.bg.app, alignItems: 'center', justifyContent: 'center' },
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   expandir: { width: 24, height: 24, borderRadius: 12, backgroundColor: color.surface.strong, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '90deg' }] },
-  esmaecer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundImage: `linear-gradient(180deg, transparent 0%, ${color.bg.app} 100%)` },
+  esmaecer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundImage: `linear-gradient(180deg, transparent 60%, ${color.bg.app} 100%)` },
 });

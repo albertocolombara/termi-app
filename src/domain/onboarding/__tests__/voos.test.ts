@@ -49,23 +49,26 @@ describe('voos do onboarding', () => {
     expect(vooDaJanela([a, b], AGORA, sol)?.hex).toBe('b');
   });
 
-  it('aceita o limite exato de 30 min e ignora chegadas passadas ou mais distantes', () => {
-    const limite = voo('limite', 30);
-    const acima = voo('acima', 30, { pousoPrevistoEm: limite.pousoPrevistoEm + 1 });
-    expect(fixarVooDaPrevia(null, true, [voo('pousou', 0), acima], AGORA)).toBeNull();
-    expect(fixarVooDaPrevia(null, true, [acima, limite], AGORA)).toBe(limite);
+  it('sorteia entre aviões no ar sem limitar o tempo até o pouso nem contar duplicados', () => {
+    const curto = voo('curto', 5);
+    const longo = voo('longo', 480);
+    const pousado = voo('pousado', 0);
+    const lista = [pousado, curto, curto, longo];
+    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0)).toBe(curto);
+    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0.5)).toBe(longo);
+    expect(fixarVooDaPrevia(null, true, [pousado], AGORA, 0)).toBeNull();
   });
 
   it('não apresenta o cache de ontem como voo ao vivo', () => {
-    expect(fixarVooDaPrevia(null, false, [voo('ontem', 25)], AGORA)).toBeNull();
+    expect(fixarVooDaPrevia(null, false, [voo('ontem', 25)], AGORA, 0)).toBeNull();
   });
 
-  it('escolhe perto de 25 min e preserva o primeiro voo ao atualizar o cache ou chegar ao pouso', () => {
+  it('preserva o primeiro voo ao atualizar o cache ou chegar ao pouso', () => {
     const primeiro = voo('primeiro', 26);
-    const escolhido = fixarVooDaPrevia(null, true, [voo('maisLonge', 30), primeiro], AGORA);
+    const escolhido = fixarVooDaPrevia(null, true, [primeiro, voo('outro', 240)], AGORA, 0);
     expect(escolhido).toBe(primeiro);
-    expect(fixarVooDaPrevia(escolhido, true, [voo('novo', 25)], AGORA)).toBe(primeiro);
-    expect(fixarVooDaPrevia(escolhido, false, [], primeiro.pousoPrevistoEm)).toBe(primeiro);
+    expect(fixarVooDaPrevia(escolhido, true, [voo('novo', 25)], AGORA, 0.8)).toBe(primeiro);
+    expect(fixarVooDaPrevia(escolhido, false, [], primeiro.pousoPrevistoEm, 0.8)).toBe(primeiro);
   });
 
   it('momento do dia pela elevação do sol', () => {

@@ -10,6 +10,15 @@
 
 export const MASCARA = { w: 1024, h: 512 } as const;
 
+/** Raio relativo ao menor lado da área, com folga para os arcos. */
+export const RAIO_RELATIVO_GLOBO_DE_ROTAS = 0.45;
+export const CORES_GLOBO_DE_ROTAS = {
+  corTerra: [0.85, 0.85, 0.89, 1],
+  corMarCentro: [0, 0, 0, 0],
+  corMarBorda: [0, 0, 0, 0],
+  corHalo: [0, 0, 0, 0],
+};
+
 export const SKSL_GLOBO_DE_ROTAS = `
 uniform float2 centro;
 uniform float raio;

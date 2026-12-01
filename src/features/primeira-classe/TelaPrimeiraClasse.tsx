@@ -92,7 +92,13 @@ const PASSA_A_CADA_MS = 3500;
 /** Proporção natural dos mockups de celular (`Paywall-Janela` / `Paywall-Sons`: 1462×2998). */
 const PROPORCAO_CELULAR = 1462 / 2998;
 
-export function TelaPrimeiraClasse({ onFechar }: { onFechar?: () => void } = {}) {
+export function TelaPrimeiraClasse({
+  onFechar,
+  mostrarContinuarNaEconomica = true,
+}: {
+  onFechar?: () => void;
+  mostrarContinuarNaEconomica?: boolean;
+} = {}) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const reduzir = useReducedMotion();
@@ -195,7 +201,9 @@ export function TelaPrimeiraClasse({ onFechar }: { onFechar?: () => void } = {})
           </Animated.View>
         )}
 
-        <Button variant="link" size="medium" label={t('primeiraClasse.continuarNaEconomica')} onPress={fechar} />
+        {mostrarContinuarNaEconomica ? (
+          <Button variant="link" size="medium" label={t('primeiraClasse.continuarNaEconomica')} onPress={fechar} />
+        ) : null}
 
         <View style={styles.linksLegais}>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('restaurar')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>

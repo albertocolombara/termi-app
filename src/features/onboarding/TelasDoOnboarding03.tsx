@@ -41,11 +41,12 @@ export function TelaAbertura03() {
       </View>
       <View style={styles.ilustracao}>
         <GloboAoVivo
+          key={voo?.hex}
           largura={lado}
           altura={lado}
           avioes={avioes}
           destaque={destaque}
-          raioRelativo={0.47}
+          aparencia="inicio"
           ativo={ativo && focada}
           rotuloAcessivel={t(total > 0 ? 'onboarding.globoAoVivo' : 'onboardingV2.globo')}
         />
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   pontoAoVivo: { width: 6, height: 6, borderRadius: radius.full, backgroundColor: color.status.success },
   textoAoVivo: { color: color.status.success },
   vooDeVerdade: { justifyContent: 'space-evenly', gap: space[24], paddingTop: space[20], paddingBottom: space[8] },
-  painel: { marginHorizontal: space[16], borderWidth: StyleSheet.hairlineWidth, borderColor: color.border.default, borderRadius: radius.card, overflow: 'hidden' },
+  painel: { borderWidth: StyleSheet.hairlineWidth, borderColor: color.border.default, borderRadius: radius.card, overflow: 'hidden' },
   degradePainel: {
     position: 'absolute', bottom: 0, left: 0, right: 0, height: 92,
     backgroundImage: `linear-gradient(180deg, transparent 0%, ${color.bg.app} 100%)`,

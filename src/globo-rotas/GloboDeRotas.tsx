@@ -33,7 +33,7 @@ import { dataRelativa, type RotaVoada } from '@/domain/historico/historico';
 import { t } from '@/i18n';
 
 import { arcoNaTela, centroDaRota, escondido, maisPerto, projetar, rotaNoToque, vetor, type Vec3 } from './geometria';
-import { MASCARA, SKSL_GLOBO_DE_ROTAS } from './shader';
+import { CORES_GLOBO_DE_ROTAS, MASCARA, RAIO_RELATIVO_GLOBO_DE_ROTAS, SKSL_GLOBO_DE_ROTAS } from './shader';
 
 const efeito = Skia.RuntimeEffect.Make(SKSL_GLOBO_DE_ROTAS)!;
 const RAD = Math.PI / 180;
@@ -42,8 +42,6 @@ const RAD = Math.PI / 180;
 const TILT_PADRAO = 20 * RAD;
 const TILT_MAX = 70 * RAD;
 const ZOOM_MAX = 1.8;
-/** Raio do globo em relação ao menor lado da área (90% de diâmetro, com folga para os arcos elevados). */
-const RAIO_RELATIVO = 0.45;
 /** Faixas de latitude da grade de pontos. */
 const LINHAS = 230;
 /** Giro automático (rad/s) e espera depois do último toque. */
@@ -115,7 +113,7 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
 
   const cx = largura / 2;
   const cy = altura / 2;
-  const raioBase = Math.min(largura, altura) * RAIO_RELATIVO;
+  const raioBase = Math.min(largura, altura) * RAIO_RELATIVO_GLOBO_DE_ROTAS;
 
   // Uma rota nova (ex.: volta do pouso) zera a seleção.
   useEffect(() => {
@@ -233,22 +231,13 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   const gestos = useSimultaneousGestures(pinca, arrasto, toque);
 
   // ── Terra (shader): oceanos transparentes, sem halo e continentes mais nítidos ──
-  const cores = useMemo(
-    () => ({
-      corTerra: [0.85, 0.85, 0.89, 1.0],
-      corMarCentro: [0, 0, 0, 0],
-      corMarBorda: [0, 0, 0, 0],
-      corHalo: [0, 0, 0, 0],
-    }),
-    [],
-  );
   const uniforms = useDerivedValue(() => ({
     centro: [cx, cy],
     raio: raioBase * zoom.get(),
     yaw: yaw.get(),
     tilt: tilt.get(),
     linhas: LINHAS,
-    ...cores,
+    ...CORES_GLOBO_DE_ROTAS,
   }));
 
   // ── Rotas (Picture refeita a cada quadro) ──
