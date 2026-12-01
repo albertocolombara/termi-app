@@ -2,7 +2,7 @@
  * Voos reais usados nas ilustrações do onboarding (OB1, OB5, OB7, OB10). Só leem o cache; nunca
  * consultam o provedor (CLAUDE.md §7).
  */
-import { DURACAO_MAXIMA_ECONOMICA_MIN, DURACAO_MINIMA_MIN } from '@/domain/sessao/duracao';
+import { validarDuracao } from '@/domain/sessao/duracao';
 import { minutosAtePouso } from '@/domain/voos/elegibilidade';
 import { projetar } from '@/domain/voos/projecao';
 import type { Voo } from '@/domain/voos/tipos';
@@ -58,27 +58,23 @@ export function vooEmDestaque(voos: readonly Voo[], agora: number): Voo | null {
   return [...lista].sort((a, b) => b.distanciaRestanteKm - a.distanciaRestanteKm || a.hex.localeCompare(b.hex))[0];
 }
 
-const LIMITE_DO_DESTAQUE_MS = DURACAO_MAXIMA_ECONOMICA_MIN * 60_000;
+function cabeNaEconomica(voo: Voo, agora: number): boolean {
+  const minutosRestantes = (voo.pousoPrevistoEm - agora) / 60_000;
+  return validarDuracao(minutosRestantes, 'economica').ok;
+}
 
-/** OB1 sorteia um voo com até 3 h até o pouso. OB3 mantém o primeiro voo escolhido. */
+/** OB1 sorteia um voo na faixa da Econômica. OB3 mantém o primeiro voo escolhido. */
 export function fixarVooDaPrevia(atual: Voo | null, aoVivo: boolean, voos: readonly Voo[], agora: number, sorteio: number): Voo | null {
   if (atual || !aoVivo) return atual;
 
-  const candidatos = semRepetidos(voos.filter((voo) => {
-    const restante = voo.pousoPrevistoEm - agora;
-    return restante > 0 && restante <= LIMITE_DO_DESTAQUE_MS;
-  }));
+  const candidatos = semRepetidos(voos.filter((voo) => cabeNaEconomica(voo, agora)));
   return candidatos[Math.floor(sorteio * candidatos.length)] ?? null;
 }
 
 /** OB2 só mostra voos na faixa da Econômica. O destaque vem primeiro quando elegível. */
 export function voosDoPainelDaPrevia(voos: readonly Voo[], destaque: Voo | null, agora: number, sorteios: readonly number[]): Voo[] {
-  const cabeNoPainel = (voo: Voo) => {
-    const restante = voo.pousoPrevistoEm - agora;
-    return restante >= DURACAO_MINIMA_MIN * 60_000 && restante <= LIMITE_DO_DESTAQUE_MS;
-  };
-  const lista = destaque && cabeNoPainel(destaque) ? [destaque] : [];
-  const candidatos = semRepetidos(voos.filter((voo) => voo.hex !== destaque?.hex && cabeNoPainel(voo)));
+  const lista = destaque && cabeNaEconomica(destaque, agora) ? [destaque] : [];
+  const candidatos = semRepetidos(voos.filter((voo) => voo.hex !== destaque?.hex && cabeNaEconomica(voo, agora)));
 
   for (const sorteio of sorteios) {
     if (lista.length >= 5 || !candidatos.length) break;

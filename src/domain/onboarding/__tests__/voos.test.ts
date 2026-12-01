@@ -49,15 +49,16 @@ describe('voos do onboarding', () => {
     expect(vooDaJanela([a, b], AGORA, sol)?.hex).toBe('b');
   });
 
-  it('sorteia entre aviões no ar que pousam em até 3 h, sem contar duplicados', () => {
-    const curto = voo('curto', 5);
-    const limite = voo('limite', 180);
-    const acima = voo('acima', 180, { pousoPrevistoEm: limite.pousoPrevistoEm + 1 });
+  it('sorteia entre 15 min e 3 h até o pouso, com limites exatos e sem duplicar aviões', () => {
+    const minimo = voo('minimo', 15);
+    const maximo = voo('maximo', 180);
+    const abaixo = voo('abaixo', 15, { pousoPrevistoEm: minimo.pousoPrevistoEm - 1 });
+    const acima = voo('acima', 180, { pousoPrevistoEm: maximo.pousoPrevistoEm + 1 });
     const pousado = voo('pousado', 0);
-    const lista = [pousado, acima, curto, curto, limite];
-    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0)).toBe(curto);
-    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0.5)).toBe(limite);
-    expect(fixarVooDaPrevia(null, true, [pousado, acima], AGORA, 0)).toBeNull();
+    const lista = [pousado, abaixo, acima, minimo, minimo, maximo];
+    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0)).toBe(minimo);
+    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0.5)).toBe(maximo);
+    expect(fixarVooDaPrevia(null, true, [pousado, abaixo, acima], AGORA, 0)).toBeNull();
   });
 
   it('não apresenta o cache de ontem como voo ao vivo', () => {
@@ -68,6 +69,7 @@ describe('voos do onboarding', () => {
     const primeiro = voo('primeiro', 26);
     const escolhido = fixarVooDaPrevia(null, true, [primeiro, voo('outro', 90)], AGORA, 0);
     expect(escolhido).toBe(primeiro);
+    expect(voosDoPainelDaPrevia([voo('novo', 25)], escolhido, AGORA, [0])[0]).toBe(primeiro);
     expect(fixarVooDaPrevia(escolhido, true, [voo('novo', 25)], AGORA, 0.8)).toBe(primeiro);
     expect(fixarVooDaPrevia(escolhido, false, [], primeiro.pousoPrevistoEm, 0.8)).toBe(primeiro);
   });
