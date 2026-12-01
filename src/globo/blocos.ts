@@ -4,6 +4,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { env } from '@/config/env';
 import { ORIGEM_GLOBO } from '@/services/rede/medidor';
 import { PASTA_NO_APARELHO, caminhoDoBloco, caminhoNoAparelho, type Camada as CamadaDaPaisagem } from '@/domain/voos/blocosDaRota';
+import { liberar, liberarDepois } from '@/janela/tiles';
 
 /**
  * Blocos de imagem da NASA (GIBS, projeção geográfica EPSG:4326) para o globo.
@@ -213,6 +214,7 @@ export function cantoDoMosaico(z: number, lat: number, lon: number, lado?: numbe
 export function criarMosaico(camada: Camada, px: number, aoMudar: (m: Mosaico) => void) {
   let chave = '';
   let pedido = 0;
+  let atual: SkImage | null = null;
   return {
     atualizar(z: number, lat: number, lon: number) {
       const lado = ladoDoMosaico(camada, z);
@@ -243,10 +245,17 @@ export function criarMosaico(camada: Camada, px: number, aoMudar: (m: Mosaico) =
           if (!im) return;
           const dst = Skia.XYWHRect((i % lado) * celula, Math.floor(i / lado) * celula, celula, celula);
           canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+          liberar(im);
         });
         surface.flush();
         const snap = surface.makeImageSnapshot();
-        aoMudar({ imagem: snap.makeNonTextureImage() ?? snap, b: [c0 * deg - 180, 90 - r0 * deg, lado * deg], sentinel: doSentinel(z) });
+        const imagem = snap.makeNonTextureImage() ?? snap;
+        if (imagem !== snap) liberar(snap);
+        surface.dispose();
+        // Mesmo cuidado da janela: libera o mosaico anterior em vez de esperar o coletor.
+        liberarDepois(atual);
+        atual = imagem;
+        aoMudar({ imagem, b: [c0 * deg - 180, 90 - r0 * deg, lado * deg], sentinel: doSentinel(z) });
       });
     },
   };
