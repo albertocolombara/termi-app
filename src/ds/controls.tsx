@@ -32,16 +32,21 @@ export type ChipProps = {
   selected?: boolean;
   /** large = 36 px (filtros de região); small = 32 px (categorias em sheet). */
   size?: 'large' | 'small';
+  leading?: React.ReactNode;
   /** Elemento opcional à direita do rótulo (ex.: selo `<Plus tamanho="pequeno" />`). */
   trailing?: React.ReactNode;
+  /** Quando informado, o chip abre um menu e tem alvo de toque de 48 dp. */
+  expanded?: boolean;
   onPress?: () => void;
 };
 
 /** Filtro/categoria de seleção única (v4 Clean: selecionado = surface.strong + branco; não selecionado = outline pill). */
-export function Chip({ label, selected, size = 'large', trailing, onPress }: ChipProps) {
+export function Chip({ label, selected, size = 'large', leading, trailing, expanded, onPress }: ChipProps) {
   const [pressed, setPressed] = useState(false);
   const reduced = useReducedMotion();
-  const p = useStateProgress(!!selected);
+  const abreMenu = expanded !== undefined;
+  const ativo = !!selected || !!expanded;
+  const p = useStateProgress(ativo);
   const fundo = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(p.get(), [0, 1], ['transparent', C.surface.strong]),
     borderColor: interpolateColor(p.get(), [0, 1], [C.border.pillOutline, 'transparent']),
@@ -52,7 +57,8 @@ export function Chip({ label, selected, size = 'large', trailing, onPress }: Chi
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: !!selected }}
+      accessibilityLabel={abreMenu ? label : undefined}
+      accessibilityState={{ selected: !!selected, expanded }}
       pressRetentionOffset={16}
       onPress={() => {
         haptic.selecao();
@@ -60,10 +66,16 @@ export function Chip({ label, selected, size = 'large', trailing, onPress }: Chi
       }}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      style={styles.chipHit}
+      style={[styles.chipHit, abreMenu && styles.chipAcionador]}
     >
       <Animated.View style={[styles.chip, CHIP_PRESS_TRANSITION, !reduced && pressed && styles.chipPressed, size === 'large' ? styles.chipLarge : styles.chipSmall, fundo]}>
-        <Animated.Text style={[typography[selected ? 'Label/Medium 14' : 'Body/Small 13'], { fontSize: 12.5, lineHeight: 16 }, texto]}>{label}</Animated.Text>
+        {leading}
+        <Animated.Text
+          numberOfLines={abreMenu ? 1 : undefined}
+          style={[typography[selected ? 'Label/Medium 14' : 'Body/Small 13'], { fontSize: 12.5, lineHeight: 16 }, abreMenu && styles.chipRotulo, texto]}
+        >
+          {label}
+        </Animated.Text>
         {trailing}
       </Animated.View>
     </Pressable>
@@ -405,6 +417,8 @@ export function TextField({ style, ...rest }: TextInputProps) {
 
 const styles = StyleSheet.create({
   chipHit: { alignSelf: 'flex-start' },
+  chipAcionador: { minHeight: space[48], maxWidth: '100%', justifyContent: 'center' },
+  chipRotulo: { flexShrink: 1 },
   categoria: {
     height: 32,
     marginVertical: 4,

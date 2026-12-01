@@ -30,6 +30,19 @@ const ICONS = {
     draw: (c) => <Path d={ARROW} fill={c} transform="matrix(-1 0 0 1 24 0)" />,
   },
   chevronRight: { box: 20, color: C.text.muted, draw: (c) => <Path d="M7.5 5L12.5 10L7.5 15" {...stroke(c, 1.66667)} /> },
+  // DS 2 · Icon/Termi/Voo/Faltando na mala (Figma 1041:3206).
+  faltandoNaMala: {
+    box: 24,
+    color: C.text.primary,
+    draw: (c) => (
+      <Path
+        fill={c}
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M8.02 6.9V4.95C8.02 3.65 9.04 2.63 10.29 2.63H13.71C14.96 2.63 15.98 3.65 15.98 4.95V6.9H19.82L21.5 8.58V19.57L19.82 21.25H4.18L2.5 19.57V8.58L4.18 6.9H8.02ZM10.4 5.02V6.9H13.6V5.02H10.4ZM7.3 10.5V17.6H9.35V10.5H7.3ZM13.424 10.656C11.997 10.913 10.883 12.027 10.626 13.454H11.475V14.706H10.626C10.883 16.133 11.997 17.247 13.424 17.504V16.655H14.676V17.504C16.103 17.247 17.217 16.133 17.474 14.706H16.625V13.454H17.474C17.217 12.027 16.103 10.913 14.676 10.656V11.505H13.424V10.656Z"
+      />
+    ),
+  },
   region: {
     box: 20,
     color: C.text.tertiary,

@@ -89,6 +89,7 @@ export const color = {
     card: p['white/a05'], // card v4 Clean sem borda externa
     cardMuted: p['white/a03'], // card recuado (itens já conquistados)
     recessed: p['ink/900'], // bloco tonal recuado dentro de bottom sheets (sem borda)
+    sheetOption: '#211F25', // fundo da opção em repouso na folha de filtros de Partidas
     paper: p['paper/ivory'], // material físico marfim (embarque, pouso, passaporte)
   },
   accent: {
