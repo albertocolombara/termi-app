@@ -84,7 +84,7 @@ export default function AvisosDeTeste() {
       </Text>
       <Button label={t('avisos.testar', { min: 52 })} onPress={() => testar(52)} />
       <Button variant="secondary" size="medium" label={t('avisos.testeRapido')} onPress={() => testar(2)} />
-      <Button variant="link" size="medium" label={t('avisos.cancelar')} onPress={cancelar} />
+      <Button variant="link" size="medium" label={t('avisos.cancelar')} onPress={cancelar} style={{ alignSelf: 'flex-start' }} />
 
       {mensagem && <InfoBanner message={mensagem} />}
     </ScrollView>

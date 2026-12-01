@@ -7,7 +7,7 @@ import { Icon, Suitcase, type IconName } from './Icon';
 import { Radio } from './controls';
 import { useStateProgress } from './motion';
 import { Text } from './Text';
-import { color as C, fontFamily, gold, radius, space } from './tokens';
+import { color as C, fontFamily, gold, hitSlop, radius, space } from './tokens';
 
 const ICON_PRESS_TRANSITION = {
   transform: [{ scale: 1 }],
@@ -149,28 +149,32 @@ export type IconButtonProps = {
   onPress?: () => void;
   /** Ponto amarelo de novidade (ex.: vistas premium novas). */
   indicator?: boolean;
+  /** Ícone menor e sem fundo para ações dentro de avisos. */
+  compact?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Botão flutuante 44×44 sobre a vista do voo. */
-/** Lado do IconButton (dp). Para reservar o espaço dele em layouts que trocam de conteúdo. */
+/** Lado padrão do IconButton (dp). Para reservar o espaço dele em layouts que trocam de conteúdo. */
 export const ICON_BUTTON_SIZE = 44;
 
-export function IconButton({ icon, accessibilityLabel, onPress, indicator, style }: IconButtonProps) {
+export function IconButton({ icon, accessibilityLabel, onPress, indicator, compact, style }: IconButtonProps) {
   const [pressed, setPressed] = useState(false);
   const reduced = useReducedMotion();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      hitSlop={compact ? hitSlop : undefined}
       pressRetentionOffset={16}
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       style={style}
     >
-      <Animated.View style={[styles.iconButton, ICON_PRESS_TRANSITION, !reduced && pressed && styles.iconButtonPressed, pressed && { opacity: 0.85 }]}>
-        <Icon name={icon} />
+      <Animated.View
+        style={[styles.iconButton, compact && styles.iconButtonCompact, ICON_PRESS_TRANSITION, !reduced && pressed && styles.iconButtonPressed, pressed && { opacity: 0.85 }]}
+      >
+        <Icon name={icon} size={compact ? space[16] : undefined} />
         {indicator ? <View style={styles.indicator} /> : null}
       </Animated.View>
     </Pressable>
@@ -365,6 +369,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconButtonCompact: { width: space[32], height: space[32], backgroundColor: 'transparent' },
   iconButtonPressed: { transform: [{ scale: 0.96 }] },
   indicator: {
     position: 'absolute',

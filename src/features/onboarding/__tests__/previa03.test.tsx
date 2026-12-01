@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { useReducedMotion, withTiming } from 'react-native-reanimated';
 
 import type { Voo } from '@/domain/voos/tipos';
 
@@ -32,6 +33,23 @@ let mockVoos: Voo[];
 let mockAgora: number;
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useIsFocused: () => true }));
+jest.mock('react-native-reanimated', () => {
+  const { useRef } = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  return {
+    __esModule: true,
+    default: { View },
+    Easing: { bezier: () => (valor: number) => valor },
+    ReduceMotion: { System: 'system' },
+    useAnimatedStyle: (estilo: () => object) => estilo(),
+    useReducedMotion: jest.fn(() => false),
+    useSharedValue: (inicial: number) => {
+      const valor = useRef(inicial);
+      return { get: () => valor.current, set: (novo: number) => { valor.current = novo; } };
+    },
+    withTiming: jest.fn((valor: number) => valor),
+  };
+});
 jest.mock('@/data/preferencias/onboarding', () => ({ useOnboarding: { getState: jest.fn() } }));
 jest.mock('@/globo-rotas/GloboAoVivo', () => ({ GloboAoVivo: () => null }));
 jest.mock('@/globo/Globo', () => ({ Globo: () => null }));
@@ -66,10 +84,37 @@ jest.mock('@/ds', () => {
 beforeEach(() => {
   mockAgora = AGORA;
   mockVoos = [];
+  jest.mocked(withTiming).mockClear();
+  jest.mocked(useReducedMotion).mockReturnValue(false);
   jest.spyOn(Date, 'now').mockImplementation(() => mockAgora);
 });
 
 afterEach(() => jest.restoreAllMocks());
+
+it('anima Partidas uma vez por visita, inclusive quando os voos somem e voltam', async () => {
+  const previa = <VooDaPreviaProvider><TelaVooDeVerdade03 /></VooDaPreviaProvider>;
+  const tela = await render(previa);
+  expect(withTiming).not.toHaveBeenCalled();
+
+  mockVoos = [vooParaLisboa];
+  await tela.rerender(<VooDaPreviaProvider><TelaVooDeVerdade03 /></VooDaPreviaProvider>);
+  expect(withTiming).toHaveBeenCalledWith(1, expect.objectContaining({ duration: 150 }));
+
+  mockVoos = [];
+  await tela.rerender(<VooDaPreviaProvider><TelaVooDeVerdade03 /></VooDaPreviaProvider>);
+  mockVoos = [vooParaLisboa];
+  await tela.rerender(<VooDaPreviaProvider><TelaVooDeVerdade03 /></VooDaPreviaProvider>);
+  expect(screen.getByText('TESTE01')).toBeOnTheScreen();
+  expect(withTiming).toHaveBeenCalledTimes(1);
+});
+
+it('mostra Partidas direto quando reduzir movimento está ativo', async () => {
+  jest.mocked(useReducedMotion).mockReturnValue(true);
+  mockVoos = [vooParaLisboa];
+  await render(<VooDaPreviaProvider><TelaVooDeVerdade03 /></VooDaPreviaProvider>);
+  expect(screen.getByText('TESTE01')).toBeOnTheScreen();
+  expect(withTiming).not.toHaveBeenCalled();
+});
 
 it('fixa o voo em Partidas quando o cache chega depois de sair da abertura', async () => {
   const tela = await render(<VooDaPreviaProvider><TelaAbertura03 /></VooDaPreviaProvider>);

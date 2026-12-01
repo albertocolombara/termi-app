@@ -25,7 +25,8 @@ export type ButtonProps = Omit<PressableProps, 'style' | 'children'> & {
   variant?: ButtonVariant;
   /**
    * large = rótulo à esquerda + ícone à direita (`SPACE_BETWEEN`, `paddingHorizontal: 20`, `radius: 16`; sem ícone, centralizado);
-   * medium = centralizado (`radius: 16`); small = pílula de contorno (`38px`);
+   * medium = centralizado, inclusive na variante link (`radius: 16` nos botões com fundo);
+   * small = pílula de contorno (`38px`);
    * mini = pílula discreta (`30px`) para ações sobre a janela e o embarque ("Pousar antes", "Cancelar embarque").
    */
   size?: ButtonSize;
@@ -70,7 +71,7 @@ export function Button({ label, variant = 'primary', size = 'large', icon = 'arr
         setPressed(false);
         onPressOut?.(e);
       }}
-      style={style}
+      style={[isLink && size === 'medium' && styles.linkMedio, style]}
       {...rest}
     >
       <Animated.View
@@ -173,6 +174,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[14],
     borderRadius: radius.xl,
   },
+  linkMedio: { alignSelf: 'center' },
   linkPressed: {
     backgroundColor: 'rgba(255,255,255,0.06)',
   },

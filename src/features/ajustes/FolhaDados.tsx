@@ -2,7 +2,7 @@
  * Exportar ou apagar meus dados (Ajustes › Conta e privacidade; UC-16, RF-45, LGPD).
  * Bottom sheet v4 Clean: ações em linhas limpas com ícone e divisor hairline, e confirmação dedicada.
  */
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
@@ -10,17 +10,20 @@ import { Directory } from 'expo-file-system';
 import { Storage } from 'expo-sqlite/kv-store';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useQueryClient } from '@tanstack/react-query';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { apagarDados, exportarDados, nomeDoArquivo } from '@/data/privacidade/dados';
 import { BottomSheet, Button, color, HoldToConfirmButton, Icon, InfoBanner, radius, space, Text } from '@/ds';
+import { motion, timing } from '@/ds/motion';
 import { t } from '@/i18n';
 import { cancelarAvisos } from '@/services/avisos';
 import { useClasse } from '@/services/compras';
 
 /** Chaves do aparelho ligadas ao voo em andamento (as preferências ficam). */
 const CHAVES_DO_VOO = ['servico.voltouAoFoco'];
+const ENTRADA_DO_RESULTADO = { ...timing(motion.duration.short3), easing: motion.easing.easeOut };
 
-type Estado = { tipo: 'escolha' } | { tipo: 'confirmar' } | { tipo: 'exportado'; arquivo: string } | { tipo: 'erro'; mensagem: string };
+type Estado = { tipo: 'escolha' | 'confirmar' | 'erroExportar' | 'erroApagar' } | { tipo: 'exportado'; arquivo: string };
 
 export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: () => void }) {
   const db = useSQLiteContext();
@@ -28,6 +31,15 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
   const plus = useClasse() === 'primeira';
   const [estado, setEstado] = useState<Estado>({ tipo: 'escolha' });
   const [ocupado, setOcupado] = useState(false);
+  const reduzirMovimento = useReducedMotion();
+  const opacidadeDoResultado = useSharedValue(1);
+  const estiloDoResultado = useAnimatedStyle(() => ({ opacity: opacidadeDoResultado.get() }));
+
+  useLayoutEffect(() => {
+    if (!visivel || reduzirMovimento || (estado.tipo !== 'exportado' && estado.tipo !== 'erroExportar')) return;
+    opacidadeDoResultado.set(0.65);
+    opacidadeDoResultado.set(withTiming(1, ENTRADA_DO_RESULTADO));
+  }, [estado, opacidadeDoResultado, reduzirMovimento, visivel]);
 
   const fechar = () => {
     setEstado({ tipo: 'escolha' });
@@ -44,7 +56,7 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
       setEstado({ tipo: 'exportado', arquivo: nome });
     } catch (e) {
       // Fechar o seletor de pasta sem escolher não é erro.
-      if (!String(e).toLowerCase().includes('cancel')) setEstado({ tipo: 'erro', mensagem: t('dados.erroExportar') });
+      if (!String(e).toLowerCase().includes('cancel')) setEstado({ tipo: 'erroExportar' });
     } finally {
       setOcupado(false);
     }
@@ -67,7 +79,7 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
       router.dismissAll();
       router.replace('/');
     } catch {
-      setEstado({ tipo: 'erro', mensagem: t('dados.erroApagar') });
+      setEstado({ tipo: 'erroApagar' });
     } finally {
       setOcupado(false);
     }
@@ -107,11 +119,23 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
     );
   }
 
+  const resultadoDaExportacao = estado.tipo === 'exportado'
+    ? t('dados.exportado', { arquivo: estado.arquivo })
+    : estado.tipo === 'erroExportar' ? t('dados.erroExportar') : null;
+
   return (
     <BottomSheet visible={visivel} onClose={fechar} title={t('dados.titulo')} subtitle={t('dados.subtitulo')}>
-      <View style={{ gap: space[12] }}>
-        {estado.tipo === 'exportado' ? <InfoBanner message={t('dados.exportado', { arquivo: estado.arquivo })} /> : null}
-        {estado.tipo === 'erro' ? <InfoBanner message={estado.mensagem} /> : null}
+      <View>
+        <View accessibilityLiveRegion="polite">
+          {resultadoDaExportacao ? (
+            <Animated.View style={[styles.resultado, estiloDoResultado]}>
+              <InfoBanner message={resultadoDaExportacao} />
+            </Animated.View>
+          ) : null}
+        </View>
+        {estado.tipo === 'erroApagar' ? (
+          <View style={styles.resultado}><InfoBanner message={t('dados.erroApagar')} /></View>
+        ) : null}
 
         <View style={styles.cartao}>
           <Pressable
@@ -166,6 +190,7 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
 }
 
 const styles = StyleSheet.create({
+  resultado: { marginBottom: space[12] },
   cartao: {
     borderRadius: radius.card,
     backgroundColor: color.bg.app,
