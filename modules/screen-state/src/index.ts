@@ -1,5 +1,8 @@
 import { requireOptionalNativeModule } from 'expo';
 
+/** Memória do app em KB, nas categorias do "dumpsys meminfo". */
+export type MemoriaDoApp = { total: number; graficos: number; nativo: number; java: number; codigo: number; outros: number };
+
 type ScreenStateNative = {
   isInteractive(): boolean;
   isLocked(): boolean;
@@ -28,6 +31,8 @@ type ScreenStateNative = {
   cancelarSinais(): void;
   /** Últimos sinais tocados ou não, com o motivo (diagnóstico). */
   sinaisTocados(): string;
+  /** Memória do app agora, em KB (null no APK anterior). */
+  memoriaDoApp(): MemoriaDoApp | null;
 };
 
 export type SaidaDoApp = { motivo: string; quando: number; descricao: string; pss: number; pilha: string };
@@ -59,4 +64,5 @@ export const ScreenState: ScreenStateNative & { available: boolean; temSinais: b
   cancelarSinal: (i) => native?.cancelarSinal?.(i),
   cancelarSinais: () => native?.cancelarSinais?.(),
   sinaisTocados: () => native?.sinaisTocados?.() ?? 'indisponível (APK anterior)',
+  memoriaDoApp: () => native?.memoriaDoApp?.() ?? null,
 };

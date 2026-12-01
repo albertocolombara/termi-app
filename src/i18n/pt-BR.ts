@@ -431,6 +431,13 @@ export const ptBR = {
       musica: 'Lista do lofi',
       outros: 'Outros',
     },
+    memoria: {
+      titulo: 'Teste: memória do app',
+      agora: 'Agora',
+      pico: 'Maior valor desde que o app abriu: {mb}',
+      detalhe: 'Gráficos {graficos} · Nativo {nativo} · JavaScript {js} · Java {java} · Código {codigo} · Outros {outros}',
+      indisponivel: 'Precisa do APK novo',
+    },
     privacidade: 'Privacidade',
     contaEPrivacidade: 'Conta e privacidade',
     seusDados: 'Exportar ou apagar meus dados',
