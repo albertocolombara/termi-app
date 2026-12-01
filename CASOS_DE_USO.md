@@ -91,7 +91,7 @@ Onboarding 03 (30/11/2026).
 1. O Sistema toca a comemoração do Termi e abre o dial.
 2. O Viajante escolhe o tempo de foco (15 min a 6 h).
 3. O Sistema lê o cache de voos, projeta a posição de cada avião e mostra o painel de partidas com os voos elegíveis (RN-02), ordenados pela diferença em relação ao tempo escolhido.
-4. O Viajante filtra por região (opcional) e escolhe um voo.
+4. O Viajante pode filtrar por região. Com Plus, pode combinar região com destinos que faltam na mala, países onde ainda não pousou e a luz prevista na janela. Em seguida, escolhe um voo.
 5. O Sistema mostra o cartão de embarque.
 6. O Viajante anota o motivo da viagem (opcional: categoria, foco, checklist) e toca em embarcar.
 7. O Sistema abre a tela de embarque: localiza o avião, baixa os blocos de paisagem da rota e prepara a janela, mostrando cada etapa.

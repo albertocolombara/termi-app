@@ -2,6 +2,7 @@
  * Voos reais usados nas ilustrações do onboarding (OB1, OB5, OB7, OB10). Só leem o cache; nunca
  * consultam o provedor (CLAUDE.md §7).
  */
+import { luzPelaElevacao } from '@/domain/janela/sol';
 import { validarDuracao } from '@/domain/sessao/duracao';
 import { minutosAtePouso } from '@/domain/voos/elegibilidade';
 import { projetar } from '@/domain/voos/projecao';
@@ -105,8 +106,8 @@ export function vooDaJanela(voos: readonly Voo[], agora: number, elevacaoDoSol: 
 export type MomentoDoDia = 'dia' | 'por-do-sol' | 'nascer-do-sol' | 'noite';
 
 export function momentoDoDia(elevacao: number, elevacaoDaquiAPouco: number): MomentoDoDia {
-  if (elevacao > 12) return 'dia';
-  if (elevacao < -6) return 'noite';
+  const luz = luzPelaElevacao(elevacao);
+  if (luz !== 'crepusculo') return luz;
   return elevacaoDaquiAPouco < elevacao ? 'por-do-sol' : 'nascer-do-sol';
 }
 

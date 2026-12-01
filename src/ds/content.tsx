@@ -194,6 +194,7 @@ export type ListOptionProps = {
   /** Substitui o rádio padrão, inclusive quando é `null`. */
   trailing?: React.ReactNode;
   accessibilityRole?: 'radio' | 'checkbox' | 'button';
+  disabled?: boolean;
   onPress?: () => void;
 };
 
@@ -202,7 +203,7 @@ export type ListOptionProps = {
  * Bloqueada (`locked`) na econômica: o toque continua chegando ao `onPress`, que deve abrir o paywall
  * (regra: tocar em algo do Plus abre o paywall, a qualquer momento).
  */
-export function ListOption({ icon, title, titleAccessory, description, selected, surface = 'transparent', locked, compact, trailing, accessibilityRole = 'radio', onPress }: ListOptionProps) {
+export function ListOption({ icon, title, titleAccessory, description, selected, surface = 'transparent', locked, compact, trailing, accessibilityRole = 'radio', disabled, onPress }: ListOptionProps) {
   const p = useStateProgress(!!selected);
   const fundo = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(p.get(), [0, 1], [surface, C.surface.default]),
@@ -219,8 +220,9 @@ export function ListOption({ icon, title, titleAccessory, description, selected,
   return (
     <Pressable
       accessibilityRole={accessibilityRole}
-      accessibilityState={accessibilityRole === 'checkbox' ? { checked: !!selected } : { selected: !!selected }}
+      accessibilityState={{ ...(accessibilityRole === 'checkbox' ? { checked: !!selected } : { selected: !!selected }), disabled }}
       accessibilityHint={locked ? 'Plus' : undefined}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [pressed && { opacity: 0.85 }]}
     >

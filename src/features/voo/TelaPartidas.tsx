@@ -1,7 +1,7 @@
 /**
  * 02 · Partidas. PRD: RF-10, RF-12, RF-13, RN-02, RN-12, RN-20; UC-02.
  * Voos no ar que pousam a até 10 min do tempo escolhido, do mais próximo; filtros de região e
- * filtro Plus "Faltando na mala" (destinos com souvenir disponível ainda não coletado);
+ * filtros Plus de mala, passaporte e luz na janela;
  * cauda com a bandeira do país da companhia. Estados: carregando, erro, nenhum voo (tempos próximos), voo de ontem.
  */
 import { useMemo, useState } from 'react';
@@ -11,9 +11,10 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCatalogo } from '@/data/colecao/catalogo';
-import { useSouvenirsNaMala } from '@/data/historico/useHistorico';
+import { useCarimbos, useSouvenirsNaMala } from '@/data/historico/useHistorico';
 import { useVoosDisponiveis } from '@/data/voos/useVoos';
 import { temposProximos, voosElegiveis, TOLERANCIA_ELEGIVEL_MIN } from '@/domain/voos/elegibilidade';
+import { FILTROS_PLUS_INICIAIS, filtrarPorLuz, filtrarPorPaisNovo, temFiltroPlus, type FiltrosPlus } from '@/domain/voos/filtrosDePartidas';
 import { filtrarDestinosFaltantesNaMala, filtrarPorRegiao, filtrosDisponiveis, type FiltroDeRegiao } from '@/domain/voos/regioes';
 import { Button, CabecalhoDoPainel, Chip, color, InfoBanner, LinhaDoPainel, LinhaDoPainelSkeleton, radius, screenGutter, SectionHeader, Skeleton, space, Text, TopBar } from '@/ds';
 import { t } from '@/i18n';
@@ -29,11 +30,13 @@ export function TelaPartidas() {
   const plus = classe === 'primeira';
   const { tempoMin, setTempo, setVoo } = useNovoVoo();
   const [filtro, setFiltro] = useState<FiltroDeRegiao>('qualquer');
-  const [soFaltamNaMala, setSoFaltamNaMala] = useState(false);
+  const [filtrosPlus, setFiltrosPlus] = useState<FiltrosPlus>(FILTROS_PLUS_INICIAIS);
   const q = useVoosDisponiveis();
   const catalogo = useCatalogo();
   const mala = useSouvenirsNaMala();
+  const carimbos = useCarimbos();
   const agora = q.data?.consultadoEm ?? 0;
+  const passaporte = carimbos.data !== undefined ? 'pronto' : carimbos.isFetching || carimbos.isPending ? 'carregando' : 'erro';
 
   const { paisesNoCatalogo, paisesNaMala } = useMemo(() => {
     const porId = new Map(catalogo.map((s) => [s.id, s.pais.toUpperCase()]));
@@ -46,29 +49,29 @@ export function TelaPartidas() {
     return { paisesNoCatalogo: noCatalogo, paisesNaMala: naMala };
   }, [catalogo, mala.data]);
 
+  const paisesVisitados = useMemo(() => {
+    if (!carimbos.data) return null;
+    return new Set(carimbos.data.map(({ pais }) => pais?.trim().toUpperCase()).filter((pais): pais is string => !!pais));
+  }, [carimbos.data]);
+
   const elegiveis = useMemo(() => voosElegiveis(q.data?.voos ?? [], tempoMin, agora, classe), [q.data, tempoMin, agora, classe]);
   const filtros = useMemo(() => filtrosDisponiveis(elegiveis), [elegiveis]);
   const filtroAtivo = filtros.includes(filtro) ? filtro : 'qualquer';
-  const filtroMalaAtivo = plus && soFaltamNaMala;
+  const filtrosPlusAtivos = plus ? filtrosPlus : FILTROS_PLUS_INICIAIS;
+  const soFiltroMala = filtrosPlusAtivos.mala && !filtrosPlusAtivos.paisNovo && filtrosPlusAtivos.luz === 'qualquer';
 
   const lista = useMemo(() => {
-    const porRegiao = filtrarPorRegiao(elegiveis, filtroAtivo);
-    return filtroMalaAtivo ? filtrarDestinosFaltantesNaMala(porRegiao, paisesNoCatalogo, paisesNaMala) : porRegiao;
-  }, [elegiveis, filtroAtivo, filtroMalaAtivo, paisesNoCatalogo, paisesNaMala]);
+    let voos = filtrarPorRegiao(elegiveis, filtroAtivo);
+    if (filtrosPlusAtivos.mala) voos = filtrarDestinosFaltantesNaMala(voos, paisesNoCatalogo, paisesNaMala);
+    if (filtrosPlusAtivos.paisNovo && paisesVisitados) voos = filtrarPorPaisNovo(voos, paisesVisitados);
+    return filtrarPorLuz(voos, filtrosPlusAtivos.luz, agora);
+  }, [elegiveis, filtroAtivo, filtrosPlusAtivos, paisesNoCatalogo, paisesNaMala, paisesVisitados, agora]);
 
   const sugestoes = useMemo(() => temposProximos(q.data?.voos ?? [], tempoMin, agora, classe), [q.data, tempoMin, agora, classe]);
 
   const escolher = (hex: string) => {
     setVoo(hex);
     router.push('/voo/cartao');
-  };
-
-  const tocarFiltroMala = () => {
-    if (!plus) {
-      router.push('/primeira-classe');
-      return;
-    }
-    setSoFaltamNaMala((v) => !v);
   };
 
   let vazio = null;
@@ -97,16 +100,16 @@ export function TelaPartidas() {
         ) : null}
       </View>
     );
-  else if (filtroMalaAtivo && lista.length === 0)
+  else if (temFiltroPlus(filtrosPlusAtivos) && lista.length === 0)
     vazio = (
       <View style={{ gap: space[12] }}>
-        <InfoBanner message={t('partidas.nenhumFaltandoNaMala', { tempo: duracao(tempoMin) })} />
+        <InfoBanner message={t(soFiltroMala ? 'partidas.nenhumFaltandoNaMala' : 'partidas.nenhumComFiltrosPlus', { tempo: duracao(tempoMin) })} />
         <Button
           variant="secondary"
           size="medium"
           icon={null}
-          label={t('partidas.removerFiltroMala')}
-          onPress={() => setSoFaltamNaMala(false)}
+          label={t(soFiltroMala ? 'partidas.removerFiltroMala' : 'partidas.limparFiltrosPlus')}
+          onPress={() => setFiltrosPlus(FILTROS_PLUS_INICIAIS)}
         />
       </View>
     );
@@ -141,10 +144,14 @@ export function TelaPartidas() {
                   <FiltrosDePartidas
                     regioes={filtros}
                     regiao={filtroAtivo}
-                    malaAtiva={filtroMalaAtivo}
+                    filtrosPlus={filtrosPlusAtivos}
+                    quantidadeDeVoos={lista.length}
+                    passaporte={passaporte}
                     plus={plus}
                     onRegiao={setFiltro}
-                    onFiltroMala={tocarFiltroMala}
+                    onAlterarFiltrosPlus={(alteracoes) => setFiltrosPlus((atuais) => ({ ...atuais, ...alteracoes }))}
+                    onRecarregarPassaporte={() => void carimbos.refetch()}
+                    onAbrirPlus={() => router.push('/primeira-classe')}
                   />
                 )}
               </View>

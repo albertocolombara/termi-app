@@ -112,7 +112,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 #### Escolher e embarcar
 
 - **RF-09** O dial deve permitir escolher o tempo de foco de 15 min a 6 h. Na econômica, a faixa acima de 3 h aparece marcada como "primeira classe", sem abrir paywall.
-- **RF-10** O painel de partidas deve listar voos no ar que pousam a até 10 min do tempo escolhido, do mais próximo ao mais distante, com filtros de região no topo ("Qualquer lugar" como padrão). A lista vem do cache de voos.
+- **RF-10** O painel de partidas deve listar voos no ar que pousam a até 10 min do tempo escolhido, do mais próximo ao mais distante, com filtros de região no topo ("Qualquer lugar" como padrão). A lista vem do cache de voos. Os filtros Plus de mala, país novo no passaporte e luz na janela podem ser combinados com a região. A luz usa a projeção do trecho até o pouso para estimar dia ou noite predominantes e a possibilidade de ver o nascer ou o pôr do sol.
 - **RF-11** Cada voo deve ser identificado por uma cauda pintada com a bandeira do país da companhia, rota, código e horário. Nunca por logo ou pintura real da companhia.
 - **RF-12** Se nenhum voo encaixar, o app deve sugerir tempos próximos que tenham voos naquela região ou em "Qualquer lugar".
 - **RF-13** O cartão de embarque deve permitir anotar o motivo da viagem (categoria, foco, checklist de tarefas), tudo opcional e salvo no histórico.

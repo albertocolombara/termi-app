@@ -124,13 +124,17 @@ export function SegmentedControl<T extends string>({
   segments,
   value,
   onChange,
+  compact,
+  accessibilityLabel,
 }: {
   segments: Segment<T>[];
   value: T;
   onChange: (v: T) => void;
+  compact?: 'row' | 'grid';
+  accessibilityLabel?: string;
 }) {
   const [layouts, setLayouts] = useState<Record<string, { x: number; width: number }>>({});
-  const ativo = layouts[value];
+  const ativo = compact ? undefined : layouts[value];
   const x = useSharedValue(0);
   const w = useSharedValue(0);
   const primeiraVez = useRef(true);
@@ -152,15 +156,20 @@ export function SegmentedControl<T extends string>({
   const indicador = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }], width: w.get() }));
 
   return (
-    <View style={styles.segmented} accessibilityRole="tablist">
+    <View
+      style={[styles.segmented, compact && styles.segmentedCompact, compact === 'grid' && styles.segmentedGrid]}
+      accessibilityRole={compact ? 'radiogroup' : 'tablist'}
+      accessibilityLabel={accessibilityLabel}
+    >
       {ativo ? <Animated.View pointerEvents="none" style={[styles.segmentIndicator, indicador]} /> : null}
       {segments.map((s) => (
         <SegmentItem
           key={s.value}
           segment={s}
           active={s.value === value}
+          compact={compact}
           onPress={() => onChange(s.value)}
-          onLayout={(e: LayoutChangeEvent) => {
+          onLayout={compact ? undefined : (e: LayoutChangeEvent) => {
             const { x: lx, width } = e.nativeEvent.layout;
             setLayouts((l) => (l[s.value]?.x === lx && l[s.value]?.width === width ? l : { ...l, [s.value]: { x: lx, width } }));
           }}
@@ -173,31 +182,35 @@ export function SegmentedControl<T extends string>({
 function SegmentItem<T extends string>({
   segment,
   active,
+  compact,
   onPress,
   onLayout,
 }: {
   segment: Segment<T>;
   active: boolean;
+  compact?: 'row' | 'grid';
   onPress: () => void;
-  onLayout: (e: LayoutChangeEvent) => void;
+  onLayout?: (e: LayoutChangeEvent) => void;
 }) {
   const p = useStateProgress(active);
   const texto = useAnimatedStyle(() => ({
-    color: interpolateColor(p.value, [0, 1], [C.text.secondary, C.text.primary]),
+    color: interpolateColor(p.value, [0, 1], [C.text.secondary, compact ? C.text.accent : C.text.primary]),
   }));
   return (
     <Pressable
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
+      accessibilityRole={compact ? 'radio' : 'tab'}
+      accessibilityState={compact ? { checked: active } : { selected: active }}
       onPress={() => {
         haptic.selecao();
         onPress?.();
       }}
       onLayout={onLayout}
-      style={styles.segment}
+      style={[styles.segment, compact && styles.segmentCompact, compact === 'grid' && styles.segmentGrid, compact && active && styles.segmentCompactActive]}
     >
       {segment.icon ? <Icon name={segment.icon} size={16} color={active ? C.accent.default : C.text.secondary} /> : null}
-      <Animated.Text style={[typography['Body/Medium 14'], texto]}>{segment.label}</Animated.Text>
+      <Animated.Text style={[typography[compact ? 'Caption/Medium 12' : 'Body/Medium 14'], compact && styles.segmentCompactLabel, texto]}>
+        {segment.label}
+      </Animated.Text>
     </Pressable>
   );
 }
@@ -443,6 +456,8 @@ const styles = StyleSheet.create({
     backgroundColor: C.surface.strong,
     borderRadius: radius.full,
   },
+  segmentedCompact: { alignSelf: 'stretch', gap: space[4], padding: space[4], borderRadius: radius.xl, backgroundColor: C.surface.sheetOption },
+  segmentedGrid: { flexWrap: 'wrap' },
   segment: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -451,6 +466,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[14],
     borderRadius: radius.full,
   },
+  segmentCompact: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: space[48],
+    paddingHorizontal: space[4],
+    justifyContent: 'center',
+    borderRadius: radius.tile,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  segmentGrid: { flexBasis: '48%' },
+  segmentCompactActive: { backgroundColor: C.accent.container, borderColor: C.plus.borda },
+  segmentCompactLabel: { flexShrink: 1, textAlign: 'center' },
   segmentIndicator: {
     position: 'absolute',
     top: 3,
