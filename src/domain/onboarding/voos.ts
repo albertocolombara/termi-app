@@ -63,7 +63,7 @@ function cabeNaEconomica(voo: Voo, agora: number): boolean {
   return validarDuracao(minutosRestantes, 'economica').ok;
 }
 
-/** OB1 sorteia um voo na faixa da Econômica. OB3 mantém o primeiro voo escolhido. */
+/** A primeira escolha na OB1 ou na OB2 fica fixa até a prévia. */
 export function fixarVooDaPrevia(atual: Voo | null, aoVivo: boolean, voos: readonly Voo[], agora: number, sorteio: number): Voo | null {
   if (atual || !aoVivo) return atual;
 

@@ -15,19 +15,26 @@ import { TelaDoOnboarding } from './TelaDoOnboarding';
 import { useVooDaPrevia } from './VooDaPrevia';
 import { destaqueDoVoo, useVoosDoOnboarding } from './useVoosDoOnboarding';
 
+function useVoosComDestaque(intervaloMs: number) {
+  const dados = useVoosDoOnboarding(intervaloMs);
+  const { voos, aoVivo, agora, ativo } = dados;
+  const emExibicao = useIsFocused() && ativo;
+  const { voo, fixar } = useVooDaPrevia();
+
+  useEffect(() => {
+    if (emExibicao && aoVivo && !voo) fixar(voos, aoVivo);
+  }, [agora, aoVivo, emExibicao, fixar, voo, voos]);
+
+  return { ...dados, voo, emExibicao };
+}
+
 export function TelaAbertura03() {
   const { width, height } = useWindowDimensions();
-  const focada = useIsFocused();
-  const { voo, fixar } = useVooDaPrevia();
-  const { voos, aoVivo, agora, ativo, consultadoEm } = useVoosDoOnboarding(5_000);
+  const { voos, aoVivo, agora, consultadoEm, voo, emExibicao } = useVoosComDestaque(5_000);
   const lado = Math.min(width - 2 * screenGutter, Math.round(height * 0.4), 340);
   const avioes = useMemo(() => aoVivo ? avioesParaOGlobo(voos, consultadoEm) : [], [aoVivo, voos, consultadoEm]);
   const total = aoVivo ? avioesNoAr(voos, agora) : 0;
   const destaque = aoVivo && voo && voo.pousoPrevistoEm > agora ? destaqueDoVoo(voo, agora) : null;
-
-  useEffect(() => {
-    if (ativo && focada && aoVivo && !voo) fixar(voos, aoVivo);
-  }, [aoVivo, agora, ativo, fixar, focada, voo, voos]);
 
   return (
     <TelaDoOnboarding
@@ -48,7 +55,7 @@ export function TelaAbertura03() {
           avioes={avioes}
           destaque={destaque}
           aparencia="inicio"
-          ativo={ativo && focada}
+          ativo={emExibicao}
           rotuloAcessivel={t(total > 0 ? 'onboarding.globoAoVivo' : 'onboardingV2.globo')}
         />
         {total > 0 ? (
@@ -66,8 +73,7 @@ export function TelaAbertura03() {
 }
 
 export function TelaVooDeVerdade03() {
-  const { voo } = useVooDaPrevia();
-  const { voos, aoVivo, carregando, agora } = useVoosDoOnboarding(10_000);
+  const { voos, aoVivo, carregando, agora, voo } = useVoosComDestaque(10_000);
   const [sorteios] = useState(() => Array.from({ length: 5 }, () => Math.random()));
   const lista = useMemo(
     () => aoVivo ? voosDoPainelDaPrevia(voos, voo, agora, sorteios) : [],

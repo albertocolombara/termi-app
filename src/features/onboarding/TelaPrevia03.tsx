@@ -31,9 +31,12 @@ export function TelaPrevia03() {
   const larguraDaJanela = Math.max(width, Math.round(altura * 3 / 4));
   const destino = voo ? nomeDoLugar(voo.destino) : null;
   const chegada = voo ? horaLocal(voo.pousoPrevistoEm) : null;
+  const passouDoHorario = voo !== null && agora >= voo.pousoPrevistoEm;
   const instante = voo ? Math.min(agora, voo.pousoPrevistoEm) : agora;
   const posicao = useMemo(() => voo ? projetar(voo, instante) : null, [voo, instante]);
   const restantes = voo ? Math.max(0, Math.ceil((voo.pousoPrevistoEm - agora) / 60_000)) : 0;
+  const titulo = passouDoHorario ? 'onboarding03.vooPara' : 'onboarding03.aBordoPara';
+  const descricao = passouDoHorario ? 'onboarding03.previsaoPassou' : 'onboarding03.previaTexto';
 
   return (
     <TelaDoOnboarding
@@ -86,10 +89,16 @@ export function TelaPrevia03() {
             />
           </View>
           {chegada ? (
-            <View style={styles.relogio} accessible accessibilityLabel={t('emVoo.pousaEmAcessivel', { duracao: duracaoPorExtenso(restantes), hora: chegada })}>
-              <Text variant="Heading/Screen 32">{duracao(restantes)}</Text>
+            <View
+              style={styles.relogio}
+              accessible
+              accessibilityLabel={passouDoHorario
+                ? t('onboarding03.pousoPrevistoAs', { hora: chegada })
+                : t('emVoo.pousaEmAcessivel', { duracao: duracaoPorExtenso(restantes), hora: chegada })}
+            >
+              <Text variant="Heading/Screen 32">{passouDoHorario ? chegada : duracao(restantes)}</Text>
               <Text variant="Caption/Regular 12" tone="tertiary">
-                {t('emVoo.pousoAs', { hora: chegada })}
+                {passouDoHorario ? t('onboarding03.pousoPrevisto') : t('emVoo.pousoAs', { hora: chegada })}
               </Text>
             </View>
           ) : null}
@@ -100,10 +109,10 @@ export function TelaPrevia03() {
           <Text variant="Caption/Medium 12" tone="secondary">{t('onboardingV2.previaRotulo')}</Text>
         </View>
         <Text variant="Heading/Data 24" accessibilityRole="header">
-          {destino ? t('onboarding03.aBordoPara', { destino }) : t('onboarding03.semVooTitulo')}
+          {destino ? t(titulo, { destino }) : t('onboarding03.semVooTitulo')}
         </Text>
         <Text variant="Body/Medium 14" tone="secondary">
-          {t(voo ? 'onboarding03.previaTexto' : 'onboarding03.semVooTexto')}
+          {t(voo ? descricao : 'onboarding03.semVooTexto')}
         </Text>
       </View>
     </TelaDoOnboarding>
