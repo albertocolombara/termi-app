@@ -3,13 +3,14 @@
  * Monocromáticos aceitam `color`; os de várias cores (tiles, etapas, Termi Premium) mantêm as cores do Figma.
  */
 import React from 'react';
+import { Image, type ImageSourcePropType } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { ICONES_V2 } from './iconesV2';
 import { color as C, gold } from './tokens';
 
 type Draw = (c: string) => React.ReactNode;
 /** `size`: tamanho padrão em dp quando o desenho usa uma caixa grande (ex.: 128). */
-type IconDef = { box: number; size?: number; color: string; draw: Draw };
+type IconDef = { box: number; size?: number; color: string } & ({ draw: Draw } | { imagem: ImageSourcePropType });
 
 const stroke = (c: string, w = 1.58333) => ({
   stroke: c,
@@ -23,6 +24,9 @@ const ARROW =
   'M22.5 10.5002H6.234L12.3945 3.21925L10.1055 1.28125L1.035 12.0002L10.1055 22.7192L12.3945 20.7812L6.234 13.5002H22.5V10.5002Z';
 
 const ICONS = {
+  // DS 2 · 1043:3209 e 1043:3212. PNGs renderizados a 3× dos SVGs oficiais em assets/icones.
+  paisNovoNoPassaporte: { box: 24, color: C.text.primary, imagem: require('../../assets/icones/pais-novo-no-passaporte.png') },
+  luzNaJanela: { box: 24, color: C.text.primary, imagem: require('../../assets/icones/luz-na-janela.png') },
   arrowLeft: { box: 24, color: C.text.primary, draw: (c) => <Path d={ARROW} fill={c} /> },
   arrowRight: {
     box: 24,
@@ -637,6 +641,9 @@ export function Icon({ name, size, color }: IconProps) {
   const def: IconDef = ICONS[name];
   const s = size ?? def.size ?? def.box;
   const fg = color ?? def.color;
+  if ('imagem' in def) {
+    return <Image source={def.imagem} resizeMode="contain" style={{ width: s, height: s, tintColor: fg }} />;
+  }
   const v2 = name === 'arrowLeft' ? ICONES_V2.arrowRight : ICONES_V2[name];
   if (v2 && v2.length > 0) {
     // O ícone `Avião` do DS v2 aponta para cima (↑); o app inteiro (Globo, Cartão, Embarque, Rota) espera apontando para a direita (→).

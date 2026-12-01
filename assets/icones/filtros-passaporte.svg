@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="19" height="20" viewBox="0 0 19 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="passport-new-country">
+<path id="passport" d="M1.5 0H14.5L16 1.5V11.5H11.5C10.8333 11.5 10.5 11.8333 10.5 12.5V20H1.5L0 18.5V1.5L1.5 0ZM10.5 6C10.5 5.33696 10.2366 4.70107 9.76777 4.23223C9.29893 3.76339 8.66304 3.5 8 3.5C7.33696 3.5 6.70107 3.76339 6.23223 4.23223C5.76339 4.70107 5.5 5.33696 5.5 6C5.5 6.66304 5.76339 7.29893 6.23223 7.76777C6.70107 8.23661 7.33696 8.5 8 8.5C8.66304 8.5 9.29893 8.23661 9.76777 7.76777C10.2366 7.29893 10.5 6.66304 10.5 6ZM4 11.3H9V13.2H4V11.3Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path id="plus" d="M14.35 13H16.65V15.35H19V17.65H16.65V20H14.35V17.65H12V15.35H14.35V13Z" fill="white"/>
+</g>
+</svg>
