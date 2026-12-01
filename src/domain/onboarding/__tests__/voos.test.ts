@@ -82,6 +82,15 @@ describe('voos do onboarding', () => {
       .toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 
+  it('retira do painel o destaque e os demais voos assim que ficam abaixo dos 15 min', () => {
+    const destaque = voo('destaque', 15);
+    const outroNoLimite = voo('outro', 15);
+    const maisLongo = voo('longo', 30);
+    const lista = [outroNoLimite, maisLongo];
+    expect(voosDoPainelDaPrevia(lista, destaque, AGORA, [0, 0])).toEqual([destaque, outroNoLimite, maisLongo]);
+    expect(voosDoPainelDaPrevia(lista, destaque, AGORA + 1, [0, 0])).toEqual([maisLongo]);
+  });
+
   it('momento do dia pela elevação do sol', () => {
     expect(momentoDoDia(30, 29)).toBe('dia');
     expect(momentoDoDia(-20, -21)).toBe('noite');

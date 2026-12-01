@@ -71,13 +71,14 @@ export function fixarVooDaPrevia(atual: Voo | null, aoVivo: boolean, voos: reado
   return candidatos[Math.floor(sorteio * candidatos.length)] ?? null;
 }
 
-/** OB2 mostra o destaque primeiro e sorteia os demais entre tempos de foco da Econômica. */
+/** OB2 só mostra voos na faixa da Econômica. O destaque vem primeiro quando elegível. */
 export function voosDoPainelDaPrevia(voos: readonly Voo[], destaque: Voo | null, agora: number, sorteios: readonly number[]): Voo[] {
-  const lista = destaque && destaque.pousoPrevistoEm > agora ? [destaque] : [];
-  const candidatos = semRepetidos(voos.filter((voo) => {
+  const cabeNoPainel = (voo: Voo) => {
     const restante = voo.pousoPrevistoEm - agora;
-    return voo.hex !== destaque?.hex && restante >= DURACAO_MINIMA_MIN * 60_000 && restante <= LIMITE_DO_DESTAQUE_MS;
-  }));
+    return restante >= DURACAO_MINIMA_MIN * 60_000 && restante <= LIMITE_DO_DESTAQUE_MS;
+  };
+  const lista = destaque && cabeNoPainel(destaque) ? [destaque] : [];
+  const candidatos = semRepetidos(voos.filter((voo) => voo.hex !== destaque?.hex && cabeNoPainel(voo)));
 
   for (const sorteio of sorteios) {
     if (lista.length >= 5 || !candidatos.length) break;

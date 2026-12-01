@@ -66,13 +66,12 @@ export function TelaAbertura03() {
 
 export function TelaVooDeVerdade03() {
   const { voo } = useVooDaPrevia();
-  const { voos, aoVivo, carregando, agora, consultadoEm } = useVoosDoOnboarding(10_000);
+  const { voos, aoVivo, carregando, agora } = useVoosDoOnboarding(10_000);
   const [sorteios] = useState(() => Array.from({ length: 5 }, () => Math.random()));
-  const amostra = useMemo(
-    () => aoVivo ? voosDoPainelDaPrevia(voos, voo, consultadoEm, sorteios) : [],
-    [aoVivo, consultadoEm, sorteios, voo, voos],
+  const lista = useMemo(
+    () => aoVivo ? voosDoPainelDaPrevia(voos, voo, agora, sorteios) : [],
+    [agora, aoVivo, sorteios, voo, voos],
   );
-  const lista = amostra.filter((v) => v.pousoPrevistoEm > agora);
 
   return (
     <TelaDoOnboarding
@@ -93,7 +92,7 @@ export function TelaVooDeVerdade03() {
             <CabecalhoDoPainel voo={t('partidas.colunaVoo')} destino={t('partidas.colunaDestino')} tempo={t('onboarding03.colunaFoco')} />
             {lista.map((v, i) => {
               const destino = nomeDoLugar(v.destino);
-              const min = Math.max(1, minutosAtePouso(v, agora));
+              const min = minutosAtePouso(v, agora);
               return (
                 <LinhaDoPainel
                   key={v.hex}
