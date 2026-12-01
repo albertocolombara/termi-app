@@ -1,7 +1,8 @@
 /**
  * Voos reais usados nas ilustrações do onboarding (OB1, OB5, OB7, OB10). Só leem o cache; nunca
- * consultam o provedor (CLAUDE.md §7). Funções puras: recebem a lista e a hora.
+ * consultam o provedor (CLAUDE.md §7).
  */
+import { DURACAO_MAXIMA_ECONOMICA_MIN, DURACAO_MINIMA_MIN } from '@/domain/sessao/duracao';
 import { minutosAtePouso } from '@/domain/voos/elegibilidade';
 import { projetar } from '@/domain/voos/projecao';
 import type { Voo } from '@/domain/voos/tipos';
@@ -57,12 +58,33 @@ export function vooEmDestaque(voos: readonly Voo[], agora: number): Voo | null {
   return [...lista].sort((a, b) => b.distanciaRestanteKm - a.distanciaRestanteKm || a.hex.localeCompare(b.hex))[0];
 }
 
-/** OB1 sorteia entre os voos no ar. OB3 mantém o primeiro voo escolhido. */
+const LIMITE_DO_DESTAQUE_MS = DURACAO_MAXIMA_ECONOMICA_MIN * 60_000;
+
+/** OB1 sorteia um voo com até 3 h até o pouso. OB3 mantém o primeiro voo escolhido. */
 export function fixarVooDaPrevia(atual: Voo | null, aoVivo: boolean, voos: readonly Voo[], agora: number, sorteio: number): Voo | null {
   if (atual || !aoVivo) return atual;
 
-  const candidatos = semRepetidos(voos.filter((voo) => voo.pousoPrevistoEm > agora));
+  const candidatos = semRepetidos(voos.filter((voo) => {
+    const restante = voo.pousoPrevistoEm - agora;
+    return restante > 0 && restante <= LIMITE_DO_DESTAQUE_MS;
+  }));
   return candidatos[Math.floor(sorteio * candidatos.length)] ?? null;
+}
+
+/** OB2 mostra o destaque primeiro e sorteia os demais entre tempos de foco da Econômica. */
+export function voosDoPainelDaPrevia(voos: readonly Voo[], destaque: Voo | null, agora: number, sorteios: readonly number[]): Voo[] {
+  const lista = destaque && destaque.pousoPrevistoEm > agora ? [destaque] : [];
+  const candidatos = semRepetidos(voos.filter((voo) => {
+    const restante = voo.pousoPrevistoEm - agora;
+    return voo.hex !== destaque?.hex && restante >= DURACAO_MINIMA_MIN * 60_000 && restante <= LIMITE_DO_DESTAQUE_MS;
+  }));
+
+  for (const sorteio of sorteios) {
+    if (lista.length >= 5 || !candidatos.length) break;
+    const [voo] = candidatos.splice(Math.floor(sorteio * candidatos.length), 1);
+    lista.push(voo);
+  }
+  return lista;
 }
 
 /**

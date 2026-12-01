@@ -115,7 +115,7 @@ export const ptBR = {
     aberturaTexto: 'Escolha quanto tempo quer focar e embarque num voo real.',
     comoFunciona: 'Como funciona?',
     voosAoVivo: 'Voos ao vivo',
-    painelTexto: 'Voos no ar mais próximos de 25 min',
+    painelTexto: 'Voos no ar com diferentes tempos de foco',
     painelVazio: 'Voos ao vivo indisponíveis para esta prévia.',
     colunaFoco: 'Foco',
     aBordoPara: 'A bordo para {destino}',

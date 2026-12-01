@@ -1,6 +1,6 @@
 import type { Voo } from '@/domain/voos/tipos';
 
-import { avioesNoAr, fixarVooDaPrevia, momentoDoDia, rotasDeExemplo, vooDaJanela, vooEmDestaque, voosDeExemplo } from '../voos';
+import { avioesNoAr, fixarVooDaPrevia, momentoDoDia, rotasDeExemplo, vooDaJanela, vooEmDestaque, voosDeExemplo, voosDoPainelDaPrevia } from '../voos';
 
 const AGORA = Date.UTC(2026, 10, 26, 12);
 const aeroporto = (cidade: string, pais: string, lat: number, lon: number) => ({ iata: cidade.slice(0, 3).toUpperCase(), icao: null, nome: null, cidade, pais, lat, lon });
@@ -49,14 +49,15 @@ describe('voos do onboarding', () => {
     expect(vooDaJanela([a, b], AGORA, sol)?.hex).toBe('b');
   });
 
-  it('sorteia entre aviões no ar sem limitar o tempo até o pouso nem contar duplicados', () => {
+  it('sorteia entre aviões no ar que pousam em até 3 h, sem contar duplicados', () => {
     const curto = voo('curto', 5);
-    const longo = voo('longo', 480);
+    const limite = voo('limite', 180);
+    const acima = voo('acima', 180, { pousoPrevistoEm: limite.pousoPrevistoEm + 1 });
     const pousado = voo('pousado', 0);
-    const lista = [pousado, curto, curto, longo];
+    const lista = [pousado, acima, curto, curto, limite];
     expect(fixarVooDaPrevia(null, true, lista, AGORA, 0)).toBe(curto);
-    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0.5)).toBe(longo);
-    expect(fixarVooDaPrevia(null, true, [pousado], AGORA, 0)).toBeNull();
+    expect(fixarVooDaPrevia(null, true, lista, AGORA, 0.5)).toBe(limite);
+    expect(fixarVooDaPrevia(null, true, [pousado, acima], AGORA, 0)).toBeNull();
   });
 
   it('não apresenta o cache de ontem como voo ao vivo', () => {
@@ -65,10 +66,20 @@ describe('voos do onboarding', () => {
 
   it('preserva o primeiro voo ao atualizar o cache ou chegar ao pouso', () => {
     const primeiro = voo('primeiro', 26);
-    const escolhido = fixarVooDaPrevia(null, true, [primeiro, voo('outro', 240)], AGORA, 0);
+    const escolhido = fixarVooDaPrevia(null, true, [primeiro, voo('outro', 90)], AGORA, 0);
     expect(escolhido).toBe(primeiro);
     expect(fixarVooDaPrevia(escolhido, true, [voo('novo', 25)], AGORA, 0.8)).toBe(primeiro);
     expect(fixarVooDaPrevia(escolhido, false, [], primeiro.pousoPrevistoEm, 0.8)).toBe(primeiro);
+  });
+
+  it('mostra o destaque antes dos outros voos sorteados, com durações variadas e sem repetições', () => {
+    const destaque = voo('destaque', 20);
+    const lista = [voo('a', 17), voo('b', 56), voo('b', 56), voo('c', 95), voo('d', 180), voo('e', 140)];
+    const voos = [voo('pousado', 0), voo('curto', 10), destaque, ...lista, voo('plus', 181)];
+    expect(voosDoPainelDaPrevia(voos, destaque, AGORA, [0.99, 0.5, 0, 0, 0]).map((v) => v.hex))
+      .toEqual(['destaque', 'e', 'c', 'a', 'b']);
+    expect(voosDoPainelDaPrevia(lista, null, AGORA, [0, 0, 0, 0, 0]).map((v) => v.hex))
+      .toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 
   it('momento do dia pela elevação do sol', () => {

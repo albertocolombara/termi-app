@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
 
-import { avioesNoAr, avioesParaOGlobo } from '@/domain/onboarding/voos';
-import { minutosAtePouso, voosElegiveis } from '@/domain/voos/elegibilidade';
+import { avioesNoAr, avioesParaOGlobo, voosDoPainelDaPrevia } from '@/domain/onboarding/voos';
+import { minutosAtePouso } from '@/domain/voos/elegibilidade';
 import { CabecalhoDoPainel, color, Icon, LinhaDoPainel, radius, screenGutter, space, Text } from '@/ds';
 import { GloboAoVivo } from '@/globo-rotas/GloboAoVivo';
 import { t } from '@/i18n';
@@ -66,13 +66,13 @@ export function TelaAbertura03() {
 
 export function TelaVooDeVerdade03() {
   const { voo } = useVooDaPrevia();
-  const { voos, aoVivo, carregando, agora } = useVoosDoOnboarding(10_000);
-  const lista = useMemo(() => {
-    if (!aoVivo) return [];
-    const exemplos = voosElegiveis(voos, 25, agora, 'economica').map((e) => e.voo);
-    const destaque = voo && voo.pousoPrevistoEm > agora ? [voo] : [];
-    return [...destaque, ...exemplos.filter((v) => v.hex !== voo?.hex)].slice(0, 5);
-  }, [aoVivo, agora, voo, voos]);
+  const { voos, aoVivo, carregando, agora, consultadoEm } = useVoosDoOnboarding(10_000);
+  const [sorteios] = useState(() => Array.from({ length: 5 }, () => Math.random()));
+  const amostra = useMemo(
+    () => aoVivo ? voosDoPainelDaPrevia(voos, voo, consultadoEm, sorteios) : [],
+    [aoVivo, consultadoEm, sorteios, voo, voos],
+  );
+  const lista = amostra.filter((v) => v.pousoPrevistoEm > agora);
 
   return (
     <TelaDoOnboarding

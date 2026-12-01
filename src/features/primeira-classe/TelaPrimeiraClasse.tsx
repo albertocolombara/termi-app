@@ -94,16 +94,17 @@ const PROPORCAO_CELULAR = 1462 / 2998;
 
 export function TelaPrimeiraClasse({
   onFechar,
-  mostrarContinuarNaEconomica = true,
+  variante = 'padrao',
 }: {
   onFechar?: () => void;
-  mostrarContinuarNaEconomica?: boolean;
+  variante?: 'padrao' | 'onboarding';
 } = {}) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const reduzir = useReducedMotion();
+  const noOnboarding = variante === 'onboarding';
   const larguraOferta = Math.min(width, 440) - 2 * screenGutter;
-  const alturaIlustracao = Math.round(Math.min(392, Math.max(206, height * 0.38)));
+  const alturaIlustracao: number | '100%' = noOnboarding ? '100%' : Math.round(Math.min(392, Math.max(206, height * 0.38)));
 
   const [plano, setPlano] = useState<Plano>('anual');
   const [slideAtual, setSlideAtual] = useState(0);
@@ -151,7 +152,7 @@ export function TelaPrimeiraClasse({
 
   return (
     <View style={[styles.tela, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[12]) }]}>
-      <View style={styles.carrosselBloco}>
+      <View style={[styles.carrosselBloco, noOnboarding && styles.carrosselExpandido]}>
         <Carrossel largura={width} alturaIlustracao={alturaIlustracao} atual={slideAtual} onMudar={setSlideAtual} scrollX={scrollX} />
       </View>
 
@@ -201,7 +202,7 @@ export function TelaPrimeiraClasse({
           </Animated.View>
         )}
 
-        {mostrarContinuarNaEconomica ? (
+        {!noOnboarding ? (
           <Button variant="link" size="medium" label={t('primeiraClasse.continuarNaEconomica')} onPress={fechar} />
         ) : null}
 
@@ -254,7 +255,7 @@ function Carrossel({
   scrollX,
 }: {
   largura: number;
-  alturaIlustracao: number;
+  alturaIlustracao: number | '100%';
   atual: number;
   onMudar: (indice: number) => void;
   scrollX: SharedValue<number>;
@@ -290,7 +291,8 @@ function Carrossel({
       showsHorizontalScrollIndicator={false}
       scrollEventThrottle={16}
       onScroll={aoRolar}
-      style={{ width: largura, flexGrow: 0 }}
+      style={{ width: largura, flexGrow: alturaIlustracao === '100%' ? 1 : 0 }}
+      contentContainerStyle={alturaIlustracao === '100%' ? styles.conteudoCarrosselExpandido : undefined}
       getItemLayout={(_, i) => ({ length: largura, offset: largura * i, index: i })}
       onScrollBeginDrag={() => setArrastando(true)}
       onScrollEndDrag={() => setArrastando(false)}
@@ -324,7 +326,7 @@ function SlideBeneficio({
   beneficio: Beneficio;
   indice: number;
   largura: number;
-  alturaIlustracao: number;
+  alturaIlustracao: number | '100%';
   scrollX: SharedValue<number>;
   reduzir: boolean;
 }) {
@@ -344,7 +346,7 @@ function SlideBeneficio({
 
   return (
     <View style={[styles.slide, { width: largura }]}>
-      <Animated.View style={estiloIlustracao}>
+      <Animated.View style={[alturaIlustracao === '100%' && styles.arteExpandida, estiloIlustracao]}>
         <Ilustracao beneficio={beneficio} largura={largura} altura={alturaIlustracao} />
       </Animated.View>
       <Animated.View style={[styles.blocoTexto, estiloTexto]}>
@@ -362,7 +364,7 @@ function SlideBeneficio({
   );
 }
 
-function Ilustracao({ beneficio, largura, altura }: { beneficio: Beneficio; largura: number; altura: number }) {
+function Ilustracao({ beneficio, largura, altura }: { beneficio: Beneficio; largura: number; altura: number | '100%' }) {
   const larguraCelular = Math.round(Math.min(256, largura * 0.62));
   const alturaCelular = Math.round(larguraCelular / PROPORCAO_CELULAR);
 
@@ -371,7 +373,7 @@ function Ilustracao({ beneficio, largura, altura }: { beneficio: Beneficio; larg
       {beneficio.modo === 'celular-topo' ? (
         <Image
           source={beneficio.imagem}
-          style={[styles.celular, { width: larguraCelular, height: alturaCelular, top: Math.round(altura * 0.025) }]}
+          style={[styles.celular, { width: larguraCelular, height: alturaCelular, top: '2.5%' }]}
           resizeMode="contain"
         />
       ) : null}
@@ -379,7 +381,7 @@ function Ilustracao({ beneficio, largura, altura }: { beneficio: Beneficio; larg
       {beneficio.modo === 'celular-baixo' ? (
         <Image
           source={beneficio.imagem}
-          style={[styles.celular, { width: larguraCelular, height: alturaCelular, top: -Math.round(altura * 0.27) }]}
+          style={[styles.celular, { width: larguraCelular, height: alturaCelular, top: '-27%' }]}
           resizeMode="contain"
         />
       ) : null}
@@ -423,8 +425,19 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
+  carrosselExpandido: {
+    flex: 1,
+    marginBottom: space[8],
+  },
+  conteudoCarrosselExpandido: {
+    height: '100%',
+  },
   slide: {
     alignItems: 'center',
+  },
+  arteExpandida: {
+    flex: 1,
+    width: '100%',
   },
   ilustracao: {
     backgroundColor: color.bg.app,
