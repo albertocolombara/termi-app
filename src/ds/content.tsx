@@ -182,10 +182,18 @@ export type ListOptionProps = {
   /** Opcional: a folha de sons do Figma v3 não tem ícones. */
   icon?: IconName;
   title: string;
+  titleAccessory?: React.ReactNode;
   description?: string;
   selected?: boolean;
+  /** Cor de fundo quando a opção está sem seleção. */
+  surface?: string;
   /** Mostra a marca do Plus no lugar do rádio. */
   locked?: boolean;
+  /** Linha de 48 dp para espaços compactos, como menus ancorados. */
+  compact?: boolean;
+  /** Substitui o rádio padrão, inclusive quando é `null`. */
+  trailing?: React.ReactNode;
+  accessibilityRole?: 'radio' | 'checkbox' | 'button';
   onPress?: () => void;
 };
 
@@ -194,36 +202,39 @@ export type ListOptionProps = {
  * Bloqueada (`locked`) na econômica: o toque continua chegando ao `onPress`, que deve abrir o paywall
  * (regra: tocar em algo do Plus abre o paywall, a qualquer momento).
  */
-export function ListOption({ icon, title, description, selected, locked, onPress }: ListOptionProps) {
+export function ListOption({ icon, title, titleAccessory, description, selected, surface = 'transparent', locked, compact, trailing, accessibilityRole = 'radio', onPress }: ListOptionProps) {
   const p = useStateProgress(!!selected);
   const fundo = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(p.get(), [0, 1], ['transparent', C.surface.default]),
+    backgroundColor: interpolateColor(p.get(), [0, 1], [surface, C.surface.default]),
   }));
+  const rotulo = (
+    <Text
+      variant={compact ? 'Label/Medium 14' : 'Body/Large Medium 16'}
+      tone={selected ? 'primary' : 'secondary'}
+      style={titleAccessory ? styles.optionLabel : undefined}
+    >
+      {title}
+    </Text>
+  );
   return (
     <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected: !!selected }}
+      accessibilityRole={accessibilityRole}
+      accessibilityState={accessibilityRole === 'checkbox' ? { checked: !!selected } : { selected: !!selected }}
       accessibilityHint={locked ? 'Plus' : undefined}
       onPress={onPress}
       style={({ pressed }) => [pressed && { opacity: 0.85 }]}
     >
-      <Animated.View style={[styles.option, fundo]}>
-      {icon ? (
-        <View style={styles.tile}>
-          <Icon name={icon} />
+      <Animated.View style={[styles.option, compact && styles.optionCompacta, fundo]}>
+        {icon && (compact ? <Icon name={icon} /> : <View style={styles.tile}><Icon name={icon} /></View>)}
+        <View style={styles.texts}>
+          {titleAccessory ? <View style={styles.optionTitle}>{rotulo}{titleAccessory}</View> : rotulo}
+          {description ? (
+            <Text variant="Body/Small 13" tone="muted">
+              {description}
+            </Text>
+          ) : null}
         </View>
-      ) : null}
-      <View style={styles.texts}>
-        <Text variant="Body/Large Medium 16" tone={selected ? 'primary' : 'secondary'}>
-          {title}
-        </Text>
-        {description ? (
-          <Text variant="Body/Small 13" tone="muted">
-            {description}
-          </Text>
-        ) : null}
-      </View>
-      {locked ? <Plus tamanho="pequeno" /> : <Radio selected={selected} />}
+        {trailing !== undefined ? trailing : locked ? <Plus tamanho="pequeno" /> : <Radio selected={selected} />}
       </Animated.View>
     </Pressable>
   );
@@ -372,6 +383,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[12],
     borderRadius: radius.cta,
   },
+  optionCompacta: { minHeight: space[48], paddingVertical: space[6], gap: space[8], borderRadius: radius.xl },
+  optionTitle: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space[6], rowGap: space[4] },
+  optionLabel: { flexShrink: 1 },
   tile: {
     width: 40,
     height: 40,
