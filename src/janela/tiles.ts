@@ -26,6 +26,31 @@ async function blocoBaixado(key: string): Promise<SkImage | null | undefined> {
   }
 }
 
+/** Arquivo do bloco já existe no aparelho (baixado, ou vazio = oceano)? Sem decodificar. */
+function existe(key: string) {
+  const [camada, rc] = key.split('/');
+  const [linha, coluna] = rc.split('_');
+  return new File(Paths.cache, caminhoNoAparelho({ camada: camada as Camada, linha: Number(linha), coluna: Number(coluna) })).exists;
+}
+
+/**
+ * Libera agora a memória nativa de uma imagem do Skia. Sem isso, cada mosaico (16 MB no nível 10)
+ * só saía da memória quando o coletor do JavaScript rodasse, e ele não vê esse tamanho: a memória
+ * do app subiu de 1,2 GB para 1,9 GB em 15 min de voo (Alberto, 01/12/2026).
+ */
+export function liberar(im: SkImage | null | undefined) {
+  try {
+    im?.dispose();
+  } catch {
+    // já liberada
+  }
+}
+
+/** Libera a imagem anterior um pouco depois de a nova entrar, quando a tela já não a desenha. */
+export function liberarDepois(im: SkImage | null | undefined, ms = 2000) {
+  if (im) setTimeout(() => liberar(im), ms);
+}
+
 /** Ainda não baixado: o atlas tenta de novo daqui a pouco. */
 const PENDENTE = Symbol('pendente');
 
@@ -57,6 +82,8 @@ export function makeAtlas(
   // nível 8, borrado (build-40, logo depois de instalar). Agora o mosaico é refeito a cada 5 s
   // enquanto faltar algum.
   let tentarDeNovoEm = 0;
+  let faltandoAgora: string[] = [];
+  let atual: SkImage | null = null;
   const img = (r: number, c: number) => {
     const k = `${dir}/${r}_${c}`;
     if (!cache.has(k)) cache.set(k, tile(k));
@@ -68,6 +95,13 @@ export function makeAtlas(
       const c0 = Math.floor((lo + 180) / deg) - (N >> 1);
       const k = `${r0}/${c0}`;
       if (k === key && !(tentarDeNovoEm && Date.now() >= tentarDeNovoEm)) return;
+      // Mesmo mosaico, só tentando de novo: remonta apenas se algum bloco que faltava chegou.
+      // Antes remontava a cada 5 s para sempre quando um bloco não baixava (falha de rede), e cada
+      // vez criava um mosaico novo de 16 MB.
+      if (k === key && !faltandoAgora.some(existe)) {
+        tentarDeNovoEm = Date.now() + 5000;
+        return;
+      }
       tentarDeNovoEm = 0;
       key = k;
       const my = ++pending;
@@ -81,10 +115,15 @@ export function makeAtlas(
         if (my !== pending) return;
         // Guarda só os blocos do mosaico atual: o cache não cresce durante voos longos.
         const atuais = new Set(chaves.map(([r, c]) => `${dir}/${r}_${c}`));
-        for (const k2 of cache.keys()) if (!atuais.has(k2)) cache.delete(k2);
+        for (const [k2, p] of cache) {
+          if (atuais.has(k2)) continue;
+          cache.delete(k2);
+          p.then((im) => (im && im !== PENDENTE ? liberar(im) : undefined), () => {});
+        }
         const faltando = chaves.filter((_, i) => ims[i] === PENDENTE);
         for (const [r, c] of faltando) cache.delete(`${dir}/${r}_${c}`);
-        if (faltando.length) tentarDeNovoEm = Date.now() + 5000;
+        faltandoAgora = faltando.map(([r, c]) => `${dir}/${r}_${c}`);
+        tentarDeNovoEm = faltando.length ? Date.now() + 5000 : 0;
         const surface = Skia.Surface.Make(px, px);
         if (!surface) return falhou();
         const canvas = surface.getCanvas();
@@ -97,7 +136,12 @@ export function makeAtlas(
         });
         surface.flush();
         const snap = surface.makeImageSnapshot();
-        onChange({ image: snap.makeNonTextureImage() ?? snap, b: [c0 * deg - 180, 90 - r0 * deg, N * deg] });
+        const imagem = snap.makeNonTextureImage() ?? snap;
+        if (imagem !== snap) liberar(snap);
+        surface.dispose();
+        liberarDepois(atual);
+        atual = imagem;
+        onChange({ image: imagem, b: [c0 * deg - 180, 90 - r0 * deg, N * deg] });
       }, falhou);
     },
   };

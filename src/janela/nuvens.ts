@@ -1,6 +1,7 @@
 import { Skia, type SkImage } from '@shopify/react-native-skia';
 
 import { arquivoDaNuvem, atualizarVersaoDasNuvens, versaoDasNuvens } from '@/data/nuvens/nuvens';
+import { liberar, liberarDepois } from './tiles';
 import { mosaicoDeNuvens, PASSAGENS, type BlocoDeNuvem, type Passagem } from '@/domain/janela/nuvens';
 
 export type NuvensState = { dia: SkImage | null; noite: SkImage | null; b: [number, number, number] };
@@ -32,8 +33,12 @@ async function montar(passagem: Passagem, blocos: BlocoDeNuvem[]): Promise<SkIma
     canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
   });
   surface.flush();
+  ims.forEach(liberar);
   const snap = surface.makeImageSnapshot();
-  return snap.makeNonTextureImage() ?? snap;
+  const final = snap.makeNonTextureImage() ?? snap;
+  if (final !== snap) liberar(snap);
+  surface.dispose();
+  return final;
 }
 
 /**
@@ -45,6 +50,7 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
   let pronto = false;
   let tentarApos = 0;
   let pendente = 0;
+  let atuais: (SkImage | null)[] = [];
   // Sem versão guardada (ex.: tela de teste, ou o embarque não achou o índice): busca uma vez.
   let versao: Promise<unknown> = versaoDasNuvens() ? Promise.resolve() : atualizarVersaoDasNuvens();
   return {
@@ -64,9 +70,15 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
       versao
         .then(() => Promise.all(PASSAGENS.map((p) => montar(p, m.blocos))))
         .then(([dia, noite]) => {
-          if (meu !== pendente) return;
+          if (meu !== pendente) {
+            liberar(dia);
+            liberar(noite);
+            return;
+          }
           if (!dia && !noite) return falhou();
           pronto = true;
+          atuais.forEach((im) => liberarDepois(im));
+          atuais = [dia, noite];
           onChange({ dia: dia ?? noite, noite: noite ?? dia, b: [m.oeste, m.norte, m.lado] });
         }, falhou);
     },
