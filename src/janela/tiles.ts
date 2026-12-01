@@ -7,7 +7,14 @@ import { caminhoNoAparelho, type Camada } from '@/domain/voos/blocosDaRota';
 // (Barcelona → Londres, 21 MB no APK) saíram em 25/11/2026: bloco ainda não baixado fica pendente e
 // a janela mostra a base até ele chegar.
 
-const decodificar = (bytes: Uint8Array) => Skia.Image.MakeImageFromEncoded(Skia.Data.fromBytes(bytes));
+const decodificar = (bytes: Uint8Array) => {
+  const data = Skia.Data.fromBytes(bytes);
+  try {
+    return Skia.Image.MakeImageFromEncoded(data);
+  } finally {
+    data.dispose();
+  }
+};
 
 /**
  * Bloco baixado no embarque (data/blocos), em `cache/paisagem/{camada}/{linha}/{coluna}.webp`.
@@ -84,6 +91,7 @@ export function makeAtlas(
   let tentarDeNovoEm = 0;
   let faltandoAgora: string[] = [];
   let atual: SkImage | null = null;
+  let encerrado = false;
   const img = (r: number, c: number) => {
     const k = `${dir}/${r}_${c}`;
     if (!cache.has(k)) cache.set(k, tile(k));
@@ -91,6 +99,7 @@ export function makeAtlas(
   };
   return {
     update(la: number, lo: number) {
+      if (encerrado) return;
       const r0 = Math.floor((90 - la) / deg) - (N >> 1);
       const c0 = Math.floor((lo + 180) / deg) - (N >> 1);
       const k = `${r0}/${c0}`;
@@ -112,7 +121,10 @@ export function makeAtlas(
       };
       const chaves = [...Array(N * N)].map((_, i) => [r0 + Math.floor(i / N), c0 + (i % N)] as const);
       Promise.all(chaves.map(([r, c]) => img(r, c))).then((ims) => {
-        if (my !== pending) return;
+        if (encerrado || my !== pending) {
+          if (encerrado) ims.forEach((im) => (im && im !== PENDENTE ? liberar(im) : undefined));
+          return;
+        }
         // Guarda só os blocos do mosaico atual: o cache não cresce durante voos longos.
         const atuais = new Set(chaves.map(([r, c]) => `${dir}/${r}_${c}`));
         for (const [k2, p] of cache) {
@@ -135,6 +147,7 @@ export function makeAtlas(
           canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
         });
         surface.flush();
+        paint.dispose();
         const snap = surface.makeImageSnapshot();
         const imagem = snap.makeNonTextureImage() ?? snap;
         if (imagem !== snap) liberar(snap);
@@ -143,6 +156,16 @@ export function makeAtlas(
         atual = imagem;
         onChange({ image: imagem, b: [c0 * deg - 180, 90 - r0 * deg, N * deg] });
       }, falhou);
+    },
+    dispose() {
+      encerrado = true;
+      pending++;
+      for (const p of cache.values()) {
+        p.then((im) => (im && im !== PENDENTE ? liberar(im) : undefined), () => {});
+      }
+      cache.clear();
+      liberarDepois(atual);
+      atual = null;
     },
   };
 }

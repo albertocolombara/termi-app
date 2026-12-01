@@ -12,7 +12,12 @@ async function imagem(passagem: Passagem, b: BlocoDeNuvem): Promise<SkImage | nu
   const f = await arquivoDaNuvem(passagem, b);
   if (!f) return null;
   try {
-    return Skia.Image.MakeImageFromEncoded(Skia.Data.fromBytes(await f.bytes()));
+    const data = Skia.Data.fromBytes(await f.bytes());
+    try {
+      return Skia.Image.MakeImageFromEncoded(data);
+    } finally {
+      data.dispose();
+    }
   } catch {
     return null;
   }
@@ -33,6 +38,7 @@ async function montar(passagem: Passagem, blocos: BlocoDeNuvem[]): Promise<SkIma
     canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
   });
   surface.flush();
+  paint.dispose();
   ims.forEach(liberar);
   const snap = surface.makeImageSnapshot();
   const final = snap.makeNonTextureImage() ?? snap;
@@ -51,10 +57,12 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
   let tentarApos = 0;
   let pendente = 0;
   let atuais: (SkImage | null)[] = [];
+  let encerrado = false;
   // Sem versão guardada (ex.: tela de teste, ou o embarque não achou o índice): busca uma vez.
   let versao: Promise<unknown> = versaoDasNuvens() ? Promise.resolve() : atualizarVersaoDasNuvens();
   return {
     update(la: number, lo: number) {
+      if (encerrado) return;
       const m = mosaicoDeNuvens({ lat: la, lon: lo });
       const k = `${m.oeste}/${m.norte}`;
       // Mesmo mosaico: nada a fazer, ou espera 1 min antes de tentar de novo (sem rede).
@@ -63,14 +71,14 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
       pronto = false;
       const meu = ++pendente;
       const falhou = () => {
-        if (meu !== pendente) return;
+        if (encerrado || meu !== pendente) return;
         tentarApos = Date.now() + 60_000;
         if (!versaoDasNuvens()) versao = atualizarVersaoDasNuvens();
       };
       versao
         .then(() => Promise.all(PASSAGENS.map((p) => montar(p, m.blocos))))
         .then(([dia, noite]) => {
-          if (meu !== pendente) {
+          if (encerrado || meu !== pendente) {
             liberar(dia);
             liberar(noite);
             return;
@@ -81,6 +89,12 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
           atuais = [dia, noite];
           onChange({ dia: dia ?? noite, noite: noite ?? dia, b: [m.oeste, m.norte, m.lado] });
         }, falhou);
+    },
+    dispose() {
+      encerrado = true;
+      pendente++;
+      atuais.forEach((im) => liberarDepois(im));
+      atuais = [];
     },
   };
 }

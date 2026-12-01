@@ -140,6 +140,13 @@ export function Janela({
   const [nuvens, setNuvens] = useState<NuvensState>({ dia: null, noite: null, b: OFF });
   const atlasDeNuvens = useRef<ReturnType<typeof makeAtlasDeNuvens> | null>(null);
   if (!atlasDeNuvens.current) atlasDeNuvens.current = makeAtlasDeNuvens(setNuvens);
+  useEffect(
+    () => () => {
+      atlases.current?.forEach((a) => a.dispose());
+      atlasDeNuvens.current?.dispose();
+    },
+    [],
+  );
   const nuvensShaders = useMemo(() => ({ dia: texShader(nuvens.dia), noite: texShader(nuvens.noite) }), [nuvens.dia, nuvens.noite]);
   const atlasShaders = useMemo(
     () => ({ near: texShader(near.image), mid: texShader(mid.image), imp: texShader(imp.image) }),
