@@ -983,6 +983,8 @@ export const ptBR = {
   },
   metaDiaria: {
     hoje: 'Meta de hoje',
+    definir: 'Definir meta diária',
+    definirAcessivel: 'Definir meta diária. Toque para escolher quantas horas focar por dia.',
     deHoras: 'de {h}h',
     alterarTitulo: 'Meta diária',
     alterarSubtitulo: 'Quanto tempo você quer focar por dia?',

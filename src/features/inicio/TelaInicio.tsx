@@ -119,8 +119,8 @@ export function TelaInicio() {
               </Text>
             </View>
           </Pressable>
-          {/* Pílula unificada Plus | $ saldo (quando já é Plus, padding simétrico para centralizar o saldo) */}
-          <View style={[styles.pilulaTopo, classe === 'primeira' && styles.pilulaTopoSemPlus]}>
+          {/* Plus + $ saldo sem caixa ao redor (Figma 1032:14412) */}
+          <View style={styles.pilulaTopo}>
             {classe !== 'primeira' ? (
               <Pressable
                 accessibilityRole="button"
@@ -155,13 +155,11 @@ export function TelaInicio() {
                 <Text variant="Caption/Strong 12" style={{ fontSize: 12.5 }}>{duracaoTotal(resumo.minutos)}</Text>
                 <Text variant="Caption/Regular 12" tone="tertiary">foco</Text>
               </View>
-              {hojeStats.sequencia >= 2 ? (
+              {hojeStats.sequencia >= 1 ? (
                 <View style={styles.resumoPar}>
+                  <Icon name="sequencia" size={18} />
                   <Text variant="Caption/Strong 12" style={{ fontSize: 12.5 }}>
-                    {`${hojeStats.sequencia >= 3 ? '🔥 ' : ''}${hojeStats.sequencia}d`}
-                  </Text>
-                  <Text variant="Caption/Regular 12" tone="tertiary">
-                    seguidos
+                    {`${hojeStats.sequencia}d`}
                   </Text>
                 </View>
               ) : null}
@@ -189,17 +187,8 @@ export function TelaInicio() {
       </View>
 
       <View style={{ gap: space[16], paddingHorizontal: screenGutter }}>
-        {!voos.isSuccess ? null : semHistorico ? (
-          <View style={{ gap: space[8], paddingHorizontal: space[8] }}>
-            <Text variant="Heading/Data 24" tone="accent" style={{ textAlign: 'center' }}>
-              {t('inicio.primeiroVooTitulo')}
-            </Text>
-            <Text variant="Body/Medium 14" tone="secondary" style={{ textAlign: 'center' }}>
-              {t('inicio.primeiroVooTexto')}
-            </Text>
-          </View>
-        ) : metaDoDia !== null ? (
-          /* Meta de hoje / Meta diária alcançada (Figma I1 / I1b) */
+        {voos.isSuccess ? (
+          /* Meta de hoje / Definir meta diária / Meta alcançada (Figma 1032:14396 / I1 / I1b) */
           <MetaDiariaBloco
             metaH={metaDoDia}
             minutosHoje={hojeStats.minutos}
@@ -249,7 +238,7 @@ export function TelaInicio() {
           </View>
         ) : (
           <Button
-            label={t(semHistorico ? 'onboardingV2.escolherTempo' : 'inicio.novoVoo')}
+            label={t(semHistorico ? 'inicio.primeiroVooTitulo' : 'inicio.novoVoo')}
             onPress={() => router.push('/voo')}
             style={semHistorico ? styles.sombraDoBotao : undefined}
           />
@@ -320,16 +309,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space[8],
-    paddingVertical: space[4],
-    paddingLeft: space[6],
-    paddingRight: space[12],
-    borderRadius: radius.full,
-    backgroundColor: color.surface.card,
-  },
-  pilulaTopoSemPlus: {
-    paddingLeft: space[12],
-    paddingRight: space[12],
+    gap: space[10],
   },
   saldoTexto: { paddingVertical: space[2] },
   barraResumo: {

@@ -3,7 +3,7 @@
  * Monocromáticos aceitam `color`; os de várias cores (tiles, etapas, Termi Premium) mantêm as cores do Figma.
  */
 import React from 'react';
-import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { ICONES_V2 } from './iconesV2';
 import { color as C, gold } from './tokens';
 
@@ -427,6 +427,36 @@ const ICONS = {
     ),
   },
   confirmacao: { box: 16, color: C.accent.default, draw: (c) => <Path d="M3 8.5L6 11.5L13 4.5" {...stroke(c, 1.8)} /> },
+  /** Figma 936:25962: ícone de sequência (fogo) com gradiente radial amarelo→laranja e brilho suave embaixo. */
+  sequencia: {
+    box: 20,
+    size: 16,
+    color: '#F44A22',
+    draw: () => (
+      <>
+        <Defs>
+          <RadialGradient id="seqGlow" cx="50%" cy="62%" r="50%">
+            <Stop offset={0} stopColor="#F9E813" stopOpacity={0.55} />
+            <Stop offset={0.45} stopColor="#F44A22" stopOpacity={0.38} />
+            <Stop offset={1} stopColor="#F44A22" stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="seqFlame" cx="51%" cy="94%" rx="48%" ry="64%">
+            <Stop offset={0} stopColor="#F9E813" />
+            <Stop offset={1} stopColor="#F44A22" />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={10} cy={12.6} r={9} fill="url(#seqGlow)" />
+        <G transform="translate(-1.3 -1.8) scale(1.24)">
+          <Path
+            d="M9.43667 4C9.81583 6.4325 11.98 7.47083 11.98 9.90333C12.5517 9.55917 12.9192 8.99333 13.0883 8.27C14.0508 9.44833 14.3367 10.685 13.9108 12.1317C13.3158 14.1617 11.455 15.5442 8.95833 15.5442C6.03583 15.5442 4 13.8583 4 11.3442C4 9.46 5.00917 8.04833 6.45583 7.07417C6.3975 8.19417 6.6775 8.84167 7.1325 9.24417C7.465 7.0625 8.87083 5.96583 9.43667 4ZM9.1625 10.3525C8.83 11.1808 7.745 11.6183 7.745 12.715C7.745 13.5142 8.26417 13.9983 9.01667 13.9983C9.80417 13.9983 10.3583 13.485 10.3583 12.68C10.3583 11.9275 9.97917 11.2042 9.1625 10.3525Z"
+            fill="url(#seqFlame)"
+            fillRule="evenodd"
+            clipRule="evenodd"
+          />
+        </G>
+      </>
+    ),
+  },
   // Multicoloridos (cores fixas do Figma)
   checkStep: {
     box: 18,

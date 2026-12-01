@@ -11,7 +11,7 @@ import { duracaoTotal } from '@/features/voo/formato';
 import { t } from '@/i18n';
 
 export type MetaDiariaBlocoProps = {
-  metaH: number;
+  metaH: number | null;
   minutosHoje: number;
   alcancada: boolean;
   onAbrirFolha?: () => void;
@@ -19,6 +19,26 @@ export type MetaDiariaBlocoProps = {
 };
 
 export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha, onAlterarMeta }: MetaDiariaBlocoProps) {
+  if (metaH === null) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('metaDiaria.definirAcessivel')}
+        hitSlop={8}
+        onPress={onAlterarMeta}
+        style={({ pressed }) => [styles.bloco, pressed && { opacity: 0.78 }]}
+      >
+        <View style={styles.linha}>
+          <Text variant="Caption/Regular 12" tone="secondary">
+            {t('metaDiaria.definir')}
+          </Text>
+          <Icon name="chevronRight" size={14} color={color.text.tertiary} />
+        </View>
+        <View style={styles.trilho} />
+      </Pressable>
+    );
+  }
+
   const metaMin = metaH * 60;
   const progresso = metaMin > 0 ? Math.min(1, minutosHoje / metaMin) : 0;
 
