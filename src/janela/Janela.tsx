@@ -14,6 +14,7 @@ import {
   Skia,
   SkImage,
   SkShader,
+  type SkPicture,
   TileMode,
   useImage,
   vec,
@@ -255,6 +256,12 @@ export function Janela({
   // Mesma ordem dos "uniform shader" no SKSL.
   const filhos = [base.bD, base.bN, base.dN, nuvensShaders.dia, nuvensShaders.noite, atlasShaders.near, atlasShaders.mid, atlasShaders.imp];
 
+  // Objetos nativos dos quadros anteriores. Cada quadro cria um shader e um "picture" novos; sem
+  // liberar, eles só saíam quando o coletor da thread de interface rodasse, o que quase não
+  // acontece: a memória do app subia ~100 MB por minuto com a janela aberta (Alberto, 01/12/2026).
+  // Guarda os dois últimos quadros (a tela pode ainda estar desenhando o anterior) e libera o resto.
+  const antigos = useSharedValue<(SkPicture | SkShader)[]>([]);
+
   // Um quadro da paisagem, montado na thread de interface a cada avanço do relógio.
   const picture = useDerivedValue(() => {
     // Segundos desde a última leitura; até 2 s de folga se a próxima leitura atrasar.
@@ -279,12 +286,30 @@ export function Janela({
     });
     const rec = Skia.PictureRecorder();
     const canvas = rec.beginRecording(Skia.XYWHRect(0, 0, lw, lh));
+    let shader: SkShader | null = null;
     if (effect) {
       const paint = Skia.Paint();
-      paint.setShader(effect.makeShaderWithChildren(uniforms, filhos));
+      shader = effect.makeShaderWithChildren(uniforms, filhos);
+      paint.setShader(shader);
       canvas.drawRect(Skia.XYWHRect(0, 0, lw, lh), paint);
+      paint.dispose();
     }
-    return rec.finishRecordingAsPicture();
+    const quadro = rec.finishRecordingAsPicture();
+    rec.dispose();
+    const fila = antigos.value;
+    fila.push(quadro);
+    if (shader) fila.push(shader);
+    // Mantém os objetos dos 2 últimos quadros (até 4 itens).
+    while (fila.length > 4) {
+      const velho = fila.shift();
+      try {
+        velho?.dispose();
+      } catch {
+        // já liberado
+      }
+    }
+    antigos.value = fila;
+    return quadro;
   });
 
   // Beacon vermelho da fuselagem: pulso lento a cada 3,6 s, só ao entardecer e à noite.
