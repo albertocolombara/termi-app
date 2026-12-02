@@ -21,9 +21,6 @@ import {
 } from '@shopify/react-native-skia';
 import { Easing, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { mostrarFerramentasDev } from '@/config/env';
-import { ATLAS_PX_LEVE, useTesteDaJanela } from '@/data/preferencias/testeDaJanela';
-
 import { ATLAS_PX, SKSL, uniformArray } from './shader';
 import { makeAtlas, AtlasState } from './tiles';
 import { makeAtlasDeNuvens, type NuvensState } from './nuvens';
@@ -56,9 +53,9 @@ const ease = (x: number) => {
   return 0.5 - 0.5 * Math.cos(Math.PI * x);
 };
 
-function texShader(img: SkImage | null, mip = true): SkShader {
+function texShader(img: SkImage | null): SkShader {
   return img
-    ? img.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, mip ? MipmapMode.Linear : MipmapMode.None)
+    ? img.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.Linear)
     : EMPTY;
 }
 
@@ -120,17 +117,13 @@ export function Janela({
   const lw = Math.round(width / scale);
   const lh = Math.round(height / scale);
 
-  // Teste "Janela leve" (só builds de teste): lido ao montar a janela.
-  const [leve] = useState(() => mostrarFerramentasDev && useTesteDaJanela.getState().leve);
-  const px = leve ? ATLAS_PX_LEVE : ATLAS_PX;
-  const mip = !leve;
   const bD = useImage(require('../../assets/janela/base_dia.jpg'));
   const bN = useImage(require('../../assets/janela/base_noite.jpg'));
   const dN = useImage(require('../../assets/janela/det_noite.jpg'));
 
   const base = useMemo(
-    () => ({ bD: texShader(bD, mip), bN: texShader(bN, mip), dN: texShader(dN, mip) }),
-    [bD, bN, dN, mip],
+    () => ({ bD: texShader(bD), bN: texShader(bN), dN: texShader(dN) }),
+    [bD, bN, dN],
   );
 
   const [near, setNear] = useState<AtlasState>({ image: null, b: OFF });
@@ -139,9 +132,9 @@ export function Janela({
   const atlases = useRef<ReturnType<typeof makeAtlas>[] | null>(null);
   if (!atlases.current) {
     atlases.current = [
-      makeAtlas('w10', 10, px.near, setNear),
-      makeAtlas('w8', 8, px.mid, setMid),
-      makeAtlas('l9', 9, px.imp, setImp),
+      makeAtlas('w10', 10, ATLAS_PX.near, setNear),
+      makeAtlas('w8', 8, ATLAS_PX.mid, setMid),
+      makeAtlas('l9', 9, ATLAS_PX.imp, setImp),
     ];
   }
   // Nuvens reais (satélite, a cada 3 h), em volta do avião.
@@ -155,10 +148,10 @@ export function Janela({
     },
     [],
   );
-  const nuvensShaders = useMemo(() => ({ dia: texShader(nuvens.dia, mip), noite: texShader(nuvens.noite, mip) }), [nuvens.dia, nuvens.noite, mip]);
+  const nuvensShaders = useMemo(() => ({ dia: texShader(nuvens.dia), noite: texShader(nuvens.noite) }), [nuvens.dia, nuvens.noite, mip]);
   const atlasShaders = useMemo(
-    () => ({ near: texShader(near.image, mip), mid: texShader(mid.image, mip), imp: texShader(imp.image, mip) }),
-    [near.image, mid.image, imp.image, mip],
+    () => ({ near: texShader(near.image), mid: texShader(mid.image), imp: texShader(imp.image) }),
+    [near.image, mid.image, imp.image],
   );
 
   const [reduceMotion, setReduceMotion] = useState(false);

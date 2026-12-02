@@ -443,8 +443,6 @@ export const en = {
       limparDescricao: 'Test: a big drop means what grew was garbage waiting for cleanup, not a leak',
       limpou: 'Before {antes} · after {depois}',
       semLimpeza: 'This build can’t force a cleanup',
-      janelaLeve: 'Light window',
-      janelaLeveDescricao: 'Test: lower-resolution landscape and no mipmaps. Applies when the window opens again (switch to the globe and back)',
     },
     privacidade: 'Privacy',
     contaEPrivacidade: 'Account & privacy',
