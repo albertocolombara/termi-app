@@ -61,7 +61,7 @@ Onboarding 03 (30/11/2026).
 
 **Exceções e erros**
 
-- **E1 — Compra falha ou é cancelada:** o Sistema volta à oferta sem mudar o preço nem o desconto.
+- **E1 — Compra falha ou é cancelada:** o Sistema volta ao Plus sem mudar o preço.
 
 **Pós-condições:** introdução marcada como concluída ao sair dela. As decisões sobre aviso e meta são registradas quando o Viajante chega a cada etapa.
 
@@ -73,7 +73,7 @@ Onboarding 03 (30/11/2026).
 - [ ] Toda permissão do sistema é precedida da tela explicativa.
 - [ ] O X do Plus aberto na cabine retorna às vistas disponíveis para o voo.
 - [ ] O primeiro pouso registra o progresso mesmo ao dispensar a meta.
-- [ ] O preço da oferta não muda ao tentar fechar a tela e não há contador.
+- [ ] O preço do Plus não muda ao tentar fechar a tela e não há contador.
 
 ---
 
@@ -274,7 +274,7 @@ Onboarding 03 (30/11/2026).
 <a id="uc-07"></a>
 ### UC-07 — Usar o bloqueio de apps (deep flight)
 
-> **Condicionado:** só existe se o recurso for aprovado num teste na Play Store (RN-23).
+> **Condicionado e pós-v1:** só existe se o recurso for aprovado num teste na Play Store (RN-23). Fica para depois da v1 (decidido pelo Alberto em 02/12/2026).
 
 - **Objetivo:** bloquear distrações durante o voo, com apps permitidos.
 - **Ator principal:** Viajante (primeira classe).
@@ -495,9 +495,8 @@ Onboarding 03 (30/11/2026).
 
 **Fluxos alternativos**
 
-- **A1 — Variante boas-vindas:** depois do 3º voo, o anual mostra R$ 59,90 no 1º ano, com o preço cheio riscado e "−33%".
-- **A2 — Fechar pelo X:** o Sistema volta à tela anterior e mantém o plano Econômica.
-- **A3 — Restaurar compras:** o Sistema consulta a loja e reativa a primeira classe se houver compra.
+- **A1 — Fechar pelo X:** o Sistema volta à tela anterior e mantém o plano Econômica.
+- **A2 — Restaurar compras:** o Sistema consulta a loja e reativa a primeira classe se houver compra.
 
 **Exceções e erros**
 
@@ -552,7 +551,7 @@ Onboarding 03 (30/11/2026).
 <a id="uc-15"></a>
 ### UC-15 — Criar conta e sincronizar
 
-> Provedor: **Supabase** (ADR-10). Método de entrada (Google; Apple no iOS) ainda é proposta.
+> Provedor: **Supabase** (ADR-10). Entrada **só com o Google** (decidido pelo Alberto em 02/12/2026). No iOS, a App Store exige também "Entrar com a Apple": o Google fica em destaque, com o aviso de que é ele que sincroniza com o Android, e os Ajustes do iOS permitem ligar a conta Google a uma conta Apple.
 
 - **Objetivo:** proteger o progresso e usá-lo em outro aparelho.
 - **Ator principal:** Viajante.
@@ -561,13 +560,14 @@ Onboarding 03 (30/11/2026).
 
 **Fluxo principal**
 
-1. O Viajante escolhe o método de entrada.
+1. O Viajante toca em "Entrar com o Google" e escolhe a conta no seletor do sistema.
 2. O Sistema cria a conta e envia o progresso local.
 3. O Sistema confirma a sincronização.
 
 **Fluxos alternativos**
 
 - **A1 — Entrar num aparelho novo:** o Sistema baixa o progresso e o combina com o local sem perder nada.
+- **A2 — Apagar a conta:** pelo app e por uma página na web (exigência da Play); o progresso no aparelho continua.
 
 **Exceções e erros**
 
@@ -582,6 +582,7 @@ Onboarding 03 (30/11/2026).
 
 - [ ] A conta nunca é exigida para usar o app.
 - [ ] Nenhuma sincronização apaga voos, carimbos ou souvenirs.
+- [ ] A conta pode ser apagada pelo app e pela web.
 
 <a id="uc-16"></a>
 ### UC-16 — Exportar ou apagar dados

@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { recompensaDaMeta } from '@/domain/meta/metaDiaria';
+import type { Classe } from '@/domain/sessao/duracao';
 import { META_DIARIA_PADRAO, METAS_DIARIAS_H, type MetaDiariaH } from '@/domain/onboarding/plano';
 import { BottomSheet, Button, color, haptic, radius, space, Text } from '@/ds';
 import { duracao } from '@/features/voo/formato';
@@ -23,16 +24,18 @@ export type FolhaAlterarMetaProps = {
   /** Meta mantida hoje quando a escolha só começa amanhã. */
   manterHoje?: MetaDiariaH | null;
   podeSalvar: boolean;
+  /** Classe atual do usuário: no Plus a prévia do bônus vale em dobro. */
+  classe?: Classe;
   onSalvar: (novaMeta: MetaDiariaH) => boolean;
   onFechar: () => void;
 };
 
-export function FolhaAlterarMeta({ visivel, metaAtual, minutosQueContam, manterHoje, podeSalvar, onSalvar, onFechar }: FolhaAlterarMetaProps) {
+export function FolhaAlterarMeta({ visivel, metaAtual, minutosQueContam, manterHoje, podeSalvar, classe = 'economica', onSalvar, onFechar }: FolhaAlterarMetaProps) {
   const [escolha, setEscolha] = useState<MetaDiariaH | null>(null);
   const [confirmacao, setConfirmacao] = useState<string | null>(null);
   const selecionada = escolha ?? metaAtual ?? META_DIARIA_PADRAO;
 
-  const { milhas, dolares } = recompensaDaMeta(selecionada);
+  const { milhas, dolares } = recompensaDaMeta(selecionada, classe);
   const definindo = metaAtual === null;
   let subtitulo = t(definindo ? 'onboardingV2.metaTexto' : 'metaDiaria.alterarSubtitulo');
   if (manterHoje) subtitulo = t('metaDiaria.alterarAmanhaSubtitulo', { h: manterHoje });

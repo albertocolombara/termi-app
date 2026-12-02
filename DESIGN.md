@@ -291,7 +291,7 @@ Telas no Figma: "Estados do voo · v2" (E1–E8 e E5b) e "Erros e estados vazios
 - Nomes de componentes e tokens **iguais no Figma e no código**.
 - Terminologia fixa: Econômica / Primeira classe; Novo voo; Partidas; Cartão de embarque; Serviço de bordo; Pousar antes / Pousou antes; Sua mala; Passaporte; Diário de bordo; Estatísticas.
 - Moeda sempre com `$` e sem casas decimais.
-- Mala e passaporte se adaptam a qualquer número de países: hoje 13, com novos em breve.
+- Mala e passaporte se adaptam a qualquer número de países: hoje 14, com novos em breve.
 - Fundo `bg.flight` em todas as telas de voo; `bg.app` no resto.
 
 ## 18. Evolução do design system

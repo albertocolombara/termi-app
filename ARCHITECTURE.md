@@ -162,7 +162,7 @@ termi-app/
 │   │   ├── avisos/              # expo-notifications + notificação fixa
 │   │   ├── audio/
 │   │   ├── compras/             # RevenueCat
-│   │   └── bloqueio/            # Deep flight (condicionado)
+│   │   └── bloqueio/            # Deep flight (condicionado, pós-v1)
 │   ├── janela/                  # Do protótipo: Janela.tsx, shader.ts, tiles.ts, geo.ts
 │   ├── ds/                      # Do protótipo (branch design-system, PR #1): tokens e componentes
 │   ├── i18n/
@@ -195,7 +195,7 @@ Decisões do modelo:
 - **O saldo é a soma do livro-caixa**, não um número solto. Isso facilita auditoria, sincronização sem conflito e evita perder dinheiro por bug.
 - **A sessão guarda uma cópia do voo no embarque.** O voo real pode sumir do cache; o histórico não pode.
 - **Milhas e minutos totais são derivados das sessões.** O nível também.
-- **A coleção não tem tamanho fixo.** Hoje são 13 países, e novos entram em pouco tempo. Total, progresso e espaços pontilhados vêm do catálogo vigente; um país novo nunca substitui outro nem afeta souvenirs comprados. Com o catálogo remoto, países novos entram sem nova versão do app (o modelo 3D é baixado sob demanda) [Decidido em 25/11/2026].
+- **A coleção não tem tamanho fixo.** Hoje são 14 países, e novos entram em pouco tempo. Total, progresso e espaços pontilhados vêm do catálogo vigente; um país novo nunca substitui outro nem afeta souvenirs comprados. Com o catálogo remoto, países novos entram sem nova versão do app (o modelo 3D é baixado sob demanda) [Decidido em 25/11/2026].
 - **Registros são só acrescentados** (voos, carimbos, souvenirs, lançamentos). Nada que foi conquistado é apagado por regra de negócio; só por pedido explícito do usuário (UC-16).
 
 ### 5.2 Relacionamentos
@@ -293,7 +293,7 @@ Funções puras em `src/domain`:
 | Firebase (Auth + Firestore) | Login com Google simples no Android | Modelo de documentos; lock-in |
 | Só Android Auto Backup + login da loja | Zero servidor | Não sincroniza entre aparelhos; iOS diferente |
 
-  **Decidido (19/11/2026): Supabase** (Postgres + Auth), projeto `eavuayeisrnzzpdbpugt`, região São Paulo. Plano grátis no desenvolvimento e no teste fechado; Pro no lançamento, pelos backups diários **[Proposta]**. Configuração: Data API ligada, sem exposição automática de tabelas novas e RLS ligado em toda tabela nova (cada usuário só lê e grava as próprias linhas). Só a chave publicável vai para o app; a chave secreta nunca sai do painel. Login: Google (e Apple no iOS) **[Proposta]**. Sincronização por eventos acrescentados (sessões, lançamentos, souvenirs), com união em vez de sobrescrita.
+  **Decidido (19/11/2026): Supabase** (Postgres + Auth), projeto `eavuayeisrnzzpdbpugt`, região São Paulo. Plano grátis no desenvolvimento e no teste fechado; Pro no lançamento, pelos backups diários **[Proposta]**. Configuração: Data API ligada, sem exposição automática de tabelas novas e RLS ligado em toda tabela nova (cada usuário só lê e grava as próprias linhas). Só a chave publicável vai para o app; a chave secreta nunca sai do painel. Login: **só Google** (decidido pelo Alberto em 02/12/2026), pelo Credential Manager no Android e `signInWithIdToken` no Supabase. No iOS, a App Store exige também Apple; a conta Google continua sendo a que sincroniza com o Android, e o Supabase permite ligar as duas identidades. Exclusão de conta pelo app e pela web (Play). Sincronização por eventos acrescentados (sessões, lançamentos, souvenirs), com união em vez de sobrescrita.
 - **Autorização de recursos pagos:** decidida no app pelo direito do RevenueCat. Os recursos premium são locais (duração, vistas, sons, estatísticas), então não há API a proteger. A integridade do saldo é local; como a moeda não vale dinheiro real, o risco de fraude é aceito.
 
 ## 9. Integrações e serviços externos
@@ -440,7 +440,7 @@ Observabilidade:
 
 - O CI do protótipo gera só `arm64-v8a`, com memória limitada (Gradle 2 GB, Kotlin 1,5 GB) para caber no runner; o app de produção deve gerar AAB com as ABIs exigidas pela Play [Proposta].
 - Atualizações OTA (EAS Update) só para JS; mudanças nativas exigem novo build.
-- Política da Play antes do lançamento: declaração de alarmes exatos; teste do bloqueio de apps.
+- Política da Play antes do lançamento: declaração de alarmes exatos. O teste do bloqueio de apps ficou para depois da v1 (02/12/2026).
 
 ## 16. Decisões arquiteturais (ADRs resumidas)
 
@@ -584,7 +584,7 @@ A paisagem é desenhada num canvas menor e ampliada; asa e moldura ficam sempre 
 - **Modelagem no Blender** (`Medalhas/blender`): as formas principais viram relevo de verdade; os detalhes finos (rosto, dobras, chama) vêm do sombreado da imagem, como textura por cima. A imagem de referência não é ampliada; o desenho vai até a borda e pode ser cortado por ela.
 - **Padrão:** mesmo corpo e borda; campo em prata polida (espelho), relevo em prata jateada com bordas escurecidas; faixa lisa separada por filete curvo, com o nome do país em relevo, em arco, na fonte Bahnschrift, na forma nativa (日本 em Yu Gothic Bold).
 - **Tripo descartada:** gerava modelos pesados e irregulares entre si.
-- **Prontas:** Portugal, EUA, Brasil, Reino Unido, Japão e França. Prévia da vitrine: "Termi · Souvenir" (https://claude.ai/artifact/72WA1o8ii1Q7QcPLmKqY7f), com luz de estúdio escura e luz rasante; o grão jateado e o escurecimento das bordas ficam no material do app.
+- **Coleção inicial (02/12/2026, medalhas refeitas pelo Alberto):** Itália, Reino Unido, Alemanha, França, Brasil, Argentina, EUA, Canadá, Japão, China, Emirados Árabes Unidos, Egito, África do Sul e Austrália. **Prontas:** Itália, Reino Unido, Alemanha, França, Brasil, Argentina, EUA, Japão e China. **Faltam:** Canadá, Emirados Árabes Unidos, Egito, África do Sul e Austrália. Antes eram 13 países com Portugal, Espanha, Holanda, Chile e Uruguai; o catálogo do R2 e o `catalogo-embutido.json` ainda precisam ser atualizados. Prévia da vitrine: "Termi · Souvenir" (https://claude.ai/artifact/72WA1o8ii1Q7QcPLmKqY7f), com luz de estúdio escura e luz rasante; o grão jateado e o escurecimento das bordas ficam no material do app.
 - **No app [Proposta]:** exportar em glTF/GLB para o react-native-filament, com imagem 2D de reserva.
 
 ### 19.3 Termi (Rive)
