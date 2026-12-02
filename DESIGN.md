@@ -12,7 +12,7 @@
 
 - **Escuro por padrão.** Fundo quase preto (`ink`), conteúdo branco em opacidades, amarelo como único acento de ação. O tema escuro é o único tema na v1.
 - **O real em destaque.** A janela (céu, terra, nuvens reais) e os souvenirs em metal realista são os elementos mais ricos da tela. A interface ao redor fica sóbria para não competir.
-- **O Termi traz o calor.** A mala laranja com olhinhos é o personagem e o ponto de afeto; aparece em poses diferentes conforme o momento (não há pose oficial).
+- **O Termi** é a malinha amarela com olhos de cápsula. A pose neutra é frontal e simétrica. O olhar e a pose variam conforme a cena.
 - **Linguagem de aviação** em textos e estados: embarque, partidas, cartão de embarque, serviço de bordo, pousar antes, passaporte, diário de bordo, primeira classe, econômica.
 
 ## 2. Princípios de UX/UI
@@ -28,24 +28,24 @@
 
 | Elemento | Definição | Status |
 |---|---|---|
-| **Termi** | Mala laranja com olhinhos; avatar do app e guardiã da coleção | Decidido; animações em Rive |
+| **Termi** | Malinha flat amarela, com alça vazada e olhos pretos de 14 unidades na grade de 100 | Aprovada em 02/12/2026 para aparições estáticas e animadas |
 | **Ícone do app** | Mala laranja com olhinhos sobre fundo preto | Decidido |
 | **Plus** (Figma v3, 24/11/2026) | Nome da assinatura, no lugar de "Termi Premium" e "Primeira classe". Identidade simples, sem o mascote: pílula com fundo e borda amarelos leves (`color.plus.*`) e "Plus" em Geist Pixel Grid amarelo (componente `Plus`, tamanhos padrão e pequeno). Substitui o selo dourado nas listas (sons, vistas) e no dial | Decidido |
 | **Termi · Painel de partidas** (Figma v3) | Painel de placas giratórias com olhos em placas amarelas. É o ícone dos avisos do Termi em voo (`PainelDePartidas`). Faz parte da direção visual com menos foco na mala; o Alberto ainda decide se a mala sai ou é trocada | Em teste |
 | **Globo de rotas** (Figma v3) | Globo pontilhado (terra em pontos azul-acinzentados, mar azul-marinho, halo) com as rotas voadas em amarelo. Início e Estatísticas. Diferente do globo do voo. Código: `src/globo-rotas` | Decidido |
-| **Termi Premium** (substituído pelo Plus) | Termi em ouro com reflexo. Variante Grande (≥ ~36 px) com etiqueta de bagagem prioritária creme e estrela dourada; variante Pequena (16–24 px) sem etiqueta. Só marca status; nunca substitui o Termi laranja das telas | Decidido |
+| **Termi Premium** (substituído pelo Plus) | Selo histórico de status em ouro com reflexo. A variante grande tem etiqueta de bagagem prioritária e a pequena simplifica o desenho | Decidido |
 | **Dourado** | Reservado à primeira classe (selo, Termi Premium, anel do avatar) | Decidido |
 | **Souvenirs** | Medalhas cunhadas em metal realista: países em níquel/prata, cidades em cobre, raras em latão; nome do país na forma nativa, em arco, fonte Bahnschrift (日本 em Yu Gothic Bold) | Decidido |
 | **Companhias** | Cauda pintada com a bandeira do país; nunca logo ou pintura real desenhados pelo app. Em teste (26/11/2026): foto creditada do Planespotters em "Sobre este voo" | Decidido (foto em teste) |
 | Nome | "Termi: Focus Flights" | Provisório |
 
-**Papéis das cores de destaque (decidido em 19/11/2026):**
+**Papéis das cores de destaque** (mascote atualizado em 02/12/2026)
 
-- **Amarelo** (`yellow/500`): só ações e seleção, como a sinalização dos aeroportos.
-- **Laranja do Termi** (`#F28C28` no ícone e na notificação): só o personagem e a marca. Fica como está; um laranja mais forte se destacaria demais num avatar.
+- **Amarelo** (`yellow/500`, `#FFC629`) identifica ações, seleção e o corpo flat do Termi.
+- **Laranja** aparece nos pictogramas de bordo e na identidade do ícone de instalação.
 - **Laranja internacional** (`orange-intl/500`, `#F44A22`, via `status.warning`): avisos. Referência: "Aviso · avisos desligados" no Figma (tela X8).
 
-A variável `brand/termi` (alias de `orange/500`) existe no Figma e no código desde 19/11/2026. A ilustração da mala no Figma ainda usa a cor solta; ligar à variável quando a mala for revisada.
+A cor dos olhos é fixa em `#0A0B0D`, inclusive sobre cartões ou fundos claros.
 
 ## 4. Tipografia
 
@@ -116,7 +116,7 @@ Gradiente linear da esquerda para a direita, como no código do protótipo: `#D9
 | Acento | `accent.default` | yellow/500 | CTAs, seleção, progresso |
 | | `accent.subtle` | yellow/900 | Fundo de selos |
 | | `accent.on` | brown/950 | Conteúdo sobre o amarelo |
-| Marca | `brand.termi` | orange/500 | Termi, marca e ícones de voo (avião, serviço de bordo) |
+| Marca | `brand.termi`, `brand.olhosTermi`, `brand.iconeDeBordo` | yellow/500, ink/975, orange/500 | Corpo e olhos do mascote, pictogramas de bordo |
 | Status | `status.warning` | orange-intl/500 | Avisos |
 | | `status.success` | green/500 | Sucesso, "ao vivo" |
 | Texto | `text.primary` | white/100 | |
@@ -186,7 +186,7 @@ Componentes da página Design System do Figma, já em código no protótipo (PR 
 | Section header | |
 | Bottom sheet | Alça centralizada no topo (padrão do MD3); vista da janela, motivo da viagem, confirmações |
 | Ícones | 31 ícones de traço (`Icon/*`), incluindo `Icon/Termi Premium` |
-| Illustration/Suitcase | Mala laranja (ilustração) |
+| Illustration/Suitcase | Termi flat amarelo (ilustração) |
 
 Composições de tela, também na página Design System e ainda não levadas para o código: Avatar (Classe=Econômica/Primeira), Termi Premium, Menu lateral e Menu lateral / Item, Início / Cabeçalho, Início / Rodapé, Em voo / Painel superior, Em voo / Painel inferior, Em voo / Botão · Som, Em voo / Botão · Vista da janela, Paywall / Benefícios, Paywall / Plano, Paywall / Planos e Paywall / Planos · boas-vindas. A "Identificação do voo" (variante Cauda), citada na visão do produto, não está nessa página: confirmar onde fica.
 
@@ -246,16 +246,16 @@ No controle segmentado, o indicador do segmento ativo desliza até o segmento to
 
 | Animação | Duração | Onde |
 |---|---|---|
-| `termi_inicio_pensando` (loop: olha, balões com medalhas, volta) | 6,4 s | Início |
-| `termi_inicio_idle` (flutua, pisca, olha) | 4,8 s | Outras telas |
-| `termi_novo_voo_comemora` | 3,2 s | "Novo voo" → dial |
+| `termi_inicio_pensando` | 6,4 s | Preparação do plano no onboarding |
+| `termi_inicio_idle` (corpo parado, piscada) | 4,8 s | Seletor de tempo, com olhar vinculado ao botão |
+| `termi_novo_voo_comemora` | 3,2 s | Disponível no arquivo Rive |
 | `termi_espera_loop` (esteira) | 0,8 s | Tela de embarque |
 | `termi_embarcou` (pulinho, sai pela esteira) | 2,6 s | Fim do embarque |
 | Mala abrindo | ~1,4 s | Início → Sua mala |
 | Carrossel do paywall | 3,5 s por slide | Paywall |
 | Beacon da fuselagem | 1 pulso a cada 3,6 s, fraco | Janela (entardecer e noite) |
 
-Controle pelo view model "Termi" no Rive: `pensando`, `novoVoo`, `esteira`, `embarcou`. As animações que se encadeiam começam na mesma pose, para não haver salto. Sem strobe e sem luz vermelha de navegação na asa.
+O view model "Termi" controla `pensando`, `novoVoo`, `esteira`, `embarcou`, `olharX` e `olharY`. No seletor, os dois olhos seguem o botão juntos até 7,6 unidades na horizontal e 5,2 na vertical, na grade do SVG. Com movimento reduzido, o app mostra a pose neutra no mesmo enquadramento.
 
 ## 15. Feedback e mensagens do sistema
 

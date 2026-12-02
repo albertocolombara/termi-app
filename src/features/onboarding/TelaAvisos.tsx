@@ -70,7 +70,7 @@ function Notificacao({ titulo, texto, ha }: { titulo: string; texto: string; ha:
   return (
     <View style={styles.notificacao} importantForAccessibility="no-hide-descendants">
       <View style={styles.icone}>
-        <Icon name="suitcaseLine" size={18} color={color.brand.termi} />
+        <Icon name="suitcaseLine" size={18} color={color.brand.iconeDeBordo} />
       </View>
       <View style={{ flex: 1, gap: space[4] }}>
         <View style={styles.cabecalho}>

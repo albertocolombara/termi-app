@@ -993,7 +993,7 @@ export const ptBR = {
     voosEncontrados: '{n} voos pousam em {tempo} agora',
     voosNoDial: 'O dial abre em {tempo}',
     esseEOTermi: 'Esse é o Termi, sua malinha de viagem :)',
-    termiPlanejando: 'O Termi confere o plano de voo e fecha a mala',
+    termiPlanejando: 'O Termi está pensando no seu plano de voo',
     trintaDiasTitulo: 'Com {meta} de foco por dia, em 30 dias você voa',
     milhas: 'milhas',
     milhasAcessivel: '{milhas} milhas',
