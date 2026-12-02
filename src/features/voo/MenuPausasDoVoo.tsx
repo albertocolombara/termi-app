@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { SessaoGravada } from '@/data/sessoes/repositorio';
 import { useSalvarPausas } from '@/data/sessoes/useSessaoEmAndamento';
 import { ajustarPausas, janelaParaAjuste, maximoDePausas, type DuracaoDaPausa } from '@/domain/sessao/pausas';
+import { relogioRegressivo } from '@/domain/sessao/progresso';
 import { Button, color, Icon, radius, screenGutter, space, Text, Toggle } from '@/ds';
 import { motion, timing } from '@/ds/motion';
 import { t } from '@/i18n';
@@ -80,6 +81,7 @@ export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, e
             janela={janela}
             decorrido={decorrido}
             emPausa={pausaAoFechar ?? emPausa}
+            agora={agora}
             fechar={fecharMenu}
           />
         </Animated.View>
@@ -88,8 +90,8 @@ export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, e
   );
 }
 
-function EditorDePausas({ sessao, janela, decorrido, emPausa, fechar }:
-  Pick<Props, 'sessao' | 'emPausa' | 'fechar'> & { decorrido: number; janela: ReturnType<typeof janelaParaAjuste> }) {
+function EditorDePausas({ sessao, janela, decorrido, agora, emPausa, fechar }:
+  Pick<Props, 'sessao' | 'emPausa' | 'agora' | 'fechar'> & { decorrido: number; janela: ReturnType<typeof janelaParaAjuste> }) {
   const salvar = useSalvarPausas(sessao);
   const { pausas, embarcouEm, tempoEscolhidoMin: total } = sessao;
   const { futuras, aPartirDe, iniciadas } = janela;
@@ -102,9 +104,19 @@ function EditorDePausas({ sessao, janela, decorrido, emPausa, fechar }:
   const previa = ajustarPausas(total, pausas, decorrido, ligado ? quantidade : 0, duracao);
   const horarios = previa?.slice(iniciadas.length).map(p => horaLocal(embarcouEm + p.inicioMin * 60_000));
 
+  const atual = emPausa ? iniciadas.at(-1) : undefined;
+  const permiteAjustar = futuras.length > 0 || maximoDePausas(total, aPartirDe, 3) > 0;
+  const mudou = previa !== null && previa !== pausas;
+  const rotuloSwitch = atual && !futuras.length ? t('servico.agendarOutra') : t('servico.proximasPausas');
+  function resumo() {
+    if (!permiteAjustar) return t(atual ? 'servico.ultimaPausa' : 'servico.semNovasPausas');
+    if (ligado) return horarios?.length ? t('servico.horariosPrevistos', { horarios: horarios.join(' · ') }) : t('servico.tempoInsuficiente');
+    if (futuras.length === 1) return t('servico.cancelarUma', { hora: horaLocal(embarcouEm + futuras[0].inicioMin * 60_000) });
+    return t(futuras.length ? 'servico.cancelarProximas' : 'servico.nenhumaPrevista');
+  }
+
   function aplicar() {
-    if (!previa || salvar.isPending) return;
-    if (previa === pausas) return fechar();
+    if (!mudou || !previa || salvar.isPending) return;
     const proximoInicio = Math.min(futuras[0]?.inicioMin ?? Infinity, previa[iniciadas.length]?.inicioMin ?? Infinity);
     const validoAte = Math.min(sessao.pousoPrevistoEm, embarcouEm + proximoInicio * 60_000);
     salvar.mutate({ pausas: previa, validoAte }, { onSuccess: fechar });
@@ -118,16 +130,19 @@ function EditorDePausas({ sessao, janela, decorrido, emPausa, fechar }:
           <Icon name="fechar" size={18} />
         </Pressable>
       </View>
-      <Pressable accessibilityRole="switch" accessibilityLabel={t('servico.nesteVoo')}
+      {atual && <Text variant="Label/Medium 14" style={{ fontVariant: ['tabular-nums'] }}>
+        {t('servico.tempoRestante', { tempo: relogioRegressivo(embarcouEm + atual.fimMin * 60_000 - agora) })}
+      </Text>}
+      {permiteAjustar && <Pressable accessibilityRole="switch" accessibilityLabel={rotuloSwitch}
         accessibilityState={{ checked: ligado, disabled: salvar.isPending }} disabled={salvar.isPending}
         onPress={() => setLigado(!ligado)} style={[styles.linha, { minHeight: 48 }]}>
-        <Text variant="Label/Medium 14" style={styles.rotulo}>{t('servico.nesteVoo')}</Text>
+        <Text variant="Label/Medium 14" style={styles.rotulo}>{rotuloSwitch}</Text>
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Toggle value={ligado} /></View>
-      </Pressable>
-      {ligado && (
+      </Pressable>}
+      {permiteAjustar && ligado && (
         <>
           <View style={styles.linha}>
-            <Text variant="Body/Small 13" style={styles.rotulo}>{t('servico.proximasPausas')}</Text>
+            <Text variant="Body/Small 13" style={styles.rotulo}>{t('servico.quantidade')}</Text>
             <View style={styles.grupo}>
               <Opcao texto="−" rotulo={t('servico.remover')} desativada={quantidade <= 1 || salvar.isPending} tocar={() => setQuantidade(quantidade - 1)} />
               <Text variant="Label/Medium 14" style={styles.numero} accessibilityLiveRegion="polite">{quantidade}</Text>
@@ -147,11 +162,10 @@ function EditorDePausas({ sessao, janela, decorrido, emPausa, fechar }:
         </>
       )}
       <Text variant="Caption/Regular 12" tone="tertiary" accessibilityLiveRegion="polite">
-        {ligado ? (horarios?.length ? t('servico.horariosPrevistos', { horarios: horarios.join(' · ') }) : t('servico.tempoInsuficiente'))
-          : t(emPausa ? 'servico.desligarDurantePausa' : 'servico.semNovasPausas')}
+        {resumo()}
       </Text>
       {salvar.isError && <Text variant="Caption/Regular 12" accessibilityRole="alert">{t('servico.erroSalvar')}</Text>}
-      <Button variant="primary" size="medium" icon={null} label={t('servico.aplicar')} loading={salvar.isPending} disabled={!previa} onPress={aplicar} />
+      {mudou && <Button variant="primary" size="medium" icon={null} label={t('servico.salvarAlteracoes')} loading={salvar.isPending} onPress={aplicar} />}
     </ScrollView>
   );
 }
