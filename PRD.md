@@ -86,7 +86,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 | Em voo | Janela ao vivo, globo, sons, serviço de bordo, Pousar antes, estados | Janela, serviço de bordo, avisos e bateria validados no protótipo |
 | Pouso e coleção | Pouso, loja do destino, mala, souvenir 3D, passaporte, status de viajante | Desenhado; 6 de 13 medalhas prontas |
 | Histórico | Diário de bordo, estatísticas | Desenhado no Figma |
-| Monetização | Paywall, oferta de boas-vindas, assinatura, vitalício | Desenhado no Figma |
+| Monetização | Paywall, assinatura, vitalício | Desenhado no Figma |
 | Conta e dados | Uso sem conta, sincronização opcional, exportar e apagar | Definição técnica pendente |
 | Configuração e suporte | Ajustes, Sobre o Termi, Ajuda e sugestões | Desenhado no Figma |
 
@@ -111,7 +111,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 
 #### Escolher e embarcar
 
-- **RF-09** O dial deve permitir escolher o tempo de foco de 15 min a 6 h. Na econômica, a faixa acima de 3 h aparece marcada como "primeira classe", sem abrir paywall.
+- **RF-09** O dial deve permitir escolher o tempo de foco de 15 min a 6 h. Na econômica, a faixa acima de 3 h aparece marcada como "primeira classe", sem abrir paywall. O dial abre no último tempo escolhido pelo usuário; na primeira vez, em 15 min (Alberto, 02/12/2026).
 - **RF-10** O painel de partidas deve listar voos no ar que pousam a até 10 min do tempo escolhido, do mais próximo ao mais distante, com filtros de região no topo ("Qualquer lugar" como padrão). A lista vem do cache de voos. Os filtros Plus de mala, país novo no passaporte e luz na janela podem ser combinados com a região. A luz usa a projeção do trecho até o pouso para estimar dia ou noite predominantes e a possibilidade de ver o nascer ou o pôr do sol.
 - **RF-11** Cada voo deve ser identificado por uma cauda pintada com a bandeira do país da companhia, rota, código e horário. Nunca por logo ou pintura real da companhia.
 - **RF-12** Se nenhum voo encaixar, o app deve sugerir tempos próximos que tenham voos naquela região ou em "Qualquer lugar".
@@ -138,7 +138,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 - **RF-27** O pouso deve disparar notificação com som, mesmo com o app fechado.
 - **RF-28** A tela de pouso deve mostrar o carimbo, o que o voo rendeu, os serviços de bordo e o motivo da viagem com as tarefas feitas, e abrir a loja do destino.
 - **RF-29** A loja do destino deve oferecer o souvenir do país de pouso, com prévia dentro da mala antes de gastar o dinheiro.
-- **RF-30** Sua mala deve mostrar os souvenirs organizados, os que faltam pontilhados com o nome do país, a barra de progresso sobre o catálogo vigente (hoje 13 países), o saldo e um espaço "Em breve".
+- **RF-30** Sua mala deve mostrar os souvenirs organizados, os que faltam pontilhados com o nome do país, a barra de progresso sobre o catálogo vigente (hoje 14 países), o saldo e um espaço "Em breve".
 - **RF-31** Tocar num souvenir deve abrir a vitrine com o souvenir 3D, que gira com o dedo e volta de frente ao soltar, com nome, tipo, onde foi comprado, em qual voo, por quanto e o atalho "Ver o carimbo no passaporte".
 - **RF-32** O passaporte deve mostrar os carimbos de cada pouso (código do aeroporto, cidade, data), em várias páginas, com o resumo de carimbos, países e milhas.
 - **RF-33** O app deve calcular o status de viajante pelas milhas acumuladas e entregar as recompensas de nível (RN-15).
@@ -235,15 +235,15 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 
   Nenhum nível dá dinheiro do jogo como recompensa.
 - **RN-16 — Coleção só cresce.** Países novos se somam; nunca substituem outros. Nome do país na medalha na forma nativa.
-- **RN-17 — Coleção atual.** Medalhas de 13 países: Brasil, Japão, Portugal, Espanha, França, Itália, Alemanha, Holanda, EUA, Reino Unido, Argentina, Chile e Uruguai. **Novos países serão adicionados em pouco tempo**, sempre somando (RN-16). Nenhuma tela, cálculo ou texto deve assumir um total fixo. Moedas de cidade ficam para depois.
+- **RN-17 — Coleção atual.** Medalhas de 14 países, refeitas pelo Alberto (02/12/2026): Itália, Reino Unido, Alemanha, França, Brasil, Argentina, EUA, Canadá, Japão, China, Emirados Árabes Unidos, Egito, África do Sul e Austrália. Prontas: Itália, Reino Unido, Alemanha, França, Brasil, Argentina, EUA, Japão e China; faltam Canadá, Emirados Árabes Unidos, Egito, África do Sul e Austrália. A coleção inicial anterior (13 países, com Portugal, Espanha, Holanda, Chile e Uruguai) foi trocada antes do lançamento; se algum aparelho de teste tiver souvenir de um país que saiu, ele continua na mala (princípio 2). **Novos países serão adicionados em pouco tempo**, sempre somando (RN-16). Nenhuma tela, cálculo ou texto deve assumir um total fixo. Moedas de cidade ficam para depois.
 
 ### Monetização
 
 - **RN-18 — Sem anúncios**, nunca.
-- **RN-19 — Planos (Brasil, lançamento):** Mensal R$ 14,90; Anual R$ 89,90 (7 dias grátis, "Economize 50%"); Vitalício R$ 179,90 (compra única). Oferta de boas-vindas: 1º ano do anual por R$ 59,90 (−33%), com os 7 dias grátis. O período grátis existe só no anual.
+- **RN-19 — Planos (Brasil, lançamento):** Mensal R$ 14,90; Anual R$ 89,90 (7 dias grátis, "Economize 50%"); Vitalício R$ 179,90 (compra única). O período grátis existe só no anual. Não há oferta de boas-vindas (removida pelo Alberto em 02/12/2026; antes era o 1º ano do anual por R$ 59,90 depois do 3º voo).
 - **RN-20 — Quando o paywall abre:**
   - **Regra geral (decidida em 19/11/2026): na econômica, tocar em qualquer recurso da primeira classe abre o paywall, a qualquer momento, inclusive durante o voo.** Exemplos: comprar o 3º souvenir, comprar pela tela "Lojas" fora do pouso, uma vista da janela ou um som exclusivo, mês ou ano nas estatísticas, o Termi Premium no Início, o item "Primeira classe" do menu e "Conhecer a primeira classe" na mala.
-  - O Plus também é apresentado no fim do Onboarding 03. Fechar conclui a introdução sem exigir compra. A oferta de boas-vindas após o 3º voo continua sem contador e fora do voo.
+  - O Plus também é apresentado no fim do Onboarding 03. Fechar conclui a introdução sem exigir compra.
   - **Entre o embarque e o pouso, nenhum paywall, banner ou lembrete de assinatura abre sozinho.** Só o toque do usuário abre.
   - **Exceção: o dial.** A faixa acima de 3 h aparece visualmente como conteúdo da primeira classe, mas não abre o paywall, para não atrapalhar a escolha do tempo (RF-09; decidido em 19/11/2026).
 - **RN-21 — Honestidade comercial.** O desconto não muda ao tentar fechar a tela; sem contador de urgência; sem selos como "mais escolhido" ou "melhor valor" sem dado real; lembrete antes da primeira cobrança.
@@ -352,9 +352,9 @@ Critérios por caso de uso ficam em [CASOS_DE_USO.md](CASOS_DE_USO.md). Critéri
 - Em voo: globo, janela ao vivo com as 5 vistas, sons por fase, serviço de bordo, notificação fixa, Pousar antes, todos os estados.
 - Pouso, loja do destino, mala, vitrine 3D, passaporte, status de viajante.
 - Diário de bordo e estatísticas.
-- Paywall, oferta de boas-vindas, assinatura e vitalício, restauração.
+- Paywall, assinatura e vitalício, restauração.
 - Backup do progresso e conta opcional para sincronizar.
-- Coleção inicial de 13 países, pronta para receber novos países logo depois.
+- Coleção inicial de 14 países, pronta para receber novos países logo depois.
 - **Voos acima de ~1h30:** com o tempo do usuário fixo (RN-09, RN-09a, RN-09b), a previsão afeta só quão perto do fim do foco o avião real pousa; não afeta minutos nem recompensas. Medição de 19/11/2026: em voos de 3 h ou mais o pouso real fica a ~25 min do previsto (17–24% dentro de ±10 min). **Entram na v1 assim** (decidido pelo Alberto em 19/11/2026). Ver ARCHITECTURE.md §13.
 
 **Entra na v1 sob condição:**
@@ -408,7 +408,7 @@ Testes de preço: dois preços na Play via RevenueCat.
 | Loja do destino depois do pouso | [Pendente] O usuário pode voltar à loja mais tarde ou só na tela de pouso? E se pousar num país sem medalha na v1? |
 | Status de viajante | Desenhar os 7 adesivos, os carimbos de nível e a medalha rara. |
 | Widgets | Conteúdo e fase. |
-| Medalhas | 7 dos 13 países faltando (falta a referência do Uruguai), o verso padrão e a lista dos próximos países. |
+| Medalhas | 5 dos 14 países faltando (Canadá, Emirados Árabes Unidos, Egito, África do Sul e Austrália), o verso padrão e a lista dos próximos países. |
 | Avatar de perfil | Foto ou personalização. |
 | Balão de pensamento do Início | Medalhas genéricas ou souvenirs reais que faltam ao usuário. |
 | Ajuste de cor da terra por estação | Pendente. |

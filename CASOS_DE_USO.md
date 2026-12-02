@@ -61,7 +61,7 @@ Onboarding 03 (30/11/2026).
 
 **Exceções e erros**
 
-- **E1 — Compra falha ou é cancelada:** o Sistema volta à oferta sem mudar o preço nem o desconto.
+- **E1 — Compra falha ou é cancelada:** o Sistema volta ao Plus sem mudar o preço.
 
 **Pós-condições:** introdução marcada como concluída ao sair dela. As decisões sobre aviso e meta são registradas quando o Viajante chega a cada etapa.
 
@@ -73,7 +73,7 @@ Onboarding 03 (30/11/2026).
 - [ ] Toda permissão do sistema é precedida da tela explicativa.
 - [ ] O X do Plus aberto na cabine retorna às vistas disponíveis para o voo.
 - [ ] O primeiro pouso registra o progresso mesmo ao dispensar a meta.
-- [ ] O preço da oferta não muda ao tentar fechar a tela e não há contador.
+- [ ] O preço do Plus não muda ao tentar fechar a tela e não há contador.
 
 ---
 
@@ -495,9 +495,8 @@ Onboarding 03 (30/11/2026).
 
 **Fluxos alternativos**
 
-- **A1 — Variante boas-vindas:** depois do 3º voo, o anual mostra R$ 59,90 no 1º ano, com o preço cheio riscado e "−33%".
-- **A2 — Fechar pelo X:** o Sistema volta à tela anterior e mantém o plano Econômica.
-- **A3 — Restaurar compras:** o Sistema consulta a loja e reativa a primeira classe se houver compra.
+- **A1 — Fechar pelo X:** o Sistema volta à tela anterior e mantém o plano Econômica.
+- **A2 — Restaurar compras:** o Sistema consulta a loja e reativa a primeira classe se houver compra.
 
 **Exceções e erros**
 
