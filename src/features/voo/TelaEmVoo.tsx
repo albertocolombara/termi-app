@@ -188,35 +188,39 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   }, [tempoAcabou, encerrar]);
 
   // Arrastar para cima na alça/rota do painel inferior abre "Sobre este voo" (04G).
-  const abrirInfo = () => setVendoInfo(true);
   const reduzirMovimento = useReducedMotion();
   const deslocamentoDaAlca = useSharedValue(0);
   const inicioDaAlca = useSharedValue(0);
   const estiloDaAlca = useAnimatedStyle(() => ({
     transform: [{ translateY: reduzirMovimento ? 0 : deslocamentoDaAlca.get() }],
   }));
-  const gestoPainel = usePanGesture({
+  // O gesto e as funções que ele chama não podem mudar a cada render. A tela renderiza uma vez
+  // por segundo, e cada função do JavaScript chamada de dentro do gesto ficava guardada pelo
+  // motor dos worklets, segurando junto tudo daquele render: a memória do app subia ~35 MB por
+  // minuto em voo (fotos da memória do Alberto, 01/12/2026). `setVendoInfo` é estável.
+  const configDoGesto = useMemo(() => ({
     activeOffsetY: -ATIVACAO_DA_ALCA_DP,
-    onActivate: (e) => {
+    onActivate: (e: { translationY: number }) => {
       'worklet';
       cancelAnimation(deslocamentoDaAlca);
       // O Android reinicia a translação quando o gesto é reconhecido.
       inicioDaAlca.set(deslocamentoDaAlca.get() - e.translationY);
     },
-    onUpdate: (e) => {
+    onUpdate: (e: { translationY: number }) => {
       'worklet';
       if (reduzirMovimento) return;
       const arrasto = inicioDaAlca.get() + e.translationY;
       deslocamentoDaAlca.set(Math.max(-CURSO_DA_ALCA_DP, Math.min(0, arrasto)));
     },
-    onDeactivate: (e) => {
+    onDeactivate: (e: { canceled: boolean; translationY: number; velocityY: number }) => {
       'worklet';
       deslocamentoDaAlca.set(withTiming(0, RECOLHER_ALCA));
       if (!e.canceled && (e.translationY < -24 || e.velocityY < -350)) {
-        scheduleOnRN(abrirInfo);
+        scheduleOnRN(setVendoInfo, true);
       }
     },
-  });
+  }), [reduzirMovimento, deslocamentoDaAlca, inicioDaAlca]);
+  const gestoPainel = usePanGesture(configDoGesto);
 
   return (
     <View style={styles.tela}>
@@ -390,7 +394,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('infoDoVoo.abrir', { voo: voo.callsign })}
-            onPress={abrirInfo}
+            onPress={() => setVendoInfo(true)}
             style={({ pressed }) => [{ gap: space[12], paddingTop: space[4] }, pressed && { opacity: 0.85 }]}
           >
             <Animated.View style={[styles.alcaCabine, estiloDaAlca]} />
