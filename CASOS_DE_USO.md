@@ -274,7 +274,7 @@ Onboarding 03 (30/11/2026).
 <a id="uc-07"></a>
 ### UC-07 — Usar o bloqueio de apps (deep flight)
 
-> **Condicionado:** só existe se o recurso for aprovado num teste na Play Store (RN-23).
+> **Condicionado e pós-v1:** só existe se o recurso for aprovado num teste na Play Store (RN-23). Fica para depois da v1 (decidido pelo Alberto em 02/12/2026).
 
 - **Objetivo:** bloquear distrações durante o voo, com apps permitidos.
 - **Ator principal:** Viajante (primeira classe).

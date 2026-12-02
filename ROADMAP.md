@@ -46,7 +46,7 @@ flowchart LR
 | Janela no Blender | Renders v3 (janela e asa realistas, 3 luzes) e miniaturas | "Com asa" e "Asa e motor" fora do lançamento (24/11/2026); persiana com animação na build-54 |
 | Medalhas | Itália, Reino Unido, Alemanha, França, Brasil, Argentina, EUA, Japão e China (refeitas, 02/12/2026) | Coleção inicial de 14 países: faltam Canadá, Emirados Árabes Unidos, Egito, África do Sul e Austrália, e o verso; novos países em breve |
 
-**Lacunas que bloqueiam decisões estruturais:** aprovação da Play para alarmes exatos e bloqueio de apps. (A previsão de pouso dos voos longos deixou de bloquear em 19/11/2026: RN-09.)
+**Lacunas que bloqueiam decisões estruturais:** aprovação da Play para alarmes exatos (o bloqueio de apps foi para depois da v1 em 02/12/2026). (A previsão de pouso dos voos longos deixou de bloquear em 19/11/2026: RN-09.)
 
 ---
 
@@ -233,14 +233,15 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 
 ## Fase 6 — Funcionalidades complementares
 
-- **Objetivo:** recursos da primeira classe que dependem de aprovação ou definição.
-- **Entregáveis:** bloqueio de apps (se aprovado) e lembrete de voo diário.
-- **Dependências:** Fase 4; teste na Play.
-- **Prioridade:** P1 (bloqueio) / P2 (lembrete).
-- **Critérios de conclusão:** recurso aprovado pela Play e incluído no paywall; ou retirado da v1 com o paywall ajustado.
+- **Objetivo:** recursos complementares da v1.
+- **Entregáveis:** lembrete de voo diário.
+- **Dependências:** Fase 4.
+- **Prioridade:** P2.
+- **Critérios de conclusão:** lembrete implementado, desligado por padrão.
 
-- [ ] Teste do bloqueio de apps na Play ("Acesso ao uso" + `specialUse`, sem Acessibilidade e sem QUERY_ALL_PACKAGES)
-- [ ] Implementar UC-07 se aprovado; senão, remover o slide do paywall
+O bloqueio de apps saiu desta fase e foi para a Fase 9, pós-v1 (decidido pelo Alberto em 02/12/2026). O paywall da v1 não mostra bloqueio nem widgets.
+
+- [ ] Garantir que o paywall da v1 não mostra bloqueio de apps nem widgets
 - [ ] Lembrete de voo diário (desligado por padrão)
 
 ---
@@ -279,7 +280,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Confirmar o nome com agente de propriedade industrial; registrar marca mista (classes 9 e 41)
 - [ ] Tirar o coletor do GitHub Actions: Oracle Cloud grátis (configuração automática) ou Cloudflare Workers pago (US$ 5/mês), antes do teste fechado
 - [ ] Definir o identificador do pacote de produção
-- [ ] Play Console: declaração de alarmes exatos (tentar USE_EXACT_ALARM com argumento de timer); `specialUse` se houver bloqueio
+- [ ] Play Console: declaração de alarmes exatos (tentar USE_EXACT_ALARM com argumento de timer)
 - [ ] Produtos e preços no Play Console e no RevenueCat (R$ 14,90 / R$ 89,90 / R$ 179,90)
 - [ ] Ficha da loja, capturas e vídeo
 - [ ] Avisar o adsb.lol da ida à produção; créditos ODbL no app
@@ -305,7 +306,8 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Validação server-side de resgates da meta diária, saldo e sequência (com conta/backend Supabase) para impedir burla por alteração manual do relógio do aparelho antes de liberar recursos sociais/competitivos
 - [ ] "Voo de companhia" (não conta como foco)
 - [ ] Loja geral de colecionáveis
-- [ ] Definir e implementar widgets (movido da Fase 6 por decisão do Alberto em 01/12/2026)
+- [ ] Definir e implementar widgets da primeira classe (pós-v1, confirmado pelo Alberto em 02/12/2026)
+- [ ] Bloqueio de apps (UC-07, RN-23; P3, pós-v1 por decisão do Alberto em 02/12/2026): protótipo técnico ("Acesso ao uso" + `specialUse`; decidir a permissão de sobreposição, que ainda não está na ARCHITECTURE §10), telas no Figma, teste na Play e só então o paywall
 
 ---
 
