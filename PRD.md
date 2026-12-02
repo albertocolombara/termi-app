@@ -163,6 +163,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 - **RF-43** O progresso (voos, mala, saldo, carimbos, milhas) deve ter backup desde a v1, para nunca se perder por reinstalação ou troca de aparelho. **[Pendente]** mecanismo (ver ARCHITECTURE.md).
 - **RF-44** Os Ajustes (M5) devem cobrir: voo (meta diária e apps permitidos), som, avisos (pouso, serviço de bordo, lembrete de voo), tela e bateria (manter tela ligada, economia de bateria, qualidade da janela, reduzir movimento), conta e compras, privacidade (voos perto de você, exportar e apagar dados).
   - A meta diária fica salva e se repete. A primeira escolha vale para o dia atual. Nas alterações seguintes, se já houver minutos de foco registrados no dia, a nova duração passa a valer no próximo dia local. Até lá, o progresso e o bônus usam a meta anterior. Antes de registrar foco, a alteração vale imediatamente (decisão de 01/12/2026).
+  - O bônus da meta é de +100 milhas e +$15 por hora de meta, resgatável uma vez por dia. No Plus, o bônus vale em dobro (2× milhas e $), como o rendimento dos voos (decisão de 02/12/2026). A Econômica recebe o valor simples.
 - **RF-45** O usuário deve poder exportar e apagar seus dados.
 - **RF-46** Sobre o Termi deve mostrar os créditos dos dados (adsb.lol, NASA GIBS, ESA WorldCover / Copernicus Sentinel-2, OpenStreetMap, GeoNames), o agradecimento do GIBS, a atribuição do ESA WorldCover, a nota de que o uso de dados da NASA não implica apoio da NASA, a nota sobre companhias aéreas e os documentos legais.
 - **RF-47** Ajuda e sugestões deve ter perguntas frequentes em sanfona e contato (sugestão, relatar problema com o último voo, avaliar na loja).
@@ -260,6 +261,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 | | Econômica (grátis) | Primeira classe (pago) |
 |---|---|---|
 | Duração do voo | Até 3 h | Até 6 h |
+| Milhas e $ | Rendimento simples | **2×** em todo voo e no bônus da meta diária |
 | Serviço de bordo | Sim | Sim |
 | Carimbos no passaporte | Sim | Sim |
 | Souvenirs | Até 2 de amostra, comprados na tela de pouso | Todos, e a loja dos países já pousados a qualquer hora |

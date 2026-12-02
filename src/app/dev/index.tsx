@@ -75,6 +75,7 @@ export default function FerramentasDev() {
         visivel={testandoMeta}
         metaH={metaDiariaH}
         jaResgatado={false}
+        classe={classe}
         onResgatar={() => setTestandoMeta(false)}
         onFechar={() => setTestandoMeta(false)}
       />

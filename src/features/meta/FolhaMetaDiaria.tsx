@@ -21,7 +21,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { DOLARES_BONUS_POR_HORA, MILHAS_BONUS_POR_HORA, recompensaDaMeta } from '@/domain/meta/metaDiaria';
+import { DOLARES_BONUS_POR_HORA, MILHAS_BONUS_POR_HORA, multiplicadorDaMeta, recompensaDaMeta } from '@/domain/meta/metaDiaria';
+import type { Classe } from '@/domain/sessao/duracao';
 import { BottomSheet, Button, color, haptic, Icon, radius, space, Text } from '@/ds';
 import { motion } from '@/ds/motion';
 import { t } from '@/i18n';
@@ -31,14 +32,17 @@ export type FolhaMetaDiariaProps = {
   metaH: number;
   jaResgatado: boolean;
   resgatando?: boolean;
+  /** Classe atual do usuário: no Plus o bônus vale em dobro. */
+  classe?: Classe;
   onResgatar: () => void;
   onFechar: () => void;
 };
 
 const TEMPO_CELEBRACAO_MS = 460;
 
-export function FolhaMetaDiaria({ visivel, metaH, jaResgatado, resgatando, onResgatar, onFechar }: FolhaMetaDiariaProps) {
-  const { milhas, dolares } = recompensaDaMeta(metaH);
+export function FolhaMetaDiaria({ visivel, metaH, jaResgatado, resgatando, classe = 'economica', onResgatar, onFechar }: FolhaMetaDiariaProps) {
+  const { milhas, dolares } = recompensaDaMeta(metaH, classe);
+  const multiplicador = multiplicadorDaMeta(classe);
   const reduced = useReducedMotion();
   const [celebrando, setCelebrando] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -232,7 +236,11 @@ export function FolhaMetaDiaria({ visivel, metaH, jaResgatado, resgatando, onRes
         </View>
 
         <Text variant="Caption/Regular 12" tone="muted" style={styles.centralizado}>
-          {t('metaDiaria.regra', { h: metaH, milhas: MILHAS_BONUS_POR_HORA, dolares: DOLARES_BONUS_POR_HORA })}
+          {t(multiplicador === 2 ? 'metaDiaria.regraPlus' : 'metaDiaria.regra', {
+            h: metaH,
+            milhas: MILHAS_BONUS_POR_HORA * multiplicador,
+            dolares: DOLARES_BONUS_POR_HORA * multiplicador,
+          })}
         </Text>
       </Animated.View>
     </BottomSheet>
