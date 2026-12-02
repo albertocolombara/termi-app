@@ -12,13 +12,14 @@ import { router, useIsFocused } from 'expo-router';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
-import { useResgateDoDia, useResgatarMetaDiaria } from '@/data/meta/useMetaDiaria';
+import { useContagens } from '@/data/historico/useHistorico';
+import { useResgatarMetaDiaria } from '@/data/meta/useMetaDiaria';
 import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
 import { estatisticas } from '@/domain/historico/estatisticas';
 import { resumoDoDiario, rotasVoadas } from '@/domain/historico/historico';
-import { chaveDoDia, metaDiariaAlcancada, recompensaDaMeta } from '@/domain/meta/metaDiaria';
+import { chaveDoDia, recompensaDaMeta } from '@/domain/meta/metaDiaria';
+import { useMetaDoDia } from '@/features/meta/useMetaDoDia';
 import { Avatar, Button, color, Icon, Plus, radius, screenGutter, space, Text } from '@/ds';
 import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
 import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
@@ -49,7 +50,7 @@ export function TelaInicio() {
   const { width } = useWindowDimensions();
   const focada = useIsFocused();
   const classe = useClasse();
-  const voos = useVoosEncerrados();
+  const { voos, metaDiariaH, metaDoDia, dia, resgate, minutosHoje, metaAlcancada, jaFocou, podeSalvar, salvarMeta } = useMetaDoDia();
   const contagens = useContagens();
   const sessao = useSessaoEmAndamento();
   const avisos = useAvisosDePouso();
@@ -64,21 +65,15 @@ export function TelaInicio() {
   const milhasTotais = resumo.milhas + (contagens.data?.milhasBonus ?? 0);
   const rotas = rotasVoadas(lista);
   const hojeStats = estatisticas(lista, 'dia', agora);
-  const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
   const avisoVisto = useOnboarding((s) => s.avisoDoPrimeiroVooVisto);
-  const mudarOnboarding = useOnboarding((s) => s.mudar);
-  const dia = chaveDoDia(agora);
-  const resgate = useResgateDoDia(dia);
   const resgatar = useResgatarMetaDiaria();
-  const metaDoDia = resgate.data?.metaH ?? metaDiariaH;
-  const metaAlcancada = metaDoDia !== null && (!!resgate.data || metaDiariaAlcancada(hojeStats.minutos, metaDoDia));
   const [folhaMetaAberta, setFolhaMetaAberta] = useState(false);
   const [folhaAlterarMetaAberta, setFolhaAlterarMetaAberta] = useState(false);
   const ultimo = lista[0];
   const semHistorico = voos.isSuccess && lista.length === 0;
 
   const handleResgatarMeta = () => {
-    if (metaDoDia === null) return;
+    if (metaDoDia === null || !metaAlcancada || chaveDoDia(Date.now()) !== dia) return;
     const r = recompensaDaMeta(metaDoDia);
     const milhasAntes = milhasTotais;
     const milhasDepois = milhasAntes + r.milhas;
@@ -192,7 +187,8 @@ export function TelaInicio() {
           /* Meta de hoje / Definir meta diária / Meta alcançada (Figma 1032:14396 / I1 / I1b) */
           <MetaDiariaBloco
             metaH={metaDoDia}
-            minutosHoje={hojeStats.minutos}
+            metaAmanha={metaDiariaH !== metaDoDia ? metaDiariaH : null}
+            minutosHoje={minutosHoje}
             alcancada={metaAlcancada}
             onAbrirFolha={() => setFolhaMetaAberta(true)}
             onAlterarMeta={metaAlcancada ? undefined : () => setFolhaAlterarMetaAberta(true)}
@@ -255,7 +251,7 @@ export function TelaInicio() {
         carimbos={contagens.data?.carimbos ?? 0}
       />
 
-      {metaDoDia !== null ? (
+      {metaAlcancada && metaDoDia !== null ? (
         <FolhaMetaDiaria
           visivel={folhaMetaAberta}
           metaH={metaDoDia}
@@ -269,7 +265,10 @@ export function TelaInicio() {
       <FolhaAlterarMeta
         visivel={folhaAlterarMetaAberta}
         metaAtual={metaDiariaH}
-        onSalvar={(novaMeta) => mudarOnboarding({ metaDiariaH: novaMeta })}
+        minutosQueContam={minutosHoje}
+        manterHoje={jaFocou ? metaDoDia : null}
+        podeSalvar={podeSalvar}
+        onSalvar={salvarMeta}
         onFechar={() => setFolhaAlterarMetaAberta(false)}
       />
     </View>

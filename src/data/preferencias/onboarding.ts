@@ -4,24 +4,23 @@
  */
 import { Storage } from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
+import type { PreferenciaDeMeta } from '@/domain/meta/metaDiaria';
 
 import {
   CATEGORIAS_PADRAO,
   META_DIARIA_PADRAO,
   OPCAO_DE_TEMPO_PADRAO,
   planoDoTempo,
-  type MetaDiariaH,
   type OpcaoDeTempo,
 } from '@/domain/onboarding/plano';
 import type { Categoria } from '@/domain/sessao/motivo';
 
-type Respostas = {
+type Respostas = PreferenciaDeMeta & {
   concluido: boolean;
   categorias: Categoria[];
   tempo: OpcaoDeTempo;
   /** O usuário escolheu o tempo no OB4 (pulando o onboarding, o dial abre no padrão do app). */
   tempoEscolhido: boolean;
-  metaDiariaH: MetaDiariaH | null;
   avisoDoPrimeiroVooVisto: boolean;
 };
 
@@ -31,6 +30,7 @@ const PADRAO: Respostas = {
   tempo: OPCAO_DE_TEMPO_PADRAO,
   tempoEscolhido: false,
   metaDiariaH: null,
+  metaPreservada: null,
   avisoDoPrimeiroVooVisto: false,
 };
 const CHAVE = 'onboarding';
@@ -54,9 +54,9 @@ function lidas(): Respostas {
 
 export const useOnboarding = create<Respostas & { mudar: (parcial: Partial<Respostas>) => void; recomecar: () => void }>((set, get) => {
   const salvar = () => {
-    const { concluido, categorias, tempo, tempoEscolhido, metaDiariaH, avisoDoPrimeiroVooVisto } = get();
+    const { concluido, categorias, tempo, tempoEscolhido, metaDiariaH, metaPreservada, avisoDoPrimeiroVooVisto } = get();
     try {
-      Storage.setItemSync(CHAVE, JSON.stringify({ concluido, categorias, tempo, tempoEscolhido, metaDiariaH, avisoDoPrimeiroVooVisto }));
+      Storage.setItemSync(CHAVE, JSON.stringify({ concluido, categorias, tempo, tempoEscolhido, metaDiariaH, metaPreservada, avisoDoPrimeiroVooVisto }));
     } catch {
       // sem persistência: vale só enquanto o app está aberto
     }

@@ -25,7 +25,6 @@ import { useVistaDaJanela } from '@/data/preferencias/vistaDaJanela';
 import { useTrilha } from '@/data/voos/useTrilha';
 import { useVooAoVivo } from '@/data/voos/useVooAoVivo';
 import { CAMADAS_DA_VISTA, vistaEmUso } from '@/domain/janela/vistas';
-import { agendaDePausas, PAUSA_MAXIMA_MIN } from '@/domain/sessao/pausas';
 import { MOTIVO_VAZIO } from '@/domain/sessao/motivo';
 import { somEmUso } from '@/domain/sons/catalogo';
 import { tempoCumprido } from '@/domain/sessao/encerramento';
@@ -35,7 +34,7 @@ import { projetar } from '@/domain/voos/projecao';
 import type { Voo } from '@/domain/voos/tipos';
 import { fusoDaPosicao, horaNoFuso } from '@/domain/voos/horaLocal';
 import { progressoNaRota, type Amostra } from '@/domain/voos/trilha';
-import { BottomSheet, Button, color, EmVooRota, Icon, IconButton, ICON_BUTTON_SIZE, InfoBanner, radius, screenGutter, SegmentedControl, space, Text, type IconName } from '@/ds';
+import { Button, color, EmVooRota, Icon, IconButton, ICON_BUTTON_SIZE, InfoBanner, radius, screenGutter, SegmentedControl, space, Text, type IconName } from '@/ds';
 import { motion, timing } from '@/ds/motion';
 import { Globo, type ModoGlobo } from '@/globo/Globo';
 import { t } from '@/i18n';
@@ -51,6 +50,7 @@ import { FolhaMotivoDaViagem } from './FolhaMotivoDaViagem';
 import { FolhaVistaDaJanela } from './FolhaVistaDaJanela';
 import { FolhaPousarAntes } from './FolhaPousarAntes';
 import { FolhaSons } from './FolhaSons';
+import { MenuPausasDoVoo } from './MenuPausasDoVoo';
 import { useEncerrar } from './useEncerrar';
 import { useRelogio } from './useRelogio';
 import { useSomLiberado } from './somLiberado';
@@ -93,7 +93,9 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   const [alturaDoTopo, setAlturaDoTopo] = useState(170);
   const [confirmando, setConfirmando] = useState(false);
   const [boasVindasFechada, setBoasVindasFechada] = useState(false);
-  const [explicandoServico, setExplicandoServico] = useState(false);
+  const [menuPausasAberto, setMenuPausasAberto] = useState(false);
+  const [alturaRodape, setAlturaRodape] = useState(40);
+  const [centroDaXicara, setCentroDaXicara] = useState(0);
   // Avisos fechados no "×" (ex.: "pausa-0", "fim-0", "sem-sinal"). É uma lista, não um único valor:
   // com dois avisos ao mesmo tempo, fechar um não pode reabrir o outro (loop do build-47).
   const [avisosFechados, setAvisosFechados] = useState<readonly string[]>([]);
@@ -150,10 +152,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   // Onde o avião estará daqui a 1 s: a janela interpola o caminho entre as leituras do relógio.
   const seguinte = projetar(voo, agora + 1000);
   const posicaoSeguinte = useMemo(() => ({ lat: seguinte.lat, lon: seguinte.lon }), [seguinte.lat, seguinte.lon]);
-  const pausas = useMemo(
-    () => agendaDePausas(Math.round((pousoPrevistoEm - embarcouEm) / 60_000), sessao.intervaloServico),
-    [embarcouEm, pousoPrevistoEm, sessao.intervaloServico],
-  );
+  const pausas = sessao.pausas;
   const pausa = proximaPausa(embarcouEm, pausas, agora);
   // E2: pausa em andamento (até 5 min). E1: aviso "De volta ao foco" no primeiro minuto depois dela.
   const emPausa = pausaEmAndamento(embarcouEm, pausas, agora, voltaram);
@@ -180,7 +179,6 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
     if (!emPausa) return;
     voltarAoFoco(sessao.id, emPausa.indice);
     cancelarAvisoDeFimDaPausa(emPausa.indice);
-    setExplicandoServico(false);
   };
 
   // O horário escolhido chegou: pouso completo garantido (RN-09). Também vale ao reabrir o app depois do pouso.
@@ -403,7 +401,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
             </View>
           </Pressable>
         </GestureDetector>
-        <View style={[styles.linha, { minHeight: 40 }]}>
+        <View style={[styles.linha, { minHeight: 40 }]} onLayout={(e) => setAlturaRodape(e.nativeEvent.layout.height)}>
           <Button
             variant="secondary"
             size="mini"
@@ -412,80 +410,28 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
             disabled={tempoAcabou}
             style={{ alignSelf: 'center' }}
           />
-          {emPausa ? (
-            // E2: "Pausa em andamento" com a contagem regressiva (Figma v3: "Em andamento att").
-            <IndicadorDoServico
-              fase="em-pausa"
-              texto={t('servico.emAndamento', { tempo: relogioRegressivo(emPausa.restanteMs) })}
-              rotulo={t('servico.emAndamentoAcessivel', { tempo: relogioRegressivo(emPausa.restanteMs) })}
-              onPress={() => setExplicandoServico(true)}
-            />
-          ) : pausa ? (
-            <IndicadorDoServico
-              fase="proxima-pausa"
-              texto={t('emVoo.servicoEm', { tempo: duracao(pausa.emMin) })}
-              rotulo={t('emVoo.servicoEm', { tempo: duracao(pausa.emMin) })}
-              dica={t('servico.dica')}
-              onPress={() => setExplicandoServico(true)}
-            />
-          ) : sessao.intervaloServico === 'desligado' ? null : (
-            <IndicadorDoServico fase="sem-mais-pausas" texto={t('servico.semMaisPausas')} onPress={() => setExplicandoServico(true)} />
-          )}
+          <IndicadorDoServico
+            aoPosicionarXicara={setCentroDaXicara}
+            fase={emPausa ? 'em-pausa' : pausa ? 'proxima-pausa' : 'sem-mais-pausas'}
+            texto={emPausa ? t('servico.pausaAtual', { tempo: relogioRegressivo(emPausa.restanteMs) })
+              : pausa ? t('servico.pausaEm', { tempo: duracao(pausa.emMin) }) : t('servico.semPausas')}
+            onPress={() => setMenuPausasAberto(true)}
+          />
         </View>
       </View>
 
-      <BottomSheet
-        visible={explicandoServico}
-        onClose={() => setExplicandoServico(false)}
-        title={t('servico.titulo')}
-        icone={<IconeDoServico />}
-        subtitle={emPausa ? undefined : t('servico.subtitulo')}
-        footer={
-          emPausa ? (
-            <View style={{ gap: space[12] }}>
-              {/* Secundário (Alberto, build-51): como principal, parecia o botão de fechar a folha e
-                  dava para encerrar a pausa sem querer. */}
-              <Button variant="secondary" size="medium" icon={null} label={t('servico.finalizarPausa')} onPress={encerrarPausa} />
-              <Text variant="Caption/Regular 12" tone="tertiary">
-                {t('servico.terminaSozinha')}
-              </Text>
-            </View>
-          ) : (
-            <Button size="medium" icon={null} label={t('servico.entendi')} onPress={() => setExplicandoServico(false)} />
-          )
-        }
-      >
-        {emPausa ? (
-          // E2 (Figma 194:4652): contagem regressiva e barra da pausa.
-          <View style={{ gap: space[16], paddingTop: space[4] }}>
-            <View style={styles.contagem} accessible accessibilityLabel={t('servico.emAndamentoAcessivel', { tempo: relogioRegressivo(emPausa.restanteMs) })}>
-              <Text variant="Display/Data 52" style={styles.relogio}>
-                {relogioRegressivo(emPausa.restanteMs)}
-              </Text>
-              <Text variant="Body/Medium 14" tone="secondary">
-                {t('servico.restantes')}
-              </Text>
-            </View>
-            <View style={styles.trilhoDaPausa}>
-              <View style={[styles.barraDaPausa, { width: `${Math.min(100, (emPausa.restanteMs / (PAUSA_MS)) * 100)}%` }]} />
-            </View>
-          </View>
-        ) : (
-        <View style={{ gap: space[12], paddingTop: space[4] }}>
-          <Text variant="Body/Medium 14" tone="secondary">
-            {sessao.intervaloServico === 'desligado' ? t('servico.desligado') : t('servico.comoFunciona', { intervalo: sessao.intervaloServico })}
-          </Text>
-          <Text variant="Body/Medium 14" tone="secondary">
-            {t('servico.nadaSePerde')}
-          </Text>
-          {pausa ? (
-            <Text variant="Label/Medium 14">
-              {t('servico.proxima', { min: pausa.emMin, hora: horaLocal(embarcouEm + pausas[pausa.indice].inicioMin * 60_000) })}
-            </Text>
-          ) : null}
-        </View>
-        )}
-      </BottomSheet>
+      {menuPausasAberto && !tempoAcabou && (
+        <MenuPausasDoVoo
+          key={sessao.id}
+          centroDaXicara={centroDaXicara}
+          sessao={sessao}
+          agora={agora}
+          alturaRodape={alturaRodape}
+          emPausa={!!emPausa}
+          voltarAoFoco={encerrarPausa}
+          fechar={() => setMenuPausasAberto(false)}
+        />
+      )}
 
       <FolhaSons
         visivel={escolhendoSom}
@@ -549,7 +495,6 @@ const BOAS_VINDAS_MS = 90_000;
 const RADAR_VOLTOU_MS = 8_000;
 /** Quanto tempo o aviso "De volta ao foco" fica depois do fim da pausa. */
 const DE_VOLTA_AO_FOCO_MS = 60_000;
-const PAUSA_MS = PAUSA_MAXIMA_MIN * 60_000;
 /** A janela desce um pouco para o vidro começar abaixo do seletor Janela | Globo (pedido do Alberto, build-17). */
 const DESCIDA_DA_JANELA = 56;
 
@@ -598,16 +543,13 @@ function ModoDoGlobo({ icone, rotulo, ativo, onPress }: { icone: IconName; rotul
 }
 
 /** Ícone do serviço de bordo (Cabine Limpa): xícara direta sem caixa pesada. */
-function IconeDoServico({ apagado }: { apagado?: boolean }) {
-  return <Icon name="servicoDeBordo" size={16} color={apagado ? color.text.tertiary : color.status.warning} />;
-}
+const TAMANHO_DA_XICARA = 16;
 
 /** Figma v3: componente "Serviço de bordo" (próximo serviço, pausa em andamento, sem mais pausas). */
-function IndicadorDoServico({ fase, texto, rotulo, dica, onPress }: {
+function IndicadorDoServico({ fase, texto, aoPosicionarXicara, onPress }: {
   fase: FaseDoServico;
   texto: string;
-  rotulo?: string;
-  dica?: string;
+  aoPosicionarXicara: (centroX: number) => void;
   onPress: () => void;
 }) {
   const faseAnterior = useRef(fase);
@@ -628,14 +570,15 @@ function IndicadorDoServico({ fase, texto, rotulo, dica, onPress }: {
     <Pressable
       style={({ pressed }) => [styles.servico, pressed && { opacity: 0.8 }]}
       accessibilityRole="button"
-      accessibilityLabel={rotulo ?? texto.replace('\n', ' ')}
-      accessibilityHint={dica}
+      accessibilityLabel={`${t('servico.ajustar')}. ${texto}`}
+      onLayout={({ nativeEvent }) => aoPosicionarXicara(screenGutter + nativeEvent.layout.x + TAMANHO_DA_XICARA / 2)}
       hitSlop={8}
       onPress={onPress}
     >
-      <IconeDoServico apagado={fase === 'sem-mais-pausas'} />
-      <Animated.View style={estiloDoRotulo}>
-        <Text variant="Caption/Regular 12" style={{ letterSpacing: 0, fontVariant: ['tabular-nums'] }}>
+      <Icon name="servicoDeBordo" size={TAMANHO_DA_XICARA} color={fase === 'sem-mais-pausas' ? color.text.tertiary : color.status.warning} />
+      <Animated.View style={[estiloDoRotulo, { flexShrink: 1 }]}>
+        <Text variant="Caption/Medium 12" style={{ textDecorationLine: 'underline' }}>{t('servico.ajustar')}</Text>
+        <Text variant="Caption/Regular 12" tone="secondary" style={{ letterSpacing: 0, fontVariant: ['tabular-nums'] }}>
           {texto}
         </Text>
       </Animated.View>
@@ -686,11 +629,7 @@ const styles = StyleSheet.create({
   },
   pontoVista: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.accent.default },
   alcaCabine: { width: 32, height: 3, borderRadius: radius.full, backgroundColor: color.surface.strong, alignSelf: 'center' },
-  servico: { flexDirection: 'row', alignItems: 'center', gap: space[8], maxWidth: 190 },
-  contagem: { flexDirection: 'row', alignItems: 'baseline', gap: space[12] },
-  relogio: { fontVariant: ['tabular-nums'] },
-  trilhoDaPausa: { height: 3, borderRadius: radius.full, backgroundColor: color.surface.track, overflow: 'hidden' },
-  barraDaPausa: { height: 3, borderRadius: radius.full, backgroundColor: color.accent.default },
+  servico: { flexDirection: 'row', alignItems: 'center', gap: space[4], flexShrink: 1, maxWidth: 190 },
   modosDoGlobo: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -20,38 +20,58 @@ export type FolhaAlterarMetaProps = {
   metaAtual: MetaDiariaH | null;
   /** Minutos já contabilizados hoje quando a meta é apresentada pela primeira vez. */
   minutosQueContam?: number;
-  /** Verdadeiro quando o usuário já alcançou/resgatou a meta de hoje: impede trocar até amanhã. */
-  bloqueadaHoje?: boolean;
-  onSalvar: (novaMeta: MetaDiariaH) => void;
+  /** Meta mantida hoje quando a escolha só começa amanhã. */
+  manterHoje?: MetaDiariaH | null;
+  podeSalvar: boolean;
+  onSalvar: (novaMeta: MetaDiariaH) => boolean;
   onFechar: () => void;
 };
 
-export function FolhaAlterarMeta({ visivel, metaAtual, minutosQueContam, bloqueadaHoje, onSalvar, onFechar }: FolhaAlterarMetaProps) {
+export function FolhaAlterarMeta({ visivel, metaAtual, minutosQueContam, manterHoje, podeSalvar, onSalvar, onFechar }: FolhaAlterarMetaProps) {
   const [escolha, setEscolha] = useState<MetaDiariaH | null>(null);
+  const [confirmacao, setConfirmacao] = useState<string | null>(null);
   const selecionada = escolha ?? metaAtual ?? META_DIARIA_PADRAO;
 
   const { milhas, dolares } = recompensaDaMeta(selecionada);
   const definindo = metaAtual === null;
   let subtitulo = t(definindo ? 'onboardingV2.metaTexto' : 'metaDiaria.alterarSubtitulo');
-  if (bloqueadaHoje && metaAtual !== null) subtitulo = t('metaDiaria.alterarBloqueadaSubtitulo', { h: metaAtual });
-  else if (minutosQueContam) subtitulo = t('onboardingV2.metaComProgresso', { tempo: duracao(minutosQueContam) });
+  if (manterHoje) subtitulo = t('metaDiaria.alterarAmanhaSubtitulo', { h: manterHoje });
+  else if (definindo && minutosQueContam) subtitulo = t('onboardingV2.metaComProgresso', { tempo: duracao(minutosQueContam) });
 
   const tocarChip = (h: MetaDiariaH) => {
-    if (bloqueadaHoje) return;
     if (h !== selecionada) haptic.selecao();
     setEscolha(h);
   };
 
   const fechar = () => {
     setEscolha(null);
+    setConfirmacao(null);
     onFechar();
   };
 
   const salvar = () => {
-    if (bloqueadaHoje) return fechar();
-    onSalvar(selecionada);
-    fechar();
+    if (!onSalvar(selecionada)) return;
+    if (definindo || selecionada === metaAtual) return fechar();
+
+    if (manterHoje && selecionada !== manterHoje) {
+      setConfirmacao(t('metaDiaria.salvaParaAmanha', { hoje: manterHoje, nova: selecionada }));
+    } else {
+      setConfirmacao(t('metaDiaria.salvaDesdeHoje', { h: selecionada }));
+    }
   };
+
+  if (confirmacao) {
+    return (
+      <BottomSheet
+        visible={visivel}
+        onClose={fechar}
+        title={t('metaDiaria.metaAtualizada')}
+        footer={<Button size="medium" icon={null} label={t('metaDiaria.fechar')} onPress={fechar} />}
+      >
+        <Text variant="Body/Medium 14" accessibilityRole="alert" accessibilityLiveRegion="polite">{confirmacao}</Text>
+      </BottomSheet>
+    );
+  }
 
   return (
     <BottomSheet
@@ -60,28 +80,23 @@ export function FolhaAlterarMeta({ visivel, metaAtual, minutosQueContam, bloquea
       title={t(definindo ? 'onboardingV2.definirMeta' : 'metaDiaria.alterarTitulo')}
       subtitle={subtitulo}
       footer={
-        bloqueadaHoje ? (
-          <Button variant="secondary" size="medium" icon={null} label={t('metaDiaria.fechar')} onPress={fechar} />
-        ) : (
-          <View style={{ gap: space[8] }}>
-            <Button variant="primary" size="medium" icon={null} label={t('metaDiaria.salvar')} onPress={salvar} />
-            {definindo ? <Button variant="link" size="medium" label={t('onboarding.agoraNao')} onPress={fechar} /> : null}
-          </View>
-        )
+        <View style={{ gap: space[8] }}>
+          <Button variant="primary" size="medium" icon={null} disabled={!podeSalvar} label={t(manterHoje ? 'metaDiaria.salvarAmanha' : 'metaDiaria.salvar')} onPress={salvar} />
+          {definindo ? <Button variant="link" size="medium" label={t('onboarding.agoraNao')} onPress={fechar} /> : null}
+        </View>
       }
     >
       <View style={styles.corpo}>
-        <View style={[styles.chips, bloqueadaHoje && styles.chipsBloqueados]} accessibilityRole="radiogroup">
+        <View style={styles.chips} accessibilityRole="radiogroup">
           {METAS_DIARIAS_H.map((h) => {
             const ativo = selecionada === h;
             return (
               <Pressable
                 key={h}
-                disabled={bloqueadaHoje}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: ativo, disabled: !!bloqueadaHoje }}
+                accessibilityState={{ checked: ativo }}
                 onPress={() => tocarChip(h)}
-                style={({ pressed }) => [styles.chip, ativo && styles.chipAtivo, !bloqueadaHoje && pressed && { opacity: 0.82 }]}
+                style={({ pressed }) => [styles.chip, ativo && styles.chipAtivo, pressed && { opacity: 0.82 }]}
               >
                 <Text variant="Body/Large Medium 16" tone={ativo ? 'accent' : 'primary'} numberOfLines={1}>
                   {`${h} h`}
@@ -127,7 +142,6 @@ export function FolhaAlterarMeta({ visivel, metaAtual, minutosQueContam, bloquea
 const styles = StyleSheet.create({
   corpo: { gap: space[16], paddingTop: space[4], paddingBottom: space[4] },
   chips: { flexDirection: 'row', gap: space[8] },
-  chipsBloqueados: { opacity: 0.45 },
   chip: {
     flex: 1,
     height: 48,

@@ -108,7 +108,6 @@ export type AvisosDoVoo = {
   cidadeDestino: string;
   /** Horários absolutos (ms) das pausas, vindos de `agendaDePausas`. */
   pausas: { inicio: number; fim: number }[];
-  pausaMin: number;
   /** Ajustes > Aviso de pouso. Desligado, o pouso não toca (os avisos do serviço de bordo seguem). */
   avisoDePouso?: boolean;
   /** Ajustes > Sinal de apertar cintos. Desligado, o serviço de bordo avisa sem som. */
@@ -140,8 +139,19 @@ const RAW_CINTO = SOM_DO_SERVICO.replace('.ogg', '');
 const RAW_POUSO = SOM_DO_POUSO.replace('.ogg', '');
 
 /** Agenda o pouso e as pausas. Cancela avisos anteriores. Retorna quantos avisos foram agendados. */
-export async function agendarAvisosDoVoo(v: AvisosDoVoo): Promise<number> {
-  await cancelarAvisos();
+let filaDeAvisos: Promise<unknown> = Promise.resolve();
+function naFila<T>(operacao: () => Promise<T>): Promise<T> {
+  const proxima = filaDeAvisos.then(operacao);
+  filaDeAvisos = proxima.catch(() => {});
+  return proxima;
+}
+
+export function agendarAvisosDoVoo(v: AvisosDoVoo) {
+  return naFila(() => substituirAvisos(v));
+}
+
+async function substituirAvisos(v: AvisosDoVoo): Promise<number> {
+  await limparAvisos();
   let n = 0;
   const agora = Date.now();
   const appToca = appTocaOsSinais();
@@ -153,7 +163,7 @@ export async function agendarAvisosDoVoo(v: AvisosDoVoo): Promise<number> {
   for (const [i, p] of v.pausas.entries()) {
     if (p.inicio > agora) {
       await Notifications.scheduleNotificationAsync({
-        content: { title: t('avisos.servicoTitulo'), body: t('avisos.servicoCorpo', { min: v.pausaMin }), sound: som },
+        content: { title: t('avisos.servicoTitulo'), body: t('avisos.servicoCorpo', { min: Math.round((p.fim - p.inicio) / 60_000) }), sound: som },
         trigger: emHorario(p.inicio, canal),
       });
       if (servicoComSom && appToca) ScreenState.agendarSinal(sinalDoInicio(i), p.inicio, RAW_CINTO, volume);
@@ -188,9 +198,11 @@ export async function agendarAvisosDoVoo(v: AvisosDoVoo): Promise<number> {
 const idDoFimDaPausa = (indice: number) => `fim-servico-${indice}`;
 
 /** "Voltar ao foco" (UC-05 A1): a pausa acabou antes, então o aviso de fim dela não toca. */
-export async function cancelarAvisoDeFimDaPausa(indice: number) {
-  await Notifications.cancelScheduledNotificationAsync(idDoFimDaPausa(indice)).catch(() => {});
-  if (appTocaOsSinais()) ScreenState.cancelarSinal(sinalDoFim(indice));
+export function cancelarAvisoDeFimDaPausa(indice: number) {
+  return naFila(async () => {
+    await Notifications.cancelScheduledNotificationAsync(idDoFimDaPausa(indice)).catch(() => {});
+    if (appTocaOsSinais()) ScreenState.cancelarSinal(sinalDoFim(indice));
+  });
 }
 
 /** Canais dos avisos, para o Diagnóstico mostrar como ficaram gravados no aparelho. */
@@ -220,7 +232,11 @@ export async function testarSinal(tipo: 'servico' | 'pouso', emSegundos = 10): P
   return appToca ? `som pelo app (${ScreenState.agendarSinal(SINAL_DE_TESTE, em, servico ? RAW_CINTO : RAW_POUSO, useAjustes.getState().volumeDosAvisos)})` : 'som pelo canal';
 }
 
-export async function cancelarAvisos() {
+export function cancelarAvisos() {
+  return naFila(limparAvisos);
+}
+
+async function limparAvisos() {
   await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
   if (appTocaOsSinais()) ScreenState.cancelarSinais();
 }

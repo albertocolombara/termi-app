@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { agendaDePausas, horariosDasPausas, INTERVALO_PADRAO, PAUSA_MAXIMA_MIN } from '@/domain/sessao/pausas';
+import { agendaDePausas, horariosDasPausas, INTERVALO_PADRAO } from '@/domain/sessao/pausas';
 import { Button, color, InfoBanner, screenGutter, space, Text, TopBar } from '@/ds';
 import { t } from '@/i18n';
 import {
@@ -42,7 +42,6 @@ export default function AvisosDeTeste() {
       minutosDeVoo: minutos,
       cidadeDestino: 'Londres',
       pausas,
-      pausaMin: PAUSA_MAXIMA_MIN,
     });
     mostrarNotificacaoFixa('BCN → LHR', pousoEm);
     setMensagem(t('avisos.agendados', { n, hora: hora(pousoEm) }));

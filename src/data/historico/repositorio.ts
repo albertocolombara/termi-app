@@ -2,6 +2,7 @@
  * Leituras do histórico no SQLite: voos encerrados, saldo e contagens do menu lateral.
  * Só leitura; as escritas ficam em `data/sessoes/repositorio.ts`.
  */
+import { pausasDaLinha } from '@/data/sessoes/repositorio';
 import type { VooComServico } from '@/domain/historico/estatisticas';
 import type { Categoria } from '@/domain/sessao/motivo';
 import type { Voo } from '@/domain/voos/tipos';
@@ -25,6 +26,7 @@ type Linha = {
   categoria: string | null;
   foco: string | null;
   intervalo_servico: string;
+  pausas_json: string | null;
   tarefas: number | null;
   tarefas_feitas: number | null;
 };
@@ -33,7 +35,7 @@ type Linha = {
 export async function voosEncerrados(db: BancoDeLeitura): Promise<VooComServico[]> {
   const linhas = await db.getAllAsync<Linha>(
     `SELECT s.id, s.voo_json, s.tempo_escolhido_min, s.embarcou_em, s.encerrou_em, s.minutos_foco, s.milhas, s.resultado,
-            s.intervalo_servico, m.categoria, m.foco,
+            s.intervalo_servico, s.pausas_json, m.categoria, m.foco,
             (SELECT COUNT(*) FROM tarefas t WHERE t.sessao_id = s.id AND t.texto <> '') AS tarefas,
             (SELECT COUNT(*) FROM tarefas t WHERE t.sessao_id = s.id AND t.texto <> '' AND t.feita = 1) AS tarefas_feitas
        FROM sessoes s LEFT JOIN motivos_da_viagem m ON m.sessao_id = s.id
@@ -60,6 +62,7 @@ function daLinha(l: Linha): VooComServico {
     categoria: (l.categoria as Categoria | null) ?? null,
     foco: l.foco ?? '',
     intervaloServico: l.intervalo_servico === 'desligado' ? 'desligado' : l.intervalo_servico === '50' ? 50 : 25,
+    pausas: pausasDaLinha(l),
     tarefas: l.tarefas ?? 0,
     tarefasFeitas: l.tarefas_feitas ?? 0,
   };

@@ -3,7 +3,8 @@ import { useSQLiteContext } from 'expo-sqlite';
 
 import type { MotivoDaViagem } from '@/domain/sessao/motivo';
 
-import { motivoDaSessao, salvarMotivoDaSessao, sessaoEmAndamento, sessaoEncerrada } from './repositorio';
+import { motivoDaSessao, salvarMotivoDaSessao, salvarPausasDoVoo, sessaoEmAndamento, sessaoEncerrada, type SessaoGravada } from './repositorio';
+import type { PausaPlanejada } from '@/domain/sessao/pausas';
 
 export const CHAVE_SESSAO_EM_ANDAMENTO = ['sessao', 'em-andamento'] as const;
 
@@ -11,6 +12,16 @@ export const CHAVE_SESSAO_EM_ANDAMENTO = ['sessao', 'em-andamento'] as const;
 export function useSessaoEmAndamento() {
   const db = useSQLiteContext();
   return useQuery({ queryKey: CHAVE_SESSAO_EM_ANDAMENTO, queryFn: () => sessaoEmAndamento(db) });
+}
+
+export function useSalvarPausas(sessao: SessaoGravada) {
+  const db = useSQLiteContext();
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: ({ pausas, validoAte }: { pausas: PausaPlanejada[]; validoAte: number }) =>
+      salvarPausasDoVoo(db, sessao, pausas, validoAte),
+    onSettled: () => cliente.invalidateQueries({ queryKey: CHAVE_SESSAO_EM_ANDAMENTO }),
+  });
 }
 
 /** Sessão encerrada, para a tela de pouso (E6/E7). */

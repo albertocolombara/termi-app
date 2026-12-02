@@ -1,5 +1,5 @@
 /**
- * M5 · Ajustes. PRD: RF-44, RN-07 (intervalo do serviço de bordo), RN-18.
+ * M5 · Ajustes. PRD: RF-44, RN-18.
  * Só os ajustes que já fazem efeito no app. Os que dependem de recursos ainda não feitos
  * (avisos do comandante, lembrete de voo, manter tela ligada, reduzir movimento do app,
  * conta, restaurar compras, voos perto de você) entram junto com eles. Exportar e apagar dados: FolhaDados (UC-16).
@@ -10,15 +10,9 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mostrarFerramentasDev } from '@/config/env';
-import { useVoosEncerrados } from '@/data/historico/useHistorico';
-import { useResgateDoDia } from '@/data/meta/useMetaDiaria';
 import { useAjustes } from '@/data/preferencias/ajustes';
-import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSomDeFundo } from '@/data/preferencias/somDeFundo';
-import { estatisticas } from '@/domain/historico/estatisticas';
-import { chaveDoDia, metaDiariaAlcancada } from '@/domain/meta/metaDiaria';
-import type { MetaDiariaH } from '@/domain/onboarding/plano';
-import type { IntervaloServicoDeBordo } from '@/domain/sessao/pausas';
+import { useMetaDoDia } from '@/features/meta/useMetaDoDia';
 import { somEmUso } from '@/domain/sons/catalogo';
 import { BottomSheet, color, ListOption, screenGutter, Slider, space, TopBar } from '@/ds';
 import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
@@ -59,7 +53,7 @@ const DESEMPENHOS: {
   },
 ];
 
-type Folha = 'meta' | 'intervalo' | 'som' | 'desempenho' | 'idioma' | 'dados' | null;
+type Folha = 'meta' | 'som' | 'desempenho' | 'idioma' | 'dados' | null;
 
 const OPCOES_IDIOMA: { valor: PreferenciaDeIdioma; nome: ChaveDeTexto }[] = [
   { valor: 'auto', nome: 'ajustes.idiomaAuto' },
@@ -70,14 +64,7 @@ const OPCOES_IDIOMA: { valor: PreferenciaDeIdioma; nome: ChaveDeTexto }[] = [
 export function TelaAjustes() {
   const insets = useSafeAreaInsets();
   const a = useAjustes();
-  const metaDiariaH = useOnboarding((s) => s.metaDiariaH);
-  const mudarOnboarding = useOnboarding((s) => s.mudar);
-  const voos = useVoosEncerrados();
-  const [agora] = useState(() => Date.now());
-  const resgateHoje = useResgateDoDia(chaveDoDia(agora));
-  const hojeStats = estatisticas(voos.data ?? [], 'dia', agora);
-  const metaEfetivaHoje = (resgateHoje.data?.metaH ?? metaDiariaH) as MetaDiariaH | null;
-  const metaBloqueadaHoje = metaEfetivaHoje !== null && (!!resgateHoje.data || metaDiariaAlcancada(hojeStats.minutos, metaEfetivaHoje));
+  const { metaDiariaH, metaDoDia, minutosHoje, jaFocou, podeSalvar, salvarMeta } = useMetaDoDia();
   const som = useSomDeFundo();
   const classe = useClasse();
   const trocarClasse = useTrocarClasseDeTeste();
@@ -85,8 +72,6 @@ export function TelaAjustes() {
   const [folha, setFolha] = useState<Folha>(null);
   const nomeIdiomaAtivo = idiomaAtivo === 'en' ? t('ajustes.idiomaEn') : t('ajustes.idiomaPtBR');
   const valorIdioma = idiomaPref === 'auto' ? `${t('ajustes.idiomaAuto')} (${nomeIdiomaAtivo})` : nomeIdiomaAtivo;
-  const servicoLigado = a.servicoDeBordo !== 'desligado';
-  const ultimoIntervalo: Exclude<IntervaloServicoDeBordo, 'desligado'> = a.servicoDeBordo === 50 ? 50 : 25;
   const somAtual = somEmUso(som.escolhido, classe);
   const temAlgumAviso = a.avisoDePouso || a.somDoServico;
   const desempenhoAtual: DesempenhoDaJanela = a.economiaDeBateria ? 'economico' : a.janelaFluida ? 'fluido' : 'padrao';
@@ -100,19 +85,16 @@ export function TelaAjustes() {
         <Secao titulo={t('ajustes.voo')}>
           <LinhaComValor
             titulo={t('ajustes.metaDiaria')}
-            descricao={metaBloqueadaHoje ? t('ajustes.metaBloqueadaHoje') : undefined}
-            valor={metaEfetivaHoje === null ? t('onboardingV2.metaNaoDefinida') : t('ajustes.metaPorDia', { h: metaEfetivaHoje })}
+            descricao={metaDiariaH && metaDiariaH !== metaDoDia ? t('ajustes.metaAmanha', { h: metaDiariaH }) : undefined}
+            valor={metaDoDia === null ? t('onboardingV2.metaNaoDefinida') : t('ajustes.metaPorDia', { h: metaDoDia })}
             onPress={() => setFolha('meta')}
           />
           <LinhaComInterruptor
-            titulo={t('ajustes.servicoDeBordo')}
-            descricao={servicoLigado ? t('ajustes.servicoDeBordoDescricao', { min: a.servicoDeBordo as number }) : t('ajustes.servicoDeBordoDesligado')}
-            valor={servicoLigado}
-            onMudar={(v) => a.mudar({ servicoDeBordo: v ? ultimoIntervalo : 'desligado' })}
+            titulo={t('servico.comecarSemPausas')}
+            descricao={t('servico.ajudaPreferencia')}
+            valor={a.comecarSemPausas}
+            onMudar={(comecarSemPausas) => a.mudar({ comecarSemPausas })}
           />
-          {servicoLigado ? (
-            <LinhaComValor titulo={t('ajustes.intervalo')} valor={t('ajustes.aCada', { min: a.servicoDeBordo as number })} onPress={() => setFolha('intervalo')} />
-          ) : null}
         </Secao>
 
         <Secao titulo={t('ajustes.somEAvisos')}>
@@ -169,29 +151,15 @@ export function TelaAjustes() {
 
       <FolhaAlterarMeta
         visivel={folha === 'meta'}
-        metaAtual={metaEfetivaHoje}
-        bloqueadaHoje={metaBloqueadaHoje}
-        onSalvar={(novaMeta) => mudarOnboarding({ metaDiariaH: novaMeta })}
+        metaAtual={metaDiariaH}
+        minutosQueContam={minutosHoje}
+        manterHoje={jaFocou ? metaDoDia : null}
+        podeSalvar={podeSalvar}
+        onSalvar={salvarMeta}
         onFechar={() => setFolha(null)}
       />
 
       <FolhaDados visivel={folha === 'dados'} onFechar={() => setFolha(null)} />
-
-      <BottomSheet visible={folha === 'intervalo'} onClose={() => setFolha(null)} title={t('ajustes.intervalo')} subtitle={t('ajustes.intervaloSubtitulo')}>
-        {([25, 50] as const).map((min) => (
-          <ListOption
-            key={min}
-            icon="crewServiceTile"
-            title={t('ajustes.aCada', { min })}
-            description={min === 25 ? t('ajustes.intervalo25') : t('ajustes.intervalo50')}
-            selected={a.servicoDeBordo === min}
-            onPress={() => {
-              a.mudar({ servicoDeBordo: min });
-              setFolha(null);
-            }}
-          />
-        ))}
-      </BottomSheet>
 
       <BottomSheet visible={folha === 'desempenho'} onClose={() => setFolha(null)} title={t('ajustes.desempenhoDaJanela')} subtitle={t('ajustes.desempenhoSubtitulo')}>
         {DESEMPENHOS.map((d) => (

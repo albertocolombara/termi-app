@@ -267,7 +267,7 @@ stateDiagram-v2
 Funções puras em `src/domain`:
 
 - `rendimentos(sessao, agora)` → minutos, milhas (distância real voada no período), dinheiro ($1/min), carimbo (só pouso completo), loja (só pouso completo).
-- `agendaDePausas(duracao, intervalo)` → lista de pausas que respeitam RN-05 a RN-07 (pausa de no máximo 5 min, em qualquer intervalo).
+- `agendaDePausas` monta a agenda inicial pelas RN-05 a RN-07. `ajustarPausas` redistribui as pausas futuras. A sessão guarda a agenda em `sessoes.pausas_json`, em minutos desde o embarque. A cabine, os avisos e o diário usam essa agenda. Sessões anteriores à migração recuperam o ciclo original.
 - `elegivel(voo, tempoEscolhido, agora)` → RN-02.
 - `nivel(milhasTotais)` → RN-15.
 

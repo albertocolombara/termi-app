@@ -28,6 +28,13 @@ describe('encerramento da sessão', () => {
     expect(fimPousando(s).milhas).toBeGreaterThan(fimPousandoAntes(s, AGORA + 20 * MIN).milhas);
   });
 
+  it.each([-1, 0, 1])('classifica a confirmação a %i ms do pouso', (delta) => {
+    const fim = fimPousandoAntes(s, s.pousoPrevistoEm + delta);
+    expect(fim.tipo).toBe(delta < 0 ? 'pousar-antes' : 'pouso');
+    expect(rendimentos(fim).carimbo).toBe(delta >= 0);
+    expect(fim.encerrouEm).toBe(s.pousoPrevistoEm + Math.min(0, delta));
+  });
+
   it('sabe quando o tempo foi cumprido', () => {
     expect(tempoCumprido(AGORA, AGORA - 1)).toBe(false);
     expect(tempoCumprido(AGORA, AGORA)).toBe(true);

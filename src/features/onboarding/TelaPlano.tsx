@@ -34,7 +34,7 @@ export function TelaPlano() {
   const reduzir = useReducedMotion();
   const categorias = useOnboarding((s) => s.categorias);
   const tempo = useOnboarding((s) => s.tempo);
-  const intervalo = useAjustes((s) => s.servicoDeBordo);
+  const intervalo = useAjustes((s) => s.comecarSemPausas ? 'desligado' : s.servicoDeBordo);
   const { voos, consultadoEm } = useVoosDoOnboarding(60_000);
   const { tempoMin } = planoDoTempo(tempo);
   const encontrados = useMemo(() => voosElegiveis(voos, tempoMin, consultadoEm, 'economica').length, [voos, tempoMin, consultadoEm]);

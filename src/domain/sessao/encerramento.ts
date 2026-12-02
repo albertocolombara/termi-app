@@ -10,7 +10,8 @@ type Base = { voo: Voo; embarcouEm: number; pousoPrevistoEm: number };
 
 /** Pousar antes (UC-06): o fim é agora, e só conta o trecho voado até aqui. */
 export function fimPousandoAntes(s: Base, agora: number): FimDoVoo {
-  const encerrouEm = Math.min(agora, s.pousoPrevistoEm);
+  if (tempoCumprido(s.pousoPrevistoEm, agora)) return fimPousando(s);
+  const encerrouEm = agora;
   return { tipo: 'pousar-antes', embarcouEm: s.embarcouEm, encerrouEm, milhas: milhasVoadas(s.voo, s.embarcouEm, encerrouEm) };
 }
 

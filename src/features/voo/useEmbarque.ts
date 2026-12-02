@@ -24,7 +24,7 @@ import { buscarVoosDisponiveis } from '@/data/voos/useVoos';
 import { DURACAO_MINIMA_MIN } from '@/domain/sessao/duracao';
 import { nuvensDaRota } from '@/domain/janela/nuvens';
 import { MOTIVO_VAZIO } from '@/domain/sessao/motivo';
-import { agendaDePausas, horariosDasPausas, PAUSA_MAXIMA_MIN } from '@/domain/sessao/pausas';
+import { agendaDePausas, horariosDasPausas } from '@/domain/sessao/pausas';
 import { blocosSuficientes, camadasParaBaixar, dividirBlocos, MINUTOS_NO_EMBARQUE } from '@/domain/voos/blocosDaRota';
 import { minutosAtePouso } from '@/domain/voos/elegibilidade';
 import { distanciaKm } from '@/domain/voos/geo';
@@ -77,11 +77,15 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
       setEtapa({ tipo: 'preparando', voo, faltaKm, comGlobo });
       const embarcouEm = Date.now();
       const pousoPrevistoEm = voo.pousoPrevistoEm;
+      const duracaoMin = Math.round((pousoPrevistoEm - embarcouEm) / 60_000);
+      const intervaloServico = ajustes.comecarSemPausas ? 'desligado' : ajustes.servicoDeBordo;
+      const agenda = agendaDePausas(duracaoMin, intervaloServico);
       const sessaoId = await criarSessao(db, {
         voo,
         embarcouEm,
         pousoPrevistoEm,
-        intervaloServico: ajustes.servicoDeBordo,
+        pausas: agenda,
+        intervaloServico,
         motivo: caminhoRapido ? MOTIVO_VAZIO : motivo,
         vooDeOntem,
       });
@@ -91,11 +95,10 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
         await descartar(sessaoId);
         return;
       }
-      const duracaoMin = Math.round((pousoPrevistoEm - embarcouEm) / 60_000);
-      const pausas = horariosDasPausas(embarcouEm, agendaDePausas(duracaoMin, ajustes.servicoDeBordo));
+      const pausas = horariosDasPausas(embarcouEm, agenda);
       try {
         if (sinal.aborted) throw new Error('cancelado');
-        await agendarAvisosDoVoo({ pousoEm: pousoPrevistoEm, minutosDeVoo: duracaoMin, cidadeDestino: nomeDoLugar(voo.destino), pausas, pausaMin: PAUSA_MAXIMA_MIN, avisoDePouso: ajustes.avisoDePouso, somDoServico: ajustes.somDoServico });
+        await agendarAvisosDoVoo({ pousoEm: pousoPrevistoEm, minutosDeVoo: duracaoMin, cidadeDestino: nomeDoLugar(voo.destino), pausas, avisoDePouso: ajustes.avisoDePouso, somDoServico: ajustes.somDoServico });
         mostrarNotificacaoFixa(`${codigoDoLugar(voo.origem)} → ${codigoDoLugar(voo.destino)}`, pousoPrevistoEm);
       } catch {
         // Sem permissão de avisos o voo segue; os Ajustes avisam que os avisos podem não tocar (UC-05 E1).

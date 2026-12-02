@@ -17,7 +17,7 @@ import { useAjustes } from '@/data/preferencias/ajustes';
 import { useSomDeFundo } from '@/data/preferencias/somDeFundo';
 import { useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
 import { useIndicesQueVoltaram } from '@/data/sessoes/voltouAoFoco';
-import { agendaDePausas, horariosDasPausas, PAUSA_MAXIMA_MIN } from '@/domain/sessao/pausas';
+import { horariosDasPausas } from '@/domain/sessao/pausas';
 import { somEmUso } from '@/domain/sons/catalogo';
 import { t } from '@/i18n';
 import { useSomQueToca } from '@/services/audio';
@@ -53,7 +53,7 @@ export function SomDoVoo() {
   const ajustes = useAjustes();
   const voltaram = useIndicesQueVoltaram(sessao?.id ?? '');
   const pausas = useMemo(
-    () => (sessao ? horariosDasPausas(sessao.embarcouEm, agendaDePausas(Math.round((sessao.pousoPrevistoEm - sessao.embarcouEm) / 60_000), sessao.intervaloServico)) : []),
+    () => (sessao ? horariosDasPausas(sessao.embarcouEm, sessao.pausas) : []),
     [sessao],
   );
   const sinais = useMemo(
@@ -77,7 +77,7 @@ export function SomDoVoo() {
   const agendadoCom = useRef<string | null>(null);
   useEffect(() => {
     if (!sessao || !podeTocar || Date.now() >= sessao.pousoPrevistoEm) return;
-    const chave = `${sessao.id}:${somDeFundo}:${ajustes.somDoServico}:${ajustes.avisoDePouso}:${ajustes.volumeDosAvisos}`;
+    const chave = `${sessao.id}:${somDeFundo}:${ajustes.somDoServico}:${ajustes.avisoDePouso}:${ajustes.volumeDosAvisos}:${JSON.stringify(pausas)}:${voltaram.join(',')}`;
     if (agendadoCom.current === chave) return;
     agendadoCom.current = chave;
     agendarAvisosDoVoo({
@@ -85,7 +85,6 @@ export function SomDoVoo() {
       minutosDeVoo: Math.round((sessao.pousoPrevistoEm - sessao.embarcouEm) / 60_000),
       cidadeDestino: nomeDoLugar(sessao.voo.destino),
       pausas,
-      pausaMin: PAUSA_MAXIMA_MIN,
       avisoDePouso: ajustes.avisoDePouso,
       somDoServico: ajustes.somDoServico,
       somDeFundo,
