@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { SessaoGravada } from '@/data/sessoes/repositorio';
 import { useSalvarPausas } from '@/data/sessoes/useSessaoEmAndamento';
 import { ajustarPausas, janelaParaAjuste, maximoDePausas, type DuracaoDaPausa } from '@/domain/sessao/pausas';
-import { Button, color, Icon, radius, screenGutter, space, Text } from '@/ds';
+import { Button, color, Icon, radius, screenGutter, space, Text, Toggle } from '@/ds';
 import { motion, timing } from '@/ds/motion';
 import { t } from '@/i18n';
 import { horaLocal } from './formato';
@@ -18,7 +18,6 @@ type Props = {
   alturaRodape: number;
   centroDaXicara: number;
   emPausa: boolean;
-  voltarAoFoco: () => void;
   fechar: () => void;
 };
 
@@ -30,12 +29,12 @@ const TOQUE = {
   transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
 } as const;
 
-export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, emPausa, voltarAoFoco, fechar }: Props) {
+export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, emPausa, fechar }: Props) {
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const bottom = insets.bottom + space[20] + alturaRodape + space[4];
   const right = insets.right + screenGutter;
-  const largura = Math.min(240, width - insets.left - screenGutter - right);
+  const largura = Math.min(318, width - insets.left - screenGutter - right);
   const origemX = Math.max(0, Math.min(largura, centroDaXicara - (width - right - largura)));
   const reduzir = useReducedMotion();
   const progresso = useSharedValue(reduzir ? 1 : 0);
@@ -45,7 +44,6 @@ export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, e
   }));
   const estiloDoFundo = useAnimatedStyle(() => ({ opacity: progresso.get() }));
   const fechando = useRef(false);
-  // Mantém a altura do painel enquanto "Voltar ao foco" já encerra a pausa.
   const [pausaAoFechar, setPausaAoFechar] = useState<boolean | null>(null);
 
   function fecharMenu() {
@@ -83,10 +81,6 @@ export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, e
             decorrido={decorrido}
             emPausa={pausaAoFechar ?? emPausa}
             fechar={fecharMenu}
-            voltarAoFoco={() => {
-              fecharMenu();
-              voltarAoFoco();
-            }}
           />
         </Animated.View>
       </View>
@@ -94,20 +88,18 @@ export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, e
   );
 }
 
-function EditorDePausas({ sessao, janela, decorrido, emPausa, fechar, voltarAoFoco }:
-  Pick<Props, 'sessao' | 'emPausa' | 'fechar' | 'voltarAoFoco'> & { decorrido: number; janela: ReturnType<typeof janelaParaAjuste> }) {
+function EditorDePausas({ sessao, janela, decorrido, emPausa, fechar }:
+  Pick<Props, 'sessao' | 'emPausa' | 'fechar'> & { decorrido: number; janela: ReturnType<typeof janelaParaAjuste> }) {
   const salvar = useSalvarPausas(sessao);
   const { pausas, embarcouEm, tempoEscolhidoMin: total } = sessao;
   const { futuras, aPartirDe, iniciadas } = janela;
-  const [quantidade, setQuantidade] = useState(futuras.length);
+  const [ligado, setLigado] = useState(futuras.length > 0);
+  const [quantidade, setQuantidade] = useState(Math.max(1, futuras.length));
   const [duracao, setDuracao] = useState<DuracaoDaPausa>(() => {
     if (futuras.length) return futuras[0].fimMin - futuras[0].inicioMin === 3 ? 3 : 5;
     return maximoDePausas(total, aPartirDe, 5) ? 5 : 3;
   });
-  // Com zero pausas o seletor de duração fica recolhido. Ao adicionar a primeira,
-  // use 3 minutos se a opção de 5 já não couber no tempo restante.
-  const duracaoParaAdicionar = quantidade === 0 && !maximoDePausas(total, aPartirDe, duracao) ? 3 : duracao;
-  const previa = ajustarPausas(total, pausas, decorrido, quantidade, duracao);
+  const previa = ajustarPausas(total, pausas, decorrido, ligado ? quantidade : 0, duracao);
   const horarios = previa?.slice(iniciadas.length).map(p => horaLocal(embarcouEm + p.inicioMin * 60_000));
 
   function aplicar() {
@@ -120,35 +112,46 @@ function EditorDePausas({ sessao, janela, decorrido, emPausa, fechar, voltarAoFo
 
   return (
     <ScrollView contentContainerStyle={styles.conteudo} bounces={false}>
-      <View style={styles.linha}>
-        <Text accessibilityRole="header" variant="Body/Large Medium 16" style={styles.rotulo}>{t('servico.titulo')}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('comum.fechar')} hitSlop={6} onPress={fechar} style={styles.opcao}>
-          <Icon name="fechar" size={14} />
+      <View style={[styles.linha, styles.cabecalho]}>
+        <Text accessibilityRole="header" variant="Heading/Sheet 22" style={styles.rotulo}>{t('servico.titulo')}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('comum.fechar')} onPress={fechar} style={styles.fechar}>
+          <Icon name="fechar" size={18} />
         </Pressable>
       </View>
-      <View style={styles.linha}>
-        <Text variant="Body/Small 13" style={styles.rotulo}>{t(emPausa ? 'servico.proximasPausas' : 'servico.pausas')}</Text>
-        <Opcao texto="−" rotulo={t('servico.remover')} desativada={quantidade === 0 || salvar.isPending} tocar={() => setQuantidade(quantidade - 1)} />
-        <Text variant="Label/Medium 14" accessibilityLiveRegion="polite">{quantidade}</Text>
-        <Opcao texto="+" rotulo={t('servico.adicionar')} desativada={quantidade >= maximoDePausas(total, aPartirDe, duracaoParaAdicionar) || salvar.isPending}
-          tocar={() => { setDuracao(duracaoParaAdicionar); setQuantidade(quantidade + 1); }} />
-      </View>
-      {quantidade > 0 && (
-        <View style={styles.linha}>
-          <Text variant="Body/Small 13" style={styles.rotulo}>{t('servico.duracao')}</Text>
-          {([3, 5] as const).map(min => (
-            <Opcao key={min} texto={t('servico.minutos', { min })} selecionada={min === duracao}
-              desativada={salvar.isPending || (duracao !== min && !ajustarPausas(total, pausas, decorrido, quantidade, min))}
-              tocar={() => setDuracao(min)} />
-          ))}
-        </View>
+      <Pressable accessibilityRole="switch" accessibilityLabel={t('servico.nesteVoo')}
+        accessibilityState={{ checked: ligado, disabled: salvar.isPending }} disabled={salvar.isPending}
+        onPress={() => setLigado(!ligado)} style={[styles.linha, { minHeight: 48 }]}>
+        <Text variant="Label/Medium 14" style={styles.rotulo}>{t('servico.nesteVoo')}</Text>
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Toggle value={ligado} /></View>
+      </Pressable>
+      {ligado && (
+        <>
+          <View style={styles.linha}>
+            <Text variant="Body/Small 13" style={styles.rotulo}>{t('servico.proximasPausas')}</Text>
+            <View style={styles.grupo}>
+              <Opcao texto="−" rotulo={t('servico.remover')} desativada={quantidade <= 1 || salvar.isPending} tocar={() => setQuantidade(quantidade - 1)} />
+              <Text variant="Label/Medium 14" style={styles.numero} accessibilityLiveRegion="polite">{quantidade}</Text>
+              <Opcao texto="+" rotulo={t('servico.adicionar')} desativada={quantidade >= maximoDePausas(total, aPartirDe, duracao) || salvar.isPending} tocar={() => setQuantidade(quantidade + 1)} />
+            </View>
+          </View>
+          <View style={styles.linha}>
+            <Text variant="Body/Small 13" style={styles.rotulo}>{t('servico.duracao')}</Text>
+            <View style={styles.grupo}>
+              {([3, 5] as const).map(min => (
+                <Opcao key={min} texto={t('servico.minutos', { min })} selecionada={min === duracao}
+                  desativada={salvar.isPending || (duracao !== min && !ajustarPausas(total, pausas, decorrido, quantidade, min))}
+                  tocar={() => setDuracao(min)} />
+              ))}
+            </View>
+          </View>
+        </>
       )}
       <Text variant="Caption/Regular 12" tone="tertiary" accessibilityLiveRegion="polite">
-        {horarios?.join(' · ') || t(previa ? 'servico.semPausas' : 'servico.tempoInsuficiente')}
+        {ligado ? (horarios?.length ? t('servico.horariosPrevistos', { horarios: horarios.join(' · ') }) : t('servico.tempoInsuficiente'))
+          : t(emPausa ? 'servico.desligarDurantePausa' : 'servico.semNovasPausas')}
       </Text>
       {salvar.isError && <Text variant="Caption/Regular 12" accessibilityRole="alert">{t('servico.erroSalvar')}</Text>}
       <Button variant="primary" size="medium" icon={null} label={t('servico.aplicar')} loading={salvar.isPending} disabled={!previa} onPress={aplicar} />
-      {emPausa && <Button variant="link" size="small" label={t('servico.voltarAoFoco')} onPress={voltarAoFoco} />}
     </ScrollView>
   );
 }
@@ -178,10 +181,14 @@ function Opcao({ texto, rotulo, selecionada, desativada, tocar }: {
 const styles = StyleSheet.create({
   fundo: { backgroundColor: color.surface.sunken },
   menu: { position: 'absolute', borderRadius: radius.cta, backgroundColor: color.bg.sheet, borderWidth: 1, borderColor: color.border.subtle },
-  conteudo: { padding: space[12], gap: space[10] },
+  conteudo: { padding: space[16], gap: space[12] },
   linha: { flexDirection: 'row', alignItems: 'center', gap: space[6] },
+  cabecalho: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border.subtle },
+  fechar: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  grupo: { flexDirection: 'row', alignItems: 'center', padding: 2, borderRadius: radius.tile, backgroundColor: color.surface.strong },
+  numero: { minWidth: 28, textAlign: 'center' },
   rotulo: { flex: 1 },
-  opcao: { minWidth: 42, minHeight: space[40], borderRadius: radius.tile, paddingHorizontal: space[6], alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface.strong },
+  opcao: { minWidth: 42, minHeight: space[40], borderRadius: radius.tile, paddingHorizontal: space[6], alignItems: 'center', justifyContent: 'center' },
   ativa: { backgroundColor: color.accent.container, borderColor: color.accent.default, borderWidth: 1 },
   desativada: { opacity: 0.4 },
   toqueReduzido: { opacity: 0.8 },

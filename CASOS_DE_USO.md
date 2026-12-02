@@ -221,7 +221,7 @@ Onboarding 03 (30/11/2026).
 
 - **A1 — Voltar antes:** o Viajante toca em "Voltar ao foco"; o Sistema encerra a pausa e cancela o aviso de fim dela.
 - **A2 — Ajustar neste voo.** O viajante toca na xícara, escolhe a quantidade e a duração das pausas futuras, confere os horários e aplica. A xícara também está disponível quando o padrão está desligado.
-- **A3 — Voar sem pausas.** O viajante aplica a quantidade zero. Uma pausa em andamento segue até o fim ou até o toque em "Voltar ao foco".
+- **A3 — Voar sem pausas.** O viajante desliga “Pausas neste voo” e toca em “Aplicar neste voo”. Uma pausa em andamento segue até o fim ou até o toque em "Voltar ao foco".
 
 **Exceções e erros**
 

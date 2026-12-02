@@ -322,6 +322,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
               icone="servicoDeBordo"
               titulo={t('servico.avisoTitulo')}
               texto={t('servico.avisoTexto')}
+              acao={{ rotulo: t('servico.voltarAoFoco'), tocar: encerrarPausa }}
               rotuloFechar={t('servico.fecharAviso')}
               onFechar={() => fecharAviso(`pausa-${emPausa.indice}`)}
             />
@@ -432,7 +433,6 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
           agora={agora}
           alturaRodape={alturaRodape}
           emPausa={!!emPausa}
-          voltarAoFoco={encerrarPausa}
           fechar={() => setMenuPausasAberto(false)}
         />
       )}

@@ -22,7 +22,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 jest.mock('@/ds', () => {
   const { Text } = jest.requireActual('react-native');
   return {
-    ...jest.requireActual('@/ds/tokens'), Text, Icon: () => null,
+    ...jest.requireActual('@/ds/tokens'), Text, Icon: () => null, Toggle: () => null,
     Button: ({ label, onPress }: { label: string; onPress: () => void }) => <Text onPress={onPress}>{label}</Text>,
   };
 });
@@ -38,8 +38,8 @@ beforeEach(() => {
 });
 
 it('permite adicionar e ajustar uma pausa em um voo de 15 minutos com o padrão desligado', async () => {
-  await render(<MenuPausasDoVoo sessao={sessao} agora={AGORA} alturaRodape={40} centroDaXicara={270} emPausa={false} fechar={jest.fn()} voltarAoFoco={jest.fn()} />);
-  await fireEvent.press(screen.getByLabelText('Adicionar uma pausa'));
+  await render(<MenuPausasDoVoo sessao={sessao} agora={AGORA} alturaRodape={40} centroDaXicara={270} emPausa={false} fechar={jest.fn()} />);
+  await fireEvent.press(screen.getByRole('switch'));
   await fireEvent.press(screen.getByText('3 min'));
   expect(mockSalvar).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText('Aplicar neste voo'));
@@ -51,19 +51,19 @@ it('permite adicionar e ajustar uma pausa em um voo de 15 minutos com o padrão 
 it('zera só as próximas pausas durante o serviço de bordo', async () => {
   const atual = { inicioMin: 25, fimMin: 30 };
   const longo = { ...sessao, tempoEscolhidoMin: 90, pousoPrevistoEm: AGORA + 90 * 60_000, pausas: [atual, { inicioMin: 55, fimMin: 60 }] };
-  await render(<MenuPausasDoVoo sessao={longo} agora={AGORA + 26 * 60_000} alturaRodape={40} centroDaXicara={270} emPausa fechar={jest.fn()} voltarAoFoco={jest.fn()} />);
-  expect(screen.getByText('Voltar ao foco')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Remover uma pausa'));
+  await render(<MenuPausasDoVoo sessao={longo} agora={AGORA + 26 * 60_000} alturaRodape={40} centroDaXicara={270} emPausa fechar={jest.fn()} />);
+  expect(screen.queryByText('Voltar ao foco')).toBeNull();
+  await fireEvent.press(screen.getByRole('switch'));
   await fireEvent.press(screen.getByText('Aplicar neste voo'));
   expect(mockSalvar.mock.calls[0][0].pausas).toEqual([atual]);
 });
 
-it('retoma o foco imediatamente e desmonta o menu quando a saída termina', async () => {
+it('fecha pelo × e descarta a alteração ao terminar a saída', async () => {
   const fechar = jest.fn();
-  const voltarAoFoco = jest.fn();
-  await render(<MenuPausasDoVoo sessao={sessao} agora={AGORA} alturaRodape={40} centroDaXicara={270} emPausa fechar={fechar} voltarAoFoco={voltarAoFoco} />);
-  await fireEvent.press(screen.getByText('Voltar ao foco'));
-  expect(voltarAoFoco).toHaveBeenCalledTimes(1);
+  await render(<MenuPausasDoVoo sessao={sessao} agora={AGORA} alturaRodape={40} centroDaXicara={270} emPausa fechar={fechar} />);
+  await fireEvent.press(screen.getByRole('switch'));
+  await fireEvent.press(screen.getByLabelText('Fechar'));
+  expect(mockSalvar).not.toHaveBeenCalled();
   expect(fechar).not.toHaveBeenCalled();
   const saida = jest.mocked(withTiming).mock.lastCall;
   expect(saida).toEqual([0, expect.objectContaining({ duration: 150 }), expect.any(Function)]);
@@ -74,7 +74,7 @@ it('retoma o foco imediatamente e desmonta o menu quando a saída termina', asyn
 it('fecha imediatamente com Reduzir movimento', async () => {
   jest.mocked(useReducedMotion).mockReturnValue(true);
   const fechar = jest.fn();
-  await render(<MenuPausasDoVoo sessao={sessao} agora={AGORA} alturaRodape={40} centroDaXicara={270} emPausa={false} fechar={fechar} voltarAoFoco={jest.fn()} />);
+  await render(<MenuPausasDoVoo sessao={sessao} agora={AGORA} alturaRodape={40} centroDaXicara={270} emPausa={false} fechar={fechar} />);
   await fireEvent.press(screen.getByText('Aplicar neste voo'));
   expect(fechar).toHaveBeenCalledTimes(1);
   expect(withTiming).not.toHaveBeenCalled();

@@ -491,6 +491,10 @@ export const en = {
     rotuloCurto: 'View',
   },
   servico: {
+    horariosPrevistos: 'Upcoming: {horarios}',
+    nesteVoo: 'Breaks on this flight',
+    desligarDurantePausa: 'Applying cancels upcoming breaks. Your current break continues.',
+    semNovasPausas: 'No further breaks on this flight.',
     comecarSemPausas: 'Start flights without breaks',
     ajudaPreferencia: 'Otherwise, breaks fit the length of each flight. Tap the cup to adjust them in flight.',
     ajustar: 'Adjust breaks',
@@ -924,7 +928,7 @@ export const en = {
     pousoNaoBateuResposta:
       'Your session always matches the duration you picked at boarding. The real aircraft may arrive slightly earlier or later, and your flight still counts as a full landing right on schedule.',
     pausar: 'Can I pause a flight?',
-    pausarResposta: 'Tap the cup during any flight to choose how many breaks to take and whether they last 3 or 5 minutes. Set the count to zero to fly without breaks. Your flight stays on schedule.',
+    pausarResposta: 'Tap the cup during any flight to choose how many breaks to take and whether they last 3 or 5 minutes. Turn off “Breaks on this flight” to cancel upcoming breaks. Your flight stays on schedule.',
     pousarAntes: 'Do I lose my minutes if I land early?',
     pousarAntesResposta: 'Never. Your focused minutes, miles for the distance flown, and travel cash stay with you. Only the passport stamp and destination shop require a full landing.',
     metaDiaria: 'How does the daily goal work?',

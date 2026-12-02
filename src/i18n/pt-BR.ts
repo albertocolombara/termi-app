@@ -481,6 +481,10 @@ export const ptBR = {
     rotuloCurto: 'Vista',
   },
   servico: {
+    horariosPrevistos: 'Próximas pausas: {horarios}',
+    nesteVoo: 'Pausas neste voo',
+    desligarDurantePausa: 'Ao aplicar, as próximas pausas serão canceladas. A pausa atual continua.',
+    semNovasPausas: 'Sem novas pausas neste voo.',
     comecarSemPausas: 'Começar os voos sem pausas',
     ajudaPreferencia: 'Por padrão, as pausas acompanham a duração do voo. Toque na xícara para ajustar durante o voo.',
     ajustar: 'Ajustar pausas',
@@ -914,7 +918,7 @@ export const ptBR = {
     pousoNaoBateuResposta:
       'O seu foco dura o tempo escolhido no embarque. O avião real pode pousar um pouco antes ou depois, e isso não muda nada: no horário escolhido, o voo conta como pouso completo.',
     pausar: 'Posso pausar um voo?',
-    pausarResposta: 'Toque na xícara em qualquer voo para escolher quantas pausas fazer e se elas duram 3 ou 5 minutos. Escolha zero para voar sem pausas. O voo segue no horário.',
+    pausarResposta: 'Toque na xícara em qualquer voo para escolher quantas pausas fazer e se elas duram 3 ou 5 minutos. Desligue “Pausas neste voo” para cancelar as próximas pausas. O voo segue no horário.',
     pousarAntes: 'Se eu pousar antes, perco os minutos?',
     pousarAntesResposta: 'Não. Os minutos focados, as milhas do trecho voado e o dinheiro ficam com você. Só o carimbo e a loja do destino ficam para um pouso completo.',
     metaDiaria: 'Como funciona a meta diária?',

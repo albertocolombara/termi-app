@@ -9,7 +9,7 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeOutUp, ReduceMotion, SlideInUp } from 'react-native-reanimated';
 
-import { color, effects, Icon, IconButton, radius, space, Suitcase, Text, type IconName } from '@/ds';
+import { Button, color, effects, Icon, IconButton, radius, space, Suitcase, Text, type IconName } from '@/ds';
 import { motion } from '@/ds/motion';
 import { t } from '@/i18n';
 
@@ -20,6 +20,7 @@ export type AvisoNoAppProps = {
    * Com ícone: aviso de estado (serviço de bordo, sem sinal, sem internet), ícone laranja num quadrado.
    */
   icone?: IconName;
+  acao?: { rotulo: string; tocar: () => void };
   titulo: string;
   texto: string;
   /** Rótulo de acessibilidade do "×". */
@@ -27,7 +28,7 @@ export type AvisoNoAppProps = {
   onFechar: () => void;
 };
 
-export function AvisoNoApp({ icone, titulo, texto, rotuloFechar, onFechar }: AvisoNoAppProps) {
+export function AvisoNoApp({ acao, icone, titulo, texto, rotuloFechar, onFechar }: AvisoNoAppProps) {
   return (
     <Animated.View
       entering={SlideInUp.duration(motion.duration.medium4).easing(motion.easing.emphasizedDecelerate).reduceMotion(ReduceMotion.System)}
@@ -54,6 +55,7 @@ export function AvisoNoApp({ icone, titulo, texto, rotuloFechar, onFechar }: Avi
           <Text variant={icone ? 'Body/Small 13' : 'Label/Medium 14'} tone={icone ? 'secondary' : 'tertiary'}>
             {texto}
           </Text>
+          {acao && <Button variant="link" size="small" label={acao.rotulo} onPress={acao.tocar} />}
         </View>
         <IconButton compact icon="fechar" accessibilityLabel={rotuloFechar} onPress={onFechar} style={styles.fechar} />
       </View>
