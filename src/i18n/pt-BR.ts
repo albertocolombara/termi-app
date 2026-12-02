@@ -433,6 +433,8 @@ export const ptBR = {
       limparDescricao: 'Teste: se cair muito, o que subia era sobra esperando a limpeza, não vazamento',
       limpou: 'Antes {antes} · depois {depois}',
       semLimpeza: 'Este build não permite forçar a limpeza',
+      janelaLeve: 'Janela leve',
+      janelaLeveDescricao: 'Teste: paisagem em resolução menor e sem mipmaps. Vale ao abrir a janela de novo (troque para o globo e volte)',
     },
     privacidade: 'Privacidade',
     contaEPrivacidade: 'Conta e privacidade',
