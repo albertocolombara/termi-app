@@ -148,7 +148,7 @@ export function Janela({
     },
     [],
   );
-  const nuvensShaders = useMemo(() => ({ dia: texShader(nuvens.dia), noite: texShader(nuvens.noite) }), [nuvens.dia, nuvens.noite, mip]);
+  const nuvensShaders = useMemo(() => ({ dia: texShader(nuvens.dia), noite: texShader(nuvens.noite) }), [nuvens.dia, nuvens.noite]);
   const atlasShaders = useMemo(
     () => ({ near: texShader(near.image), mid: texShader(mid.image), imp: texShader(imp.image) }),
     [near.image, mid.image, imp.image],
