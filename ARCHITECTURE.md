@@ -162,7 +162,7 @@ termi-app/
 │   │   ├── avisos/              # expo-notifications + notificação fixa
 │   │   ├── audio/
 │   │   ├── compras/             # RevenueCat
-│   │   └── bloqueio/            # Deep flight (condicionado)
+│   │   └── bloqueio/            # Deep flight (condicionado, pós-v1)
 │   ├── janela/                  # Do protótipo: Janela.tsx, shader.ts, tiles.ts, geo.ts
 │   ├── ds/                      # Do protótipo (branch design-system, PR #1): tokens e componentes
 │   ├── i18n/
@@ -440,7 +440,7 @@ Observabilidade:
 
 - O CI do protótipo gera só `arm64-v8a`, com memória limitada (Gradle 2 GB, Kotlin 1,5 GB) para caber no runner; o app de produção deve gerar AAB com as ABIs exigidas pela Play [Proposta].
 - Atualizações OTA (EAS Update) só para JS; mudanças nativas exigem novo build.
-- Política da Play antes do lançamento: declaração de alarmes exatos; teste do bloqueio de apps.
+- Política da Play antes do lançamento: declaração de alarmes exatos. O teste do bloqueio de apps ficou para depois da v1 (02/12/2026).
 
 ## 16. Decisões arquiteturais (ADRs resumidas)
 

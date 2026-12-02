@@ -154,8 +154,8 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 - **RF-37** A compra deve ser feita pela loja (Google Play Billing; App Store no iOS), com restauração de compras.
 - **RF-38** Ajustes > Primeira classe (P5) deve mostrar o plano atual, o lembrete antes da cobrança, gerenciar no Google Play, restaurar compras e cancelar em dois toques.
 - **RF-39** A compra concluída (P4) deve mostrar a data do lembrete antes da cobrança.
-- **RF-40** O bloqueio de apps (deep flight) deve permitir escolher apps permitidos, ajustar a lista durante o voo e sempre ter saída de emergência. **Condicionado à aprovação da Play Store (RN-23).**
-- **RF-41** Widgets da primeira classe. **[Pendente]** Conteúdo e fase de lançamento não definidos.
+- **RF-40** O bloqueio de apps (deep flight) deve permitir escolher apps permitidos, ajustar a lista durante o voo e sempre ter saída de emergência. **Condicionado à aprovação da Play Store (RN-23). Pós-v1 (02/12/2026).**
+- **RF-41** Widgets da primeira classe. **Pós-v1** (decidido pelo Alberto em 02/12/2026); conteúdo **[Pendente]**.
 
 #### Conta, dados e configuração
 
@@ -265,9 +265,9 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 | Souvenirs | Até 2 de amostra, comprados na tela de pouso | Todos, e a loja dos países já pousados a qualquer hora |
 | Sons de fundo | Voo de cruzeiro (ruído marrom gerado) e ruído branco | Também motores (gravação real), cabine, chuva e lofi (playlist) |
 | Vista da janela | Janela | Todas as vistas (Asa e Sem moldura) |
-| Bloqueio de apps | — | Sim (condicionado, RN-23) |
+| Bloqueio de apps | — | Pós-v1 (condicionado, RN-23) |
 | Estatísticas | Semana | Também mês e ano |
-| Widgets | — | Sim ([Pendente], RF-41) |
+| Widgets | — | Pós-v1 (RF-41) |
 | Regiões e rotas | Todas | Todas |
 
 ---
@@ -357,13 +357,14 @@ Critérios por caso de uso ficam em [CASOS_DE_USO.md](CASOS_DE_USO.md). Critéri
 - Coleção inicial de 14 países, pronta para receber novos países logo depois.
 - **Voos acima de ~1h30:** com o tempo do usuário fixo (RN-09, RN-09a, RN-09b), a previsão afeta só quão perto do fim do foco o avião real pousa; não afeta minutos nem recompensas. Medição de 19/11/2026: em voos de 3 h ou mais o pouso real fica a ~25 min do previsto (17–24% dentro de ±10 min). **Entram na v1 assim** (decidido pelo Alberto em 19/11/2026). Ver ARCHITECTURE.md §13.
 
-**Entra na v1 sob condição:**
+**Fica para depois da v1** (decidido pelo Alberto em 02/12/2026):
 
-- **Bloqueio de apps:** só se aprovado num teste na Play Store.
-- **Widgets:** [Pendente].
+- **Bloqueio de apps:** continua condicionado à aprovação num teste na Play Store (RN-23).
+- **Widgets** (RF-41).
 
 ## 13. Funcionalidades futuras
 
+- Bloqueio de apps e widgets da primeira classe (pós-v1, 02/12/2026).
 - iOS (Live Activity, bloqueio por Screen Time/Family Controls).
 - Inglês e expansão internacional (preços acima de US$ 3,99/mês).
 - Moedas de cidade (cobre) e novos países periódicos.
@@ -407,7 +408,7 @@ Testes de preço: dois preços na Play via RevenueCat.
 | Mecanismo de backup e conta | Supabase decidido (ADR-10); login só com o Google (02/12/2026; Apple também no iOS, por exigência da App Store). Falta o plano no lançamento (proposta: Pro, pelos backups). |
 | Loja do destino depois do pouso | [Pendente] O usuário pode voltar à loja mais tarde ou só na tela de pouso? E se pousar num país sem medalha na v1? |
 | Status de viajante | Desenhar os 7 adesivos, os carimbos de nível e a medalha rara. |
-| Widgets | Conteúdo e fase. |
+| Widgets | Conteúdo (fase: pós-v1, 02/12/2026). |
 | Medalhas | 5 dos 14 países faltando (Canadá, Emirados Árabes Unidos, Egito, África do Sul e Austrália), o verso padrão e a lista dos próximos países. |
 | Avatar de perfil | Foto ou personalização. |
 | Balão de pensamento do Início | Medalhas genéricas ou souvenirs reais que faltam ao usuário. |
