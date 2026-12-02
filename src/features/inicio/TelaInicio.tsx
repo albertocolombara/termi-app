@@ -74,7 +74,7 @@ export function TelaInicio() {
 
   const handleResgatarMeta = () => {
     if (metaDoDia === null || !metaAlcancada || chaveDoDia(Date.now()) !== dia) return;
-    const r = recompensaDaMeta(metaDoDia);
+    const r = recompensaDaMeta(metaDoDia, classe);
     const milhasAntes = milhasTotais;
     const milhasDepois = milhasAntes + r.milhas;
     resgatar.mutate(
@@ -257,12 +257,14 @@ export function TelaInicio() {
           metaH={metaDoDia}
           jaResgatado={!!resgate.data}
           resgatando={resgatar.isPending}
+          classe={classe}
           onResgatar={handleResgatarMeta}
           onFechar={() => setFolhaMetaAberta(false)}
         />
       ) : null}
 
       <FolhaAlterarMeta
+        classe={classe}
         visivel={folhaAlterarMetaAberta}
         metaAtual={metaDiariaH}
         minutosQueContam={minutosHoje}

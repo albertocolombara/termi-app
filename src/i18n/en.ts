@@ -1069,6 +1069,7 @@ export const en = {
     milhasBonus: 'bonus miles',
     paraSouvenirs: 'for souvenirs',
     regra: '{h}h goal bonus · +{milhas} miles & +${dolares} per hour',
+    regraPlus: 'Plus · 2× · {h}h goal bonus · +{milhas} miles & +${dolares} per hour',
     resgatar: 'Claim bonus',
     resgatado: 'Bonus claimed',
     fechar: 'Close',

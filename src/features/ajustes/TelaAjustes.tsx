@@ -155,6 +155,7 @@ export function TelaAjustes() {
         minutosQueContam={minutosHoje}
         manterHoje={jaFocou ? metaDoDia : null}
         podeSalvar={podeSalvar}
+        classe={classe}
         onSalvar={salvarMeta}
         onFechar={() => setFolha(null)}
       />

@@ -1,4 +1,4 @@
-import { alterarMeta, chaveDoDia, metaDiariaAlcancada, metaVigente, recompensaDaMeta } from '../metaDiaria';
+import { alterarMeta, chaveDoDia, metaDiariaAlcancada, metaVigente, multiplicadorDaMeta, recompensaDaMeta } from '../metaDiaria';
 
 describe('metaDiaria', () => {
   it('preserva as 2h e o bônus do dia ao reduzir para 1h após 77 minutos', () => {
@@ -30,6 +30,19 @@ describe('metaDiaria', () => {
     expect(recompensaDaMeta(2)).toEqual({ metaH: 2, milhas: 200, dolares: 30 });
     expect(recompensaDaMeta(4)).toEqual({ metaH: 4, milhas: 400, dolares: 60 });
     expect(recompensaDaMeta(6)).toEqual({ metaH: 6, milhas: 600, dolares: 90 });
+  });
+
+  it('dobra o bônus da meta no Plus (RN: 2× milhas e $)', () => {
+    expect(recompensaDaMeta(1, 'primeira')).toEqual({ metaH: 1, milhas: 200, dolares: 30 });
+    expect(recompensaDaMeta(2, 'primeira')).toEqual({ metaH: 2, milhas: 400, dolares: 60 });
+    expect(recompensaDaMeta(4, 'primeira')).toEqual({ metaH: 4, milhas: 800, dolares: 120 });
+    expect(recompensaDaMeta(6, 'primeira')).toEqual({ metaH: 6, milhas: 1200, dolares: 180 });
+  });
+
+  it('mantém o bônus simples na Econômica, com ou sem a classe explícita', () => {
+    expect(recompensaDaMeta(2, 'economica')).toEqual(recompensaDaMeta(2));
+    expect(multiplicadorDaMeta('economica')).toBe(1);
+    expect(multiplicadorDaMeta('primeira')).toBe(2);
   });
 
   it('detecta corretamente quando a meta diária foi alcançada', () => {

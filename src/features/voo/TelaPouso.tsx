@@ -19,6 +19,7 @@ import { FolhaAlterarMeta } from '@/features/meta/FolhaAlterarMeta';
 import { FolhaMetaDiaria } from '@/features/meta/FolhaMetaDiaria';
 import { MetaDiariaBloco } from '@/features/meta/MetaDiariaBloco';
 import { locale, t } from '@/i18n';
+import { useClasse } from '@/services/compras';
 
 import { Carimbo } from './Carimbo';
 import { codigoDoLugar, duracao, nomeDoLugar } from './formato';
@@ -29,6 +30,7 @@ const dataDoCarimbo = (ms: number) =>
 
 export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefined; novoNivel?: string; milhasDepois?: number }) {
   const insets = useSafeAreaInsets();
+  const classeAtual = useClasse();
   const focada = useIsFocused();
   const q = useSessaoEncerrada(id);
   const s = q.data;
@@ -88,7 +90,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
 
   const handleResgatarMeta = () => {
     if (metaDoDia === null || !metaAlcancada || chaveDoDia(Date.now()) !== dia) return;
-    const r = recompensaDaMeta(metaDoDia);
+    const r = recompensaDaMeta(metaDoDia, classeAtual);
     const milhasAntes = milhasTotais;
     const milhasDepoisDoBonus = milhasAntes + r.milhas;
     resgatar.mutate(
@@ -246,6 +248,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
           metaH={metaDoDia}
           jaResgatado={jaResgatado}
           resgatando={resgatar.isPending}
+          classe={classeAtual}
           onResgatar={handleResgatarMeta}
           onFechar={() => setFolhaMetaAberta(false)}
         />
@@ -256,6 +259,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
           metaAtual={null}
           minutosQueContam={minutosHoje}
           podeSalvar={podeSalvar}
+          classe={classeAtual}
           onSalvar={(novaMeta) => {
             if (!salvarMeta(novaMeta)) return false;
             router.dismissTo('/');

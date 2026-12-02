@@ -206,6 +206,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Backup do progresso e conta opcional
 - [x] Ajustes (M5), Sobre o Termi (M6), Ajuda e sugestões (M7) — as três telas implementadas no padrão v4 Clean (`TelaAjustes.tsx`, `TelaSobre.tsx`, `TelaAjuda.tsx` em `feat/v4-clean-ui`, 28/11/2026), com alteração de meta diária e créditos atualizados (ESA WorldCover, OpenStreetMap, etc.)
 - [x] Benefícios adicionais do Plus: **2× milhas e moedas (`$`) em todo voo** (exibindo a distância real + multiplicador `Plus · 2×` no pouso) e **filtro "Destinos que faltam na minha mala"** nas Partidas — implementados com testes em `feat/v4-clean-ui` (29/11/2026, ver `claude/gamificacao.md`)
+- [x] **2× também no bônus da meta diária** (decisão de 02/12/2026): `recompensaDaMeta(metaH, classe)` multiplica milhas e `$`, o resgate na `TelaInicio` e na `TelaPouso` usa a classe atual e as folhas da meta mostram `Plus · 2×`. Testes em `src/domain/meta/__tests__/metaDiaria.test.ts`; falta conferir no aparelho.
 - [x] Exportar e apagar dados — Ajustes › Privacidade (UC-16): `FolhaDados.tsx` com `HoldToConfirmButton` destrutivo e `src/data/privacidade/dados.ts` (JSON exportado + exclusão transacional incluindo `resgates_meta_diaria`, com testes passando em `feat/v4-clean-ui`, 28/11/2026); apagar no servidor entra com a conta (UC-15)
 - [x] Estados vazios e aviso de avisos desligados no Início — estados vazios v4 Clean (Diário X7, Estatísticas, Mala, Passaporte), `ErrorBoundary` e retry de rede implementados (`feat/v4-clean-ui`, 28/11/2026)
 
