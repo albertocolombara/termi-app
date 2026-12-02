@@ -51,7 +51,7 @@ export function FolhaPousarAntes({
         <View style={styles.metricas}>
           <Metrica valor={duracao(r.minutos)} rotulo={t('pouso.focados')} />
           <View style={styles.divisor} />
-          <Metrica valor={`+${r.milhas.toLocaleString('pt-BR')}`} rotulo={t('pouso.milhasRotulo')} />
+          <Metrica valor={`+${r.milhasReais.toLocaleString('pt-BR')}`} rotulo={t('pouso.milhasRotulo')} />
           <View style={styles.divisor} />
           <Metrica valor={`+$ ${r.dolares}`} rotulo={t('pouso.paraSouvenirs')} destaque />
         </View>
@@ -63,7 +63,7 @@ export function FolhaPousarAntes({
               </Text>
             </View>
             <Text variant="Caption/Regular 12" tone="tertiary">
-              {t('pouso.distanciaReal2x', { milhas: r.milhasReais.toLocaleString('pt-BR') })}
+              {t('pouso.milhasDeStatus2x', { milhas: r.milhas.toLocaleString('pt-BR') })}
             </Text>
           </View>
         ) : null}

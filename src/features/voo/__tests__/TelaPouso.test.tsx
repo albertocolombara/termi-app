@@ -40,9 +40,11 @@ it.each([
   };
   await render(<TelaPouso id="voo" />);
   expect(screen.getByText(completo ? '37 min de foco · 609 mi voadas' : '9 min de foco · 133 mi voadas')).toBeTruthy();
-  expect(screen.getByText('+' + milhas.toLocaleString('pt-BR'))).toBeTruthy();
+  // O cartão mostra a distância real; o 2× do Plus aparece só como milhas de status, à parte.
+  const voadas = completo ? 609 : 133;
+  expect(screen.getByText('+' + voadas.toLocaleString('pt-BR'))).toBeTruthy();
   expect(screen.getByText('+$' + dolares)).toBeTruthy();
-  expect(!!screen.queryByText(/nas milhas e no saldo/)).toBe(multiplicador === 2);
+  expect(!!screen.queryByText(new RegExp(`\\+${milhas.toLocaleString('pt-BR')} milhas de status`))).toBe(multiplicador === 2);
   expect(!!screen.queryByLabelText(/Carimbo de Rio de Janeiro/)).toBe(completo);
   const loja = screen.queryByText('Ver souvenirs de Rio de Janeiro');
   expect(!!loja).toBe(completo);

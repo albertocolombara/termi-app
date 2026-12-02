@@ -22,6 +22,7 @@ const voo = (id: string, origem: Aeroporto, destino: Aeroporto, encerrouEm: numb
   tempoEscolhidoMin: 50,
   minutosFoco: 50,
   milhas: 400,
+  milhasVoadas: extra.milhas ?? 400,
   resultado: 'pousou',
   categoria: null,
   foco: '',
@@ -53,7 +54,11 @@ describe('resumoDoDiario', () => {
   it('concluídos são só os que pousaram; minutos e milhas somam também quem pousou antes', () => {
     expect(
       resumoDoDiario([voo('1', BCN, LHR, em(20)), voo('2', BCN, LHR, em(21), { resultado: 'pousou_antes', minutosFoco: 20, milhas: 150 })]),
-    ).toEqual({ voos: 2, concluidos: 1, minutos: 70, milhas: 550 });
+    ).toEqual({ voos: 2, concluidos: 1, minutos: 70, milhas: 550, milhasVoadas: 550 });
+  });
+
+  it('no Plus, milhas de status dobram e a distância voada continua a real', () => {
+    expect(resumoDoDiario([voo('1', BCN, LHR, em(20), { milhas: 800, milhasVoadas: 400 })])).toMatchObject({ milhas: 800, milhasVoadas: 400 });
   });
 });
 

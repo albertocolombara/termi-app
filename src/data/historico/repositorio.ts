@@ -22,6 +22,8 @@ type Linha = {
   encerrou_em: number;
   minutos_foco: number | null;
   milhas: number | null;
+  milhas_voadas: number | null;
+  multiplicador: 1 | 2 | null;
   resultado: string;
   categoria: string | null;
   foco: string | null;
@@ -34,7 +36,7 @@ type Linha = {
 /** Todos os voos encerrados (pousou e pousou antes), do mais recente para o mais antigo. */
 export async function voosEncerrados(db: BancoDeLeitura): Promise<VooComServico[]> {
   const linhas = await db.getAllAsync<Linha>(
-    `SELECT s.id, s.voo_json, s.tempo_escolhido_min, s.embarcou_em, s.encerrou_em, s.minutos_foco, s.milhas, s.resultado,
+    `SELECT s.id, s.voo_json, s.tempo_escolhido_min, s.embarcou_em, s.encerrou_em, s.minutos_foco, s.milhas, s.milhas_voadas, s.multiplicador, s.resultado,
             s.intervalo_servico, s.pausas_json, m.categoria, m.foco,
             (SELECT COUNT(*) FROM tarefas t WHERE t.sessao_id = s.id AND t.texto <> '') AS tarefas,
             (SELECT COUNT(*) FROM tarefas t WHERE t.sessao_id = s.id AND t.texto <> '' AND t.feita = 1) AS tarefas_feitas
@@ -58,6 +60,8 @@ function daLinha(l: Linha): VooComServico {
     tempoEscolhidoMin: l.tempo_escolhido_min,
     minutosFoco: l.minutos_foco ?? 0,
     milhas: l.milhas ?? 0,
+    // Voos antigos, de antes da coluna `milhas_voadas`, derivam a distância real do multiplicador.
+    milhasVoadas: l.milhas_voadas ?? Math.round((l.milhas ?? 0) / (l.multiplicador ?? 1)),
     resultado: l.resultado === 'pousou_antes' ? 'pousou_antes' : 'pousou',
     categoria: (l.categoria as Categoria | null) ?? null,
     foco: l.foco ?? '',

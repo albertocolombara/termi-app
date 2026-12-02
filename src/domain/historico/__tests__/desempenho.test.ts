@@ -24,6 +24,7 @@ const voo = (encerrouEm: number, extra: Partial<VooComServico> = {}): VooComServ
   tempoEscolhidoMin: 60,
   minutosFoco: 60,
   milhas: 500,
+  milhasVoadas: extra.milhas ?? 500,
   resultado: 'pousou',
   categoria: null,
   foco: '',
@@ -122,5 +123,19 @@ describe('milhasDoPeriodo', () => {
     expect(m.doPeriodo).toBe(300);
     expect(m.total).toBe(1100);
     expect(m.status.atual.nome).toBe('Mochileiro');
+  });
+
+  it('no Plus, o período mostra a distância real e o status usa as milhas de status com o bônus da meta', () => {
+    const plus = voo(em(24), { milhas: 600, milhasVoadas: 300 });
+    const m = milhasDoPeriodo([voo(em(10), { milhas: 800 }), plus], 'semana', AGORA, 200);
+    expect(m.doPeriodo).toBe(300);
+    expect(m.total).toBe(1600);
+  });
+});
+
+describe('peloMundo · distância real', () => {
+  it('o km usa a distância voada, não as milhas de status do Plus', () => {
+    const p = peloMundo([voo(em(24), { milhas: 1000, milhasVoadas: 500 })], 'semana', AGORA);
+    expect(p.km).toBe(peloMundo([voo(em(24), { milhas: 500 })], 'semana', AGORA).km);
   });
 });

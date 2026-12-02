@@ -9,7 +9,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAtualizarMotivoDoVoo, useSessaoEncerrada } from '@/data/sessoes/useSessaoEmAndamento';
 import { dataRelativa } from '@/domain/historico/historico';
-import { DOLARES_POR_MINUTO, MULTIPLICADOR_PLUS } from '@/domain/sessao/rendimentos';
 import { Cauda, CategoriaTag, Checkbox, color, Icon, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
 import { locale, t, type ChaveDeTexto } from '@/i18n';
 
@@ -34,8 +33,8 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
   }
 
   const pousou = s.resultado === 'pousou';
-  const bonusPlus2x = s.minutosFoco > 0 && s.dolares >= s.minutosFoco * DOLARES_POR_MINUTO * MULTIPLICADOR_PLUS;
-  const milhasReais = bonusPlus2x ? Math.round(s.milhas / MULTIPLICADOR_PLUS) : s.milhas;
+  // O multiplicador vem gravado no encerramento (ou derivado, em voos antigos).
+  const bonusPlus2x = s.multiplicador === 2;
   const { voo, motivo } = s;
   const destino = codigoDoLugar(voo.destino);
   const voado = (s.encerrouEm - s.embarcouEm) / 60_000;
@@ -96,7 +95,7 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
         <View style={styles.faixaMetricas}>
           <Bloco valor={duracao(s.minutosFoco)} rotulo={t('detalhe.focados')} />
           <View style={styles.divisorMetrica} />
-          <Bloco valor={s.milhas.toLocaleString(locale())} rotulo={t('detalhe.milhas')} />
+          <Bloco valor={s.milhasVoadas.toLocaleString(locale())} rotulo={t('detalhe.milhas')} />
           <View style={styles.divisorMetrica} />
           <Bloco valor={t('detalhe.dolares', { valor: s.dolares })} rotulo={t('detalhe.paraSouvenirs')} destaque />
         </View>
@@ -108,7 +107,7 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
               </Text>
             </View>
             <Text variant="Caption/Regular 12" tone="tertiary">
-              {t('pouso.distanciaReal2x', { milhas: milhasReais.toLocaleString(locale()) })}
+              {t('pouso.milhasDeStatus2x', { milhas: s.milhas.toLocaleString(locale()) })}
             </Text>
           </View>
         ) : null}

@@ -28,7 +28,8 @@ export function TelaPassaporte() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const carimbos = useCarimbos().data ?? [];
-  const milhas = resumoDoDiario(useVoosEncerrados().data ?? []).milhas + (useContagens().data?.milhasBonus ?? 0);
+  // O passaporte é registro: mostra a distância real voada, sem o 2× do Plus nem o bônus da meta.
+  const milhas = resumoDoDiario(useVoosEncerrados().data ?? []).milhasVoadas;
   const paises = new Set(carimbos.map((c) => c.pais).filter(Boolean)).size;
   const [pagina, setPagina] = useState(0);
 

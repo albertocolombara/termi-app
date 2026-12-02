@@ -162,7 +162,7 @@ const nomeDoLugar = (a: { cidade: string | null; iata: string | null; icao: stri
 export function peloMundo(voos: readonly VooComServico[], periodo: Periodo, agora: number): PeloMundo {
   const inicio = inicioDoPeriodo(periodo, agora);
   const lista = doPeriodo(voos, periodo, agora);
-  const km = Math.round(lista.reduce((s, v) => s + v.milhas, 0) * KM_POR_MILHA);
+  const km = Math.round(lista.reduce((s, v) => s + v.milhasVoadas, 0) * KM_POR_MILHA);
   const pousosAntes = new Set(voos.filter((v) => v.resultado === 'pousou' && v.encerrouEm < inicio).map((v) => v.destino.pais).filter(Boolean));
   const pousos = lista.filter((v) => v.resultado === 'pousou');
   const paisesNovos = new Set(pousos.map((v) => v.destino.pais).filter((p): p is string => !!p && !pousosAntes.has(p))).size;
@@ -178,9 +178,13 @@ export function peloMundo(voos: readonly VooComServico[], periodo: Periodo, agor
   };
 }
 
+/**
+ * `doPeriodo`: distância real voada no período (registro, sem o 2× do Plus).
+ * `total` e `status`: milhas de status (com o 2× do Plus e o bônus da meta diária), só para a progressão.
+ */
 export type MilhasDoPeriodo = { doPeriodo: number; total: number; status: StatusDeViajante };
 
-export function milhasDoPeriodo(voos: readonly VooComServico[], periodo: Periodo, agora: number): MilhasDoPeriodo {
-  const total = voos.reduce((s, v) => s + v.milhas, 0);
-  return { doPeriodo: doPeriodo(voos, periodo, agora).reduce((s, v) => s + v.milhas, 0), total, status: statusDeViajante(total) };
+export function milhasDoPeriodo(voos: readonly VooComServico[], periodo: Periodo, agora: number, milhasBonus = 0): MilhasDoPeriodo {
+  const total = voos.reduce((s, v) => s + v.milhas, 0) + milhasBonus;
+  return { doPeriodo: doPeriodo(voos, periodo, agora).reduce((s, v) => s + v.milhasVoadas, 0), total, status: statusDeViajante(total) };
 }
