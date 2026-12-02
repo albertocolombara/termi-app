@@ -1,13 +1,15 @@
 # Roadmap — Termi: Focus Flights
 
 > Planejamento da evolução do produto em fases. Escopo e regras: [PRD.md](PRD.md). Decisões técnicas: [ARCHITECTURE.md](ARCHITECTURE.md).
-> Última atualização: 30/11/2026.
+> Última atualização: 02/12/2026.
 
 Prioridades: **P0** bloqueia o lançamento · **P1** necessário para a v1 · **P2** desejável · **P3** pós-lançamento.
 
 Regra: só marque `[x]` com evidência (PR mergeado, teste passando ou medição registrada).
 
 **Situação em 30/11/2026:** núcleo do voo da Fase 3 conferido no aparelho; redesign **v4 Clean** avançado na branch `feat/v4-clean-ui` (Início com globo de rotas transparente e meta diária com bônus único por dia, Passaporte com dobra ajustada, Diário com barra proporcional em pouso antecipado, Estatísticas v4, Ajustes unificados/Sobre/Ajuda, Exportar/Apagar dados com `HoldToConfirmButton`, 7 insígnias 3D de status na Mala, tela de Novo Status com animações coreografadas, benefícios Plus `2×` e filtro *Faltam na mala*, novo Paywall P1 com WebP e animações Reanimated, skeleton loaders e remoção de *Em espera / Continuar até o pouso*). 47/47 suítes (239 testes) passando e `tsc --noEmit` limpo; coletor `adsb.lol` retomado após reset semanal de 30/11 (14 regiões, 7 a cada 15 min). Principais frentes abertas da Fase 4: RevenueCat, conta/backup no Supabase, oferta de boas-vindas/P4/P5 e conferências finais no aparelho.
+
+**Atualização em 02/12/2026:** memória da janela investigada no M35 com medidor nos Ajustes (PR #94) e fotos da memória do JavaScript. Vazamento em voo corrigido (PR #100) e paisagem mais leve (PRs #102 e #103); no APK de produção (build-121) a memória fica em ~660–800 MB nos primeiros 15 min de voo. Oferta de boas-vindas removida do produto; coleção inicial trocada para 14 países (medalhas refeitas pelo Alberto). Detalhes em "Memória da janela em voo" na Fase 3.
 
 ```mermaid
 flowchart LR
@@ -42,7 +44,7 @@ flowchart LR
 | Infraestrutura e políticas | Doc "infra-e-politicas.md" | Plano de R2, coletor, custos e riscos da Play |
 | Animações do Termi | Arquivo Rive (nuvem), 5 animações e state machine testada | Falta exportar `.riv` e nomear o arquivo |
 | Janela no Blender | Renders v3 (janela e asa realistas, 3 luzes) e miniaturas | "Com asa" e "Asa e motor" fora do lançamento (24/11/2026); persiana com animação na build-54 |
-| Medalhas | Portugal, EUA, Brasil, Reino Unido, Japão, França | Coleção atual de 13 países: faltam 7 e o verso; novos países em breve |
+| Medalhas | Itália, Reino Unido, Alemanha, França, Brasil, Argentina, EUA, Japão e China (refeitas, 02/12/2026) | Coleção inicial de 14 países: faltam Canadá, Emirados Árabes Unidos, Egito, África do Sul e Austrália, e o verso; novos países em breve |
 
 **Lacunas que bloqueiam decisões estruturais:** aprovação da Play para alarmes exatos e bloqueio de apps. (A previsão de pouso dos voos longos deixou de bloquear em 19/11/2026: RN-09.)
 
@@ -152,8 +154,22 @@ flowchart LR
 - [x] Estados E1–E7, sem sinal, sem internet, em espera — conferidos pelo Alberto (25/11/2026, build-61). Em espera só aparece quando o destino está numa das áreas lidas pelo coletor; manter, trocar por uma informação na tela de pouso ou tirar fica para decidir (análise de 25/11/2026). prontos: E1, E2 (PR #36), E3, E6, E7 (PR #25); regras de Em espera e Em solo no domínio (PR #17) e telas no Figma; avisos de sem sinal do radar, sem internet e "radar de volta", com o radar ciente da área do coletor, no PR #51 (builds 51 a 53); E5 Em espera e E5b Continuando até o pouso no PR #51 (build-55, falta testar no aparelho; a tela E5 é proposta no Figma v3). O E8 Em solo saiu da Fase 3 (decisão do Alberto em 25/11/2026) e está na Fase 5
 - [x] Tela de pouso com carimbo e rendimentos — E6, PR #25; o botão da loja do destino entra com a loja (Fase 4)
 - [x] Desenhar a paisagem pela thread de interface (Reanimated) em vez de timer JS — PR #37 (build-28): `useFrameCallback` + `useDerivedValue`, sem o teto de ~21 fps do timer; 30 fps opcional nos Ajustes (PR #42)
-- [ ] Medir 30 fps no M35 e num Android mais fraco (bateria, temperatura, memória) antes de decidir se fica
+- [ ] Medir 30 fps no M35 e num Android mais fraco (bateria, temperatura, memória) antes de decidir se fica — M35 medido em 01–02/12/2026 (ver "Memória da janela em voo"): a 30 fps o sensor térmico 1 chega a 42,9 °C com a janela aberta (41,8 °C a 10 fps; 37–38 °C com a tela bloqueada); falta o Android mais fraco
 - [ ] Paisagem do Sentinel-2, luzes das cidades novas e globo até 61 m — PR #47 mergeado; usado pelo Alberto nas builds 48 a 53 (consumo de dados medido); falta medir memória e quadros da janela e do globo no zoom máximo
+
+### Memória da janela em voo (01–02/12/2026)
+
+Medições do Alberto no Samsung M35, com o medidor de memória do app (Ajustes › "Teste: memória do app", só em builds de teste).
+
+- [x] Medidor de memória por categoria e botão de limpeza forçada nos Ajustes de teste — PRs #94 e #99
+- [x] Imagens nativas da janela, das nuvens e do globo liberadas na hora, e mosaico da paisagem sem remontar a cada 5 s quando falta um bloco — PR #92
+- [x] Objetos de cada quadro da janela liberados (gravador, pincel, shader e picture) — PRs #93 e #97
+- [x] **Vazamento corrigido:** o gesto do painel da tela em voo chamava uma função nova a cada render (1 por segundo), e o motor dos worklets guardava todas, com o render inteiro junto. Achado comparando duas fotos da memória do JavaScript (+462 cópias de `abrirInfo` em 8 min) — PR #100. Antes, no app de desenvolvimento: 1,1 GB → 1,6–2,0 GB em 10–15 min, sem cair com a limpeza forçada; depois: estável em ~1,44–1,48 GB de 10 a 24 min
+- [x] **Paisagem mais leve:** mosaicos de 2048/1024/1024 para 1536/768/768 px, com mipmaps — PR #102; o shader passou a usar o tamanho atual dos mosaicos (estava fixo em 2048 e esticava a paisagem em listras) — PR #103, com teste. App de desenvolvimento aos 5 min: 1.317–1.352 MB → 1.203 MB (gráficos ~305–325 → 281 MB)
+- [x] **APK de produção (build-121), janela a 10 fps:** 664 MB aos 5 min, 740 MB aos 10 min, 793 MB aos 15 min (gráficos ~280–315 MB, nativo ~150–240 MB, JavaScript 44–72 MB)
+- [ ] Confirmar no APK de produção que a memória para de subir depois de 15 min (medir aos 25–30 min)
+- [ ] Gráficos ainda acima da meta de ~150 MB (CLAUDE.md §10): ~280–315 MB
+- [ ] Horizonte com desnível e chão liso fora da Europa: o mapa-base da janela (herdado do protótipo) só cobre a Europa. Proposta: mapa-base do mundo em baixa resolução (no radar, sem prazo — Alberto, 02/12/2026)
 
 ### Pendente na Fase 3 (25/11/2026)
 
@@ -177,13 +193,14 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Menu lateral e Perfil — menu lateral v4 Clean (`MenuLateral.tsx`, `feat/v4-clean-ui`) com emblema 3D, status de viajante e progresso conferido no aparelho; falta apenas "Criar conta" (entra com o backup/Supabase abaixo)
 - [x] Catálogo da coleção remoto e versionado (13 países; novos sem nova versão do app) — aprovado pelo Alberto em 25/11/2026; publicado no R2 pelo coletor (PR #17 do voo-ao-vivo-teste) e lido pelo app com cópia embutida (PR "Catálogo remoto"); a mala já usa
 - [ ] Loja do destino (L1), "Lojas dos seus pousos" (L2 Plus, L2b econômica bloqueada) e limite de 2 souvenirs na econômica (P2) — regras decididas pelo Alberto em 25/11/2026; implementado (`TelaLojaDoDestino.tsx`, `TelaLojas.tsx`, `FolhaMalaCheia.tsx`, regras e compra com testes); falta conferir no aparelho e incluir renders dos 7 países restantes
-- [ ] Sua mala e vitrine da medalha (M1b) — WebView three.js + abas **Souvenirs** e **Insígnias** (M1c/M1d com os 7 emblemas 3D em `feat/v4-clean-ui`). Medalhas de 6 países (BR, EUA, FR, JP, PT, UK) no R2; falta medir fluidez, memória e bateria no M35
+- [ ] Atualizar o catálogo da coleção (R2 e `catalogo-embutido.json`) para os 14 países iniciais (02/12/2026)
+- [ ] Sua mala e vitrine da medalha (M1b) — WebView three.js + abas **Souvenirs** e **Insígnias** (M1c/M1d com os 7 emblemas 3D em `feat/v4-clean-ui`). Medalhas antigas de 6 países (BR, EUA, FR, JP, PT, UK) no R2, a trocar pelas refeitas; falta medir fluidez, memória e bateria no M35
 - [x] Passaporte — `TelaPassaporte.tsx` (M2 v4 Clean, `feat/v4-clean-ui`), carimbos em alto contraste e dobra de passaporte ajustada e conferida no aparelho em 28/11/2026
 - [x] Status de viajante e recompensas — `TelaMilhas.tsx`, 7 emblemas 3D fotorrealistas (Cobre → Diamante Nômade), vitrine de insígnias na Mala (`TelaInsignia.tsx`) e meta diária com bônus único por dia (`src/domain/meta/metaDiaria.ts` + `resgates_meta_diaria`), com testes passando (`feat/v4-clean-ui`, 28/11/2026)
 - [x] Diário de bordo com filtro e detalhe — `TelaDiario.tsx` e `TelaDetalheDoVoo.tsx` (M3 e M3b v4 Clean, `feat/v4-clean-ui`), com barra de progresso proporcional em voos pousados antes e estado vazio `DiarioVazio` (X7), conferido no aparelho em 28/11/2026
 - [x] Estatísticas — `TelaEstatisticas.tsx` (M4 v4 Clean, `feat/v4-clean-ui`): dia a ano para todos, globo de rotas do período (primeiro render corrigido), blocos de desempenho v4 (média, melhor dia, sequência, "Quando você foca"; Por categoria, Bagagem de mão, Pelo mundo e Milhas no Plus) e estado vazio, conferido no aparelho em 28/11/2026
 - [ ] RevenueCat: produtos, direitos, compra, restauração
-- [ ] Paywall P1, oferta de boas-vindas (fim do onboarding e após o 3º voo), compra concluída P4, gerenciar P5 — P1 visual v4 Clean concluído em `feat/v4-clean-ui` (28/11/2026: novas imagens WebP, indicador no topo, animações Reanimated, links legais); faltam RevenueCat, oferta de boas-vindas, P4 e P5
+- [ ] Paywall P1, compra concluída P4, gerenciar P5 — P1 visual v4 Clean concluído em `feat/v4-clean-ui` (28/11/2026: novas imagens WebP, indicador no topo, animações Reanimated, links legais) e benefícios novos no PR #104; faltam RevenueCat, P4 e P5. A oferta de boas-vindas saiu do produto (Alberto, 02/12/2026)
 - [ ] Gatilhos do paywall (RN-20): todo recurso da primeira classe abre o paywall ao toque, dentro e fora do voo — vistas, sons, dial > 3 h, lojas remotas e blocos de estatísticas já abrem o P1; faltam os recursos que ainda não existem
 - [x] Vistas da janela por plano; sons premium — vistas do lançamento (Janela, Asa e Sem moldura) e sons premium (motores, cabine, chuva, lofi) com cadeado/Plus e scrubber de volume v4 Clean implementados e integrados ao paywall (`feat/v4-clean-ui`, 28/11/2026; "Com asa" e "Asa e motor" fora do lançamento)
 - [ ] Backup do progresso e conta opcional
@@ -204,7 +221,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 
 - [ ] Estado E8 Em solo na tela em voo e render da janela com o avião no solo (taxiando ou no portão) **[Pendente]** — saiu da Fase 3 por decisão do Alberto em 25/11/2026
 - [ ] Renderizar "Com asa" e "Asa e motor" nos três horários (fora do lançamento desde 24/11/2026; volta se o Alberto decidir)
-- [ ] Medalhas dos 7 países restantes dos 13 (falta a referência do Uruguai) e o verso padrão
+- [ ] Medalhas dos 5 países restantes dos 14 (Canadá, Emirados Árabes Unidos, Egito, África do Sul e Austrália) e o verso padrão
 - [ ] Definir e produzir os próximos países da coleção
 - [ ] Desenhar os 7 adesivos do Termi (as 7 insígnias 3D de nível — incluindo o Diamante Nômade — já estão prontas em `assets/emblemas/` em 28/11/2026)
 - [ ] Exportar o `.riv` final (nomear o arquivo; trocar o ícone provisório das moedas)
@@ -263,7 +280,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [ ] Tirar o coletor do GitHub Actions: Oracle Cloud grátis (configuração automática) ou Cloudflare Workers pago (US$ 5/mês), antes do teste fechado
 - [ ] Definir o identificador do pacote de produção
 - [ ] Play Console: declaração de alarmes exatos (tentar USE_EXACT_ALARM com argumento de timer); `specialUse` se houver bloqueio
-- [ ] Produtos e preços no Play Console e no RevenueCat (R$ 14,90 / R$ 89,90 / R$ 179,90; oferta R$ 59,90)
+- [ ] Produtos e preços no Play Console e no RevenueCat (R$ 14,90 / R$ 89,90 / R$ 179,90)
 - [ ] Ficha da loja, capturas e vídeo
 - [ ] Avisar o adsb.lol da ida à produção; créditos ODbL no app
 - [x] ~~Preencher a data de acesso na citação do GMIS~~ — não se aplica: o GMIS saiu em 21/11/2026 (ESA WorldCover, atribuição no Figma, tela M6)

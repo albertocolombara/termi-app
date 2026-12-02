@@ -5,7 +5,6 @@ import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useVoosEncerrados } from '@/data/historico/useHistorico';
 import { useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
 import { TelaInicio } from '@/features/inicio/TelaInicio';
-import { useNovoVoo } from '@/features/voo/novoVoo';
 
 /**
  * Primeira abertura: onboarding (UC-01). Quem já voou (app atualizado, com histórico ou voo em
@@ -22,10 +21,6 @@ export default function Inicio() {
   useEffect(() => {
     if (!concluido && jaVoou) mudar({ concluido: true, avisoDoPrimeiroVooVisto: true });
   }, [concluido, jaVoou, mudar]);
-
-  useEffect(() => {
-    if (!carregando) useNovoVoo.getState().iniciarTempo(jaVoou);
-  }, [carregando, jaVoou]);
 
   if (!concluido && !jaVoou) {
     if (carregando) return null;

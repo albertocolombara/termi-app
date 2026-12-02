@@ -73,7 +73,7 @@ Regras de dependência: `domain` não importa nada de UI ou E/S; `ds` não conhe
 
 1. Identifique os `RF`, `RN` e `UC` envolvidos e cite-os no PR.
 2. Regras de negócio vão para `src/domain` como funções puras, **com testes antes da tela**. Exemplos obrigatórios: tempo mínimo de 15 min; pausa de no máximo 5 min em qualquer intervalo; pausas da RN-07 (52 min → 1; 1h30 → 2; 3 h → 5); rendimentos de pouso e de pouso antecipado; elegibilidade (±10 min); níveis.
-3. **A coleção cresce.** Hoje são 13 países e outros entram em pouco tempo. Nunca fixe o total no código ou nos textos; leia do catálogo.
+3. **A coleção cresce.** Hoje são 14 países e outros entram em pouco tempo. Nunca fixe o total no código ou nos textos; leia do catálogo.
 4. A sessão é guiada pelo relógio (`embarcouEm`, `pousoPrevistoEm`). Nada de timers em segundo plano para manter o estado.
 5. Escritas que creditam algo (voo + carimbo + lançamento de saldo) acontecem numa única transação.
 6. Registros conquistados são só acrescentados; nada de `DELETE` fora do fluxo "Apagar dados" pedido pelo usuário.

@@ -31,7 +31,7 @@ No Brasil: vestibulandos, concurseiros e universitários que estudam muitas hora
 |---|---|
 | Embarque | Dial de 15 min a 6 h, painel de partidas com voos ao vivo, filtros de região, cartão de embarque com motivo da viagem, caminho rápido |
 | Em voo | Globo, janela ao vivo (5 vistas), sons por fase, serviço de bordo, notificação fixa, "Pousar antes" |
-| Pouso e coleção | Carimbo no passaporte, milhas, dinheiro do jogo, loja do destino, mala com souvenirs 3D (13 países no início, com novos em breve), status de viajante |
+| Pouso e coleção | Carimbo no passaporte, milhas, dinheiro do jogo, loja do destino, mala com souvenirs 3D (14 países no início, com novos em breve), status de viajante |
 | Histórico | Diário de bordo e estatísticas |
 | Monetização | Econômica (grátis) e primeira classe: mensal, anual e vitalício |
 

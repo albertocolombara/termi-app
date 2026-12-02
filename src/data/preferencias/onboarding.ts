@@ -10,7 +10,6 @@ import {
   CATEGORIAS_PADRAO,
   META_DIARIA_PADRAO,
   OPCAO_DE_TEMPO_PADRAO,
-  planoDoTempo,
   type OpcaoDeTempo,
 } from '@/domain/onboarding/plano';
 import type { Categoria } from '@/domain/sessao/motivo';
@@ -74,9 +73,3 @@ export const useOnboarding = create<Respostas & { mudar: (parcial: Partial<Respo
     },
   };
 });
-
-/** Tempo em que o dial abre: o do OB4, se a pessoa respondeu. */
-export function tempoInicialDoDial(padrao: number): number {
-  const { tempo, tempoEscolhido } = useOnboarding.getState();
-  return tempoEscolhido ? planoDoTempo(tempo).tempoMin : padrao;
-}
