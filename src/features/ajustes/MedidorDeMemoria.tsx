@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@/i18n';
-import { memoriaDoApp } from '@/services/diagnostico';
+import { forcarLimpezaDeMemoria, memoriaDoApp } from '@/services/diagnostico';
 
 import { LinhaComValor, Secao } from './Grupo';
 
@@ -14,6 +14,7 @@ const mbDeKb = (kb: number) => `${Math.round(kb / 1024).toLocaleString('pt-BR')}
 
 export function MedidorDeMemoria() {
   const [m, setM] = useState(memoriaDoApp);
+  const [limpeza, setLimpeza] = useState<string | null>(null);
   useEffect(() => {
     const id = setInterval(() => setM(memoriaDoApp()), 2000);
     return () => clearInterval(id);
@@ -37,6 +38,20 @@ export function MedidorDeMemoria() {
         }
         valor={app ? mbDeKb(app.total) : '—'}
         onPress={() => setM(memoriaDoApp())}
+      />
+      <LinhaComValor
+        titulo={t('ajustes.memoria.limpar')}
+        descricao={limpeza ?? t('ajustes.memoria.limparDescricao')}
+        valor=""
+        onPress={() => {
+          const antes = memoriaDoApp().app?.total ?? 0;
+          if (!forcarLimpezaDeMemoria()) return setLimpeza(t('ajustes.memoria.semLimpeza'));
+          // Mede de novo depois de a thread de interface também limpar.
+          setTimeout(() => {
+            const depois = memoriaDoApp().app?.total ?? 0;
+            setLimpeza(t('ajustes.memoria.limpou', { antes: mbDeKb(antes), depois: mbDeKb(depois) }));
+          }, 1500);
+        }}
       />
     </Secao>
   );
