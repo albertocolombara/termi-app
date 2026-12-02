@@ -43,9 +43,11 @@ const float CA = 7.5;
 const float2 SZB = float2(2048.0, 1792.0);
 const float2 SZD = float2(1280.0, 1536.0);
 const float2 SZC = float2(1024.0, 1024.0);
-const float2 SZN = float2(2048.0, 2048.0);
-const float2 SZM = float2(1024.0, 1024.0);
-const float2 SZI = float2(1024.0, 1024.0);
+// Tamanho dos mosaicos, sempre o mesmo de ATLAS_PX. Estavam fixos em 2048/1024: ao diminuir os
+// mosaicos (#102) a paisagem ficou esticada em listras e às vezes não aparecia (02/12/2026).
+const float2 SZN = float2(${ATLAS_PX.near}.0, ${ATLAS_PX.near}.0);
+const float2 SZM = float2(${ATLAS_PX.mid}.0, ${ATLAS_PX.mid}.0);
+const float2 SZI = float2(${ATLAS_PX.imp}.0, ${ATLAS_PX.imp}.0);
 
 float h21(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(float2 p) {
