@@ -12,7 +12,7 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 're
 import { router, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
 import {
   bagagemDeMao,
   horarioDeFoco,
@@ -66,6 +66,7 @@ export function TelaEstatisticas() {
   const classe = useClasse();
   const plus = classe === 'primeira';
   const q = useVoosEncerrados();
+  const milhasBonus = useContagens().data?.milhasBonus ?? 0;
   const { agora, ativo } = useRelogio(60_000);
   const [periodo, setPeriodo] = useState<Periodo>('semana');
 
@@ -86,7 +87,7 @@ export function TelaEstatisticas() {
   const categorias = porcentagens(plus ? e.categorias : EXEMPLO_CATEGORIAS);
   const bagagem = useMemo(() => (plus ? bagagemDeMao(voos, periodo, agora) : EXEMPLO_BAGAGEM), [plus, voos, periodo, agora]);
   const mundo = useMemo(() => (plus ? peloMundo(voos, periodo, agora) : EXEMPLO_MUNDO), [plus, voos, periodo, agora]);
-  const milhas = useMemo(() => (plus ? milhasDoPeriodo(voos, periodo, agora) : EXEMPLO_MILHAS), [plus, voos, periodo, agora]);
+  const milhas = useMemo(() => (plus ? milhasDoPeriodo(voos, periodo, agora, milhasBonus) : EXEMPLO_MILHAS), [plus, voos, periodo, agora, milhasBonus]);
   const maiorFaixa = Math.max(1, ...horario.faixas);
   const vazio = q.isSuccess && voos.length === 0;
 

@@ -173,7 +173,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
               </View>
               <LinhaTracejada cor={color.cartao.tracejado} />
               <View style={styles.grade}>
-                <Bloco valor={t('pouso.milhas', { milhas: s.milhas.toLocaleString(locale()) })} rotulo={t('pouso.milhasGanhas')} />
+                <Bloco valor={t('pouso.milhas', { milhas: s.milhasVoadas.toLocaleString(locale()) })} rotulo={t('pouso.milhasGanhas')} />
                 <View style={styles.divisorVerticalPapel} />
                 <Bloco valor={t('pouso.dolares', { dolares: s.dolares.toLocaleString(locale()) })} rotulo={t('pouso.paraSouvenirs')} />
               </View>
@@ -181,7 +181,7 @@ export function TelaPouso({ id, novoNivel, milhasDepois }: { id: string | undefi
             {s.multiplicador === 2 ? (
               <Text variant="Caption/Medium 12" style={styles.faixaPlus}>
                 <Text variant="Caption/Strong 12" tone="accent">{pousou ? t('pouso.multiplicador', { n: s.multiplicador }) : t('pouso.plusBonus2x')}</Text>
-                {' '}{t('pouso.bonusAplicado')}
+                {' '}{t('pouso.bonusAplicado', { milhas: s.milhas.toLocaleString(locale()) })}
               </Text>
             ) : null}
           </View>

@@ -223,6 +223,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 - **RN-13 — Moeda do jogo.** Dólar com símbolo $, sem parecer dinheiro real nem sacável. Só se ganha voando ($1 por minuto, pausas incluídas). Não se compra com dinheiro real.
 - **RN-14 — Souvenirs.** Comprados na loja do destino, depois de um pouso completo no país. Preços: país (níquel) $200; cidade (cobre) $100; rara (latão) $500. Na econômica, até 2 souvenirs de amostra, que são do usuário para sempre; a tentativa de comprar o 3º abre o paywall. **Plus:** a loja fica aberta a qualquer hora (tela "Loja remota", aberta pela mala) para todos os países onde o usuário já teve um pouso completo, sem precisar pousar de novo, pagando 25% a mais que na loja do pouso (país $250, cidade $125, rara $625; decidido pelo Alberto em 25/11/2026). Na econômica, a loja remota aparece, para o usuário saber que existe, mas fica bloqueada: comprar fora da tela de pouso é do Plus. (Decidido pelo Alberto em 25/11/2026; antes eram 3 souvenirs na econômica e a loja só abria no pouso. Quem já tiver mais souvenirs que o limite continua com todos.)
 - **RN-15 — Status de viajante.** Níveis por milhas acumuladas (milhas não se gastam):
+  - **Milhas voadas × milhas de status (Alberto, 02/12/2026).** Cada voo grava a **distância real voada** (`milhas_voadas`) e as **milhas de status** (`milhas` = real × multiplicador: 1 na Econômica, 2 no Plus). As milhas de status, mais o bônus da meta diária, só servem para a progressão de status (menu lateral, tela de milhas, insígnias, aviso de novo status). Diário de bordo, detalhe do voo, tela de pouso, "Pousar antes", passaporte e estatísticas do período mostram sempre a distância real; o 2× aparece à parte, como "+N milhas de status". Conquistas futuras por distância (ex.: volta à Terra) usam a distância real.
 
 | Nível | Milhas | Recompensa (grátis para todos) |
 |---|---|---|
@@ -261,7 +262,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 | | Econômica (grátis) | Primeira classe (pago) |
 |---|---|---|
 | Duração do voo | Até 3 h | Até 6 h |
-| Milhas e $ | Rendimento simples | **2×** em todo voo e no bônus da meta diária |
+| Milhas de status e $ | Rendimento simples | **2×** em todo voo e no bônus da meta diária (a distância voada mostrada continua a real, RN-15) |
 | Serviço de bordo | Sim | Sim |
 | Carimbos no passaporte | Sim | Sim |
 | Souvenirs | Até 2 de amostra, comprados na tela de pouso | Todos, e a loja dos países já pousados a qualquer hora |

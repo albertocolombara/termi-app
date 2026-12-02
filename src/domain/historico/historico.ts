@@ -17,7 +17,10 @@ export type VooDoDiario = {
   /** Tempo escolhido no embarque (min). */
   tempoEscolhidoMin: number;
   minutosFoco: number;
+  /** Milhas de status creditadas (distância real × multiplicador do Plus). Só contam para o status de viajante. */
   milhas: number;
+  /** Distância real voada pelo avião, sem multiplicador. É o que o diário, o passaporte e as estatísticas mostram. */
+  milhasVoadas: number;
   resultado: 'pousou' | 'pousou_antes';
   categoria: Categoria | null;
   foco: string;
@@ -58,7 +61,10 @@ export type ResumoDoDiario = {
   /** Só os que pousaram: o "voos concluídos" do Início (pedido do Alberto, build-48). */
   concluidos: number;
   minutos: number;
+  /** Milhas de status (com o 2× do Plus), sem o bônus da meta diária. */
   milhas: number;
+  /** Distância real voada, somada. */
+  milhasVoadas: number;
 };
 
 /** Totais do Início e do diário. Minutos e milhas contam todo voo encerrado (nunca punir); "concluídos" só os que pousaram. */
@@ -70,8 +76,9 @@ export function resumoDoDiario(voos: readonly VooDoDiario[]): ResumoDoDiario {
       concluidos: r.concluidos + (v.resultado === 'pousou' ? 1 : 0),
       minutos: r.minutos + v.minutosFoco,
       milhas: r.milhas + v.milhas,
+      milhasVoadas: r.milhasVoadas + v.milhasVoadas,
     }),
-    { voos: 0, concluidos: 0, minutos: 0, milhas: 0 },
+    { voos: 0, concluidos: 0, minutos: 0, milhas: 0, milhasVoadas: 0 },
   );
 }
 

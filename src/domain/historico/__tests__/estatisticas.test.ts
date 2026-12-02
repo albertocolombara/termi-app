@@ -21,6 +21,7 @@ const voo = (encerrouEm: number, extra: Partial<VooComServico> = {}): VooComServ
   tempoEscolhidoMin: 52,
   minutosFoco: 52,
   milhas: 400,
+  milhasVoadas: extra.milhas ?? 400,
   resultado: 'pousou',
   categoria: null,
   foco: '',
