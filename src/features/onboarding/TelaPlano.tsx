@@ -85,7 +85,7 @@ export function TelaPlano() {
       <View style={{ flex: 1, gap: space[16] }}>
         <View style={styles.espacoDoTermi} onLayout={(e) => setEspacoDoTermi(e.nativeEvent.layout.height)}>
           {tamanhoDoTermi ? (
-            <TermiAnimado planejando pensando tamanho={tamanhoDoTermi} rotulo={t('onboarding.termiPlanejando')} />
+            <TermiAnimado pensando tamanho={tamanhoDoTermi} rotulo={t('onboarding.termiPlanejando')} />
           ) : null}
         </View>
         <View style={{ alignItems: 'center', gap: space[8] }}>

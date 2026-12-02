@@ -16,6 +16,7 @@ export const palette = {
   'green/500': '#44CE32',
   'brown/950': '#151106',
   'ink/950': '#010911',
+  'ink/975': '#0A0B0D',
   'ink/900': '#141218',
   'ink/850': '#1D1B20',
   'ink/800': '#26242A',
@@ -100,9 +101,10 @@ export const color = {
     scrubberFill: p['yellow/a24'], // preenchimento ativo do slider tátil de 42dp
     on: p['brown/950'], // conteúdo sobre o amarelo
   },
-  /** Laranja do Termi: personagem, marca e ícones de voo. Nunca para avisos. */
   brand: {
-    termi: p['orange/500'],
+    termi: p['yellow/500'],
+    olhosTermi: p['ink/975'],
+    iconeDeBordo: p['orange/500'],
   },
   status: {
     warning: p['orange-intl/500'],

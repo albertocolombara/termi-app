@@ -105,7 +105,7 @@ const ICONS = {
   },
   plane: {
     box: 21,
-    color: C.brand.termi,
+    color: C.brand.iconeDeBordo,
     draw: (c) => (
       <Path
         fill={c}
@@ -562,7 +562,7 @@ const ICONS = {
   },
   crewServiceTile: {
     box: 32,
-    color: C.brand.termi,
+    color: C.brand.iconeDeBordo,
     draw: (c) => (
       <>
         <Rect width={32} height={32} fill={c} />
@@ -666,17 +666,20 @@ export function Icon({ name, size, color }: IconProps) {
   );
 }
 
-/**
- * Ilustração da mala (marca do app). Versão vetorial simplificada da mala laranja das telas:
- * a original no Figma é um traçado de bitmap e não exporta limpo.
- */
+/** Termi flat na grade de 100 unidades do guia do mascote. */
 export function Suitcase({ size = 48, tint = C.brand.termi }: { size?: number; tint?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 48 48">
-      <Path d="M19 14V9.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V14" stroke={tint} strokeWidth={2.4} fill="none" />
-      <Rect x={9} y={14} width={30} height={26} rx={3} fill={tint} />
-      <Rect x={18} y={22} width={2.6} height={7} rx={1.3} fill={C.bg.app} />
-      <Rect x={27.4} y={22} width={2.6} height={7} rx={1.3} fill={C.bg.app} />
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      <Path
+        fill={tint}
+        d="M22 35L33 35L33 25A8 8 0 0 1 41 17L59 17A8 8 0 0 1 67 25L67 35L78 35
+           A9 9 0 0 1 87 44L87 76A9 9 0 0 1 78 85L22 85A9 9 0 0 1 13 76L13 44A9 9 0 0 1 22 35Z
+           M42 24A3 3 0 0 0 39 27L39 32A3 3 0 0 0 42 35L58 35A3 3 0 0 0 61 32L61 27A3 3 0 0 0 58 24Z"
+      />
+      <G fill={C.brand.olhosTermi}>
+        <Rect x={39.1} y={48} width={5.8} height={14} rx={2.9} />
+        <Rect x={55.1} y={48} width={5.8} height={14} rx={2.9} />
+      </G>
     </Svg>
   );
 }

@@ -1002,7 +1002,7 @@ export const en = {
     voosEncontrados: '{n} flights landing in {tempo} right now',
     voosNoDial: 'Dial opens at {tempo}',
     esseEOTermi: 'Meet Termi, your carry-on companion :)',
-    termiPlanejando: 'Termi reviews your flight plan and zips the suitcase',
+    termiPlanejando: 'Termi is thinking about your flight plan',
     trintaDiasTitulo: 'Focusing {meta} a day, in 30 days you fly',
     milhas: 'miles',
     milhasAcessivel: '{milhas} miles',

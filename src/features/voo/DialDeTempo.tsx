@@ -15,7 +15,7 @@ import type { Classe } from '@/domain/sessao/duracao';
 import { DURACAO_MAXIMA_ECONOMICA_MIN, DURACAO_MAXIMA_PRIMEIRA_MIN, DURACAO_MINIMA_MIN } from '@/domain/sessao/duracao';
 import { anguloDoTempo, PASSO_DIAL_MIN, rotuloDoTempo, tempoDoAngulo, type BarraDoDial } from '@/domain/voos/dial';
 import { color, gold, haptic, Plus, space, Text } from '@/ds';
-import { TermiAnimado } from '@/features/termi/TermiAnimado';
+import { ARTBOARD_TERMI, TermiAnimado } from '@/features/termi/TermiAnimado';
 import { t } from '@/i18n';
 
 const TAM = 358;
@@ -29,11 +29,11 @@ const R_MIOLO = 105.3;
 const R_BOTAO = 14.5;
 
 const rad = (g: number) => (g * Math.PI) / 180;
-/** O artboard do Termi tem 400 × 400 e o corpo ocupa ~37% da altura: 172 dá um Termi de ~64. */
-const TERMI_RIVE = 172;
-/** Quanto os olhos andam (unidades do artboard). */
-const OLHAR_X = 14;
-const OLHAR_Y = 9;
+// O protótipo usa a grade de 100 unidades do mascote em 76 dp. A silhueta tem centro em (50, 51).
+const ESCALA_TERMI = 76 / (100 * ARTBOARD_TERMI.escalaDoSvg);
+const TERMI_RIVE = ARTBOARD_TERMI.lado * ESCALA_TERMI;
+const CENTRO_TERMI_X = (ARTBOARD_TERMI.origemX + 50 * ARTBOARD_TERMI.escalaDoSvg) * ESCALA_TERMI;
+const CENTRO_TERMI_Y = (ARTBOARD_TERMI.origemY + 51 * ARTBOARD_TERMI.escalaDoSvg) * ESCALA_TERMI;
 
 const ponto = (r: number, g: number) => ({ x: C + r * Math.sin(rad(g)), y: C - r * Math.cos(rad(g)) });
 
@@ -156,9 +156,12 @@ export function DialDeTempo({ minutos, barras, classe, onChange, onToqueNoCentro
             <View style={{ width: 64, height: 64 }}>
               <TermiAnimado
                 tamanho={TERMI_RIVE}
-                olhar={{ x: Math.sin(rad(angulo)) * OLHAR_X, y: -Math.cos(rad(angulo)) * OLHAR_Y }}
+                olhar={{
+                  x: ((botao.x - C) / R_TRILHO) * 7.6 * ARTBOARD_TERMI.escalaDoSvg,
+                  y: ((botao.y - C) / R_TRILHO) * 5.2 * ARTBOARD_TERMI.escalaDoSvg,
+                }}
                 rotulo={t('dial.termi')}
-                style={{ position: 'absolute', left: 32 - TERMI_RIVE * 0.47, top: 32 - TERMI_RIVE * 0.59 }}
+                style={{ position: 'absolute', left: 32 - CENTRO_TERMI_X, top: 32 - CENTRO_TERMI_Y }}
               />
             </View>
             <Text variant="Display/Pixel 32" style={{ fontSize: 48, lineHeight: 48, letterSpacing: -2.88 }}>
