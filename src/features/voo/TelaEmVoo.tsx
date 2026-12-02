@@ -4,7 +4,7 @@
  * Em segundo plano a janela e o globo são desmontados e o relógio para (lição do protótipo, build-7).
  *
  * Pousar antes (E3) abre a confirmação; quando o tempo do usuário acaba, a sessão vira pouso (UC-08).
- * Serviço de bordo: E2 (pausa em andamento, com "Voltar ao foco") e E1 (aviso "De volta ao foco").
+ * Serviço de bordo: E2 (pausa em andamento) e E1 (aviso "De volta ao foco").
  * Ainda não está aqui: Em solo (E8), adiado para a Fase 5 (decisão do Alberto em 25/11/2026).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -17,7 +17,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import type { SessaoGravada } from '@/data/sessoes/repositorio';
 import { useMotivoDaSessao, useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
-import { useIndicesQueVoltaram, useVoltouAoFoco } from '@/data/sessoes/voltouAoFoco';
+import { useIndicesQueVoltaram } from '@/data/sessoes/voltouAoFoco';
 import { useBlocosDoVoo } from '@/data/blocos/useBlocosDoVoo';
 import { indiceDaQualidade, quadrosDaJanela, useAjustes } from '@/data/preferencias/ajustes';
 import { useSomDeFundo } from '@/data/preferencias/somDeFundo';
@@ -39,7 +39,6 @@ import { motion, timing } from '@/ds/motion';
 import { Globo, type ModoGlobo } from '@/globo/Globo';
 import { t } from '@/i18n';
 import { Janela } from '@/janela/Janela';
-import { cancelarAvisoDeFimDaPausa } from '@/services/avisos';
 import { useClasse } from '@/services/compras';
 
 import { codigoDoLugar, duracao, duracaoPorExtenso, horaLocal, kmh, metros, nomeDoLugar } from './formato';
@@ -101,7 +100,6 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   const [avisosFechados, setAvisosFechados] = useState<readonly string[]>([]);
   const fecharAviso = (chave: string) => setAvisosFechados((f) => (f.includes(chave) ? f : [...f, chave]));
   const voltaram = useIndicesQueVoltaram(sessao.id);
-  const voltarAoFoco = useVoltouAoFoco((s) => s.voltar);
   const [escolhendoVista, setEscolhendoVista] = useState(false);
   const reabrirVistas = useRef(false);
   useFocusEffect(useCallback(() => {
@@ -174,12 +172,6 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   const avisoDaPausa = emPausa && !avisosFechados.includes(`pausa-${emPausa.indice}`);
   const avisoRadarVoltou = radar === 'ok' && !!radarVoltou && agora - radarVoltou.em < RADAR_VOLTOU_MS && !avisosFechados.includes(`radar-voltou-${radarVoltou.em}`);
   const avisoDeVolta = !!pausaTerminada && !voltaram.includes(pausaTerminada.indice) && !avisosFechados.includes(`fim-${pausaTerminada.indice}`);
-
-  const encerrarPausa = () => {
-    if (!emPausa) return;
-    voltarAoFoco(sessao.id, emPausa.indice);
-    cancelarAvisoDeFimDaPausa(emPausa.indice);
-  };
 
   // O horário escolhido chegou: pouso completo garantido (RN-09). Também vale ao reabrir o app depois do pouso.
   useEffect(() => {
@@ -322,7 +314,6 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
               icone="servicoDeBordo"
               titulo={t('servico.avisoTitulo')}
               texto={t('servico.avisoTexto')}
-              acao={{ rotulo: t('servico.voltarAoFoco'), tocar: encerrarPausa }}
               rotuloFechar={t('servico.fecharAviso')}
               onFechar={() => fecharAviso(`pausa-${emPausa.indice}`)}
             />

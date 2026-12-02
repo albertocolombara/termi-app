@@ -42,21 +42,21 @@ import { motion } from '@/ds/motion';
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useTrocarClasseDeTeste } from '@/services/compras';
 
-type ModoIlustracao = 'celular-topo' | 'celular-baixo' | 'colecao' | 'contida';
-
 type Beneficio = {
   id: string;
   titulo: ChaveDeTexto;
   texto: ChaveDeTexto;
   imagem: ImageSourcePropType;
-  modo: ModoIlustracao;
+  modo: 'celular-topo' | 'celular-baixo' | 'colecao' | 'contida' | 'integral';
+  escalaImagem?: number;
+  soParaTeste?: boolean;
 };
 
 /**
  * Slides do carrossel de benefícios do Plus (Figma 09 · Paywall).
  * Para adicionar novos benefícios no futuro, basta incluir um item aqui.
  */
-const BENEFICIOS: Beneficio[] = [
+const TODOS_OS_BENEFICIOS: Beneficio[] = [
   {
     id: 'vistas',
     titulo: 'primeiraClasse.vistasTitulo',
@@ -85,7 +85,35 @@ const BENEFICIOS: Beneficio[] = [
     imagem: require('../../../assets/paywall/voos-longos.webp'),
     modo: 'contida',
   },
+  {
+    id: 'bloqueio-de-apps',
+    titulo: 'primeiraClasse.bloqueioDeAppsTitulo',
+    texto: 'primeiraClasse.bloqueioDeAppsEmTeste',
+    imagem: require('../../../assets/paywall/bloqueio-de-apps.webp'),
+    modo: 'integral',
+    escalaImagem: 1.1,
+    soParaTeste: true,
+  },
+  {
+    id: 'rendimentos-em-dobro',
+    titulo: 'primeiraClasse.rendimentosEmDobroTitulo',
+    texto: 'primeiraClasse.rendimentosEmDobroTexto',
+    imagem: require('../../../assets/paywall/rendimentos-em-dobro.webp'),
+    modo: 'integral',
+    escalaImagem: 1.05 * 1.1,
+  },
+  {
+    id: 'estatisticas-e-filtros',
+    titulo: 'primeiraClasse.estatisticasEFiltrosTitulo',
+    texto: 'primeiraClasse.estatisticasEFiltrosTexto',
+    imagem: require('../../../assets/paywall/estatisticas-e-filtros.webp'),
+    modo: 'integral',
+    escalaImagem: 1.05 * 1.1,
+  },
 ];
+
+// RN-23: o bloqueio de apps só pode ser anunciado na versão pública após a aprovação do teste na Play.
+const BENEFICIOS = TODOS_OS_BENEFICIOS.filter((beneficio) => mostrarFerramentasDev || !beneficio.soParaTeste);
 
 /** Passa sozinho a cada 3,5 s (Figma: "Paywall / Benefícios"). */
 const PASSA_A_CADA_MS = 3500;
@@ -350,9 +378,10 @@ function SlideBeneficio({
 function Ilustracao({ beneficio, largura }: { beneficio: Beneficio; largura: number }) {
   const larguraCelular = Math.round(Math.min(256, largura * 0.62));
   const alturaCelular = Math.round(larguraCelular / PROPORCAO_CELULAR);
+  const arteIntegral = beneficio.modo === 'integral';
 
   return (
-    <View style={styles.ilustracao} importantForAccessibility="no-hide-descendants">
+    <View style={styles.ilustracao} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {beneficio.modo === 'celular-topo' ? (
         <Image
           source={beneficio.imagem}
@@ -381,7 +410,18 @@ function Ilustracao({ beneficio, largura }: { beneficio: Beneficio; largura: num
         </View>
       ) : null}
 
-      <View pointerEvents="none" style={styles.degrade} />
+      {arteIntegral ? (
+        <View style={styles.integralWrap}>
+          <Image
+            source={beneficio.imagem}
+            style={[styles.contidaImg, { transform: [{ scale: beneficio.escalaImagem ?? 1 }] }]}
+            resizeMode="contain"
+          />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.bordasDaArte]} />
+        </View>
+      ) : null}
+
+      {!arteIntegral && <View pointerEvents="none" style={styles.degrade} />}
     </View>
   );
 }
@@ -444,6 +484,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: screenGutter,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  integralWrap: {
+    flex: 1,
+    alignSelf: 'stretch',
+    marginHorizontal: space[12],
+    marginTop: space[32] + space[2],
+    marginBottom: space[20],
+    overflow: 'hidden',
+  },
+  bordasDaArte: {
+    backgroundImage: `linear-gradient(180deg, ${color.bg.app}, transparent 5%, transparent 95%, ${color.bg.app})`,
   },
   contidaImg: {
     width: '100%',
