@@ -551,7 +551,7 @@ Onboarding 03 (30/11/2026).
 <a id="uc-15"></a>
 ### UC-15 — Criar conta e sincronizar
 
-> Provedor: **Supabase** (ADR-10). Método de entrada (Google; Apple no iOS) ainda é proposta.
+> Provedor: **Supabase** (ADR-10). Entrada **só com o Google** (decidido pelo Alberto em 02/12/2026). No iOS, a App Store exige também "Entrar com a Apple": o Google fica em destaque, com o aviso de que é ele que sincroniza com o Android, e os Ajustes do iOS permitem ligar a conta Google a uma conta Apple.
 
 - **Objetivo:** proteger o progresso e usá-lo em outro aparelho.
 - **Ator principal:** Viajante.
@@ -560,13 +560,14 @@ Onboarding 03 (30/11/2026).
 
 **Fluxo principal**
 
-1. O Viajante escolhe o método de entrada.
+1. O Viajante toca em "Entrar com o Google" e escolhe a conta no seletor do sistema.
 2. O Sistema cria a conta e envia o progresso local.
 3. O Sistema confirma a sincronização.
 
 **Fluxos alternativos**
 
 - **A1 — Entrar num aparelho novo:** o Sistema baixa o progresso e o combina com o local sem perder nada.
+- **A2 — Apagar a conta:** pelo app e por uma página na web (exigência da Play); o progresso no aparelho continua.
 
 **Exceções e erros**
 
@@ -581,6 +582,7 @@ Onboarding 03 (30/11/2026).
 
 - [ ] A conta nunca é exigida para usar o app.
 - [ ] Nenhuma sincronização apaga voos, carimbos ou souvenirs.
+- [ ] A conta pode ser apagada pelo app e pela web.
 
 <a id="uc-16"></a>
 ### UC-16 — Exportar ou apagar dados
