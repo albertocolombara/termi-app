@@ -30,7 +30,7 @@ import { somEmUso } from '@/domain/sons/catalogo';
 import { tempoCumprido } from '@/domain/sessao/encerramento';
 import { minutosAte, pausaEmAndamento, pausaRecemTerminada, proximaPausa, relogioRegressivo } from '@/domain/sessao/progresso';
 import { distanciaKm } from '@/domain/voos/geo';
-import { projetar } from '@/domain/voos/projecao';
+import { posicaoSuavizada, projetar } from '@/domain/voos/projecao';
 import type { Voo } from '@/domain/voos/tipos';
 import { fusoDaPosicao, horaNoFuso } from '@/domain/voos/horaLocal';
 import { progressoNaRota, type Amostra } from '@/domain/voos/trilha';
@@ -127,7 +127,7 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   }, [liberarSom, sessao.id]);
 
   const { embarcouEm, pousoPrevistoEm } = sessao;
-  const { voo, radar } = useVooAtualizado(sessao.voo);
+  const { voo, anterior, trocaEm, radar } = useVooAtualizado(sessao.voo, agora);
   // O radar voltou: aviso curto "Sinal do radar de volta" (pedido do Alberto, 24/11/2026), e um
   // sinal perdido de novo volta a avisar.
   const [radarAntes, setRadarAntes] = useState(radar);
@@ -143,12 +143,13 @@ function EmVoo({ sessao }: { sessao: SessaoGravada }) {
   // (voo de 5h45 no globo: 36,7 MB de paisagem que ninguém viu). Ao voltar para a janela,
   // baixa da posição atual em diante e a janela refaz o mosaico quando os blocos chegam.
   useBlocosDoVoo(voo, ativo && vista === 'janela');
-  const pos = projetar(voo, agora);
+  // Leitura nova do radar: a posição desliza até a nova em 45 s, sem salto na paisagem.
+  const pos = posicaoSuavizada(anterior, voo, trocaEm, agora);
   const fusoDoVoo = useMemo(() => fusoDaPosicao(Math.round(pos.lat), Math.round(pos.lon)), [pos.lat, pos.lon]);
   const horaDoVoo = horaNoFuso(agora, fusoDoVoo);
   const posicao = useMemo(() => ({ lat: pos.lat, lon: pos.lon, rumo: pos.rumo }), [pos.lat, pos.lon, pos.rumo]);
   // Onde o avião estará daqui a 1 s: a janela interpola o caminho entre as leituras do relógio.
-  const seguinte = projetar(voo, agora + 1000);
+  const seguinte = posicaoSuavizada(anterior, voo, trocaEm, agora + 1000);
   const posicaoSeguinte = useMemo(() => ({ lat: seguinte.lat, lon: seguinte.lon }), [seguinte.lat, seguinte.lon]);
   const pausas = sessao.pausas;
   const pausa = proximaPausa(embarcouEm, pausas, agora);
@@ -500,8 +501,10 @@ const DESCIDA_DA_JANELA = 56;
  * a leitura do embarque) e a próxima busca usa a região onde o avião foi visto por último.
  * Só aceita o mesmo voo: mesmo avião, mesmo destino e pouso previsto parecido.
  */
-function useVooAtualizado(gravado: Voo): { voo: Voo; radar: Radar } {
+function useVooAtualizado(gravado: Voo, agora: number): { voo: Voo; anterior: Voo | null; trocaEm: number; radar: Radar } {
   const [ultimo, setUltimo] = useState(gravado);
+  // A leitura de antes e quando ela foi trocada, para a transição suave da posição.
+  const [troca, setTroca] = useState<{ anterior: Voo | null; em: number }>({ anterior: null, em: 0 });
   const q = useVooAoVivo(ultimo, () => projetar(ultimo, Date.now()));
   const leitura = q.data;
   // X4: a leitura falhou (sem conexão). E4: o avião devia estar numa área coletada e não está.
@@ -514,9 +517,10 @@ function useVooAtualizado(gravado: Voo): { voo: Voo; radar: Radar } {
     distanciaKm(vivo.destino, gravado.destino) < 5 &&
     Math.abs(vivo.pousoPrevistoEm - gravado.pousoPrevistoEm) < 3 * 3_600_000
   ) {
+    setTroca({ anterior: ultimo, em: agora });
     setUltimo(vivo);
   }
-  return { voo: ultimo, radar };
+  return { voo: ultimo, anterior: troca.anterior, trocaEm: troca.em, radar };
 }
 
 function ModoDoGlobo({ icone, rotulo, ativo, onPress }: { icone: IconName; rotulo: string; ativo: boolean; onPress: () => void }) {
