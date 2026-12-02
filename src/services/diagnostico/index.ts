@@ -9,6 +9,7 @@
 
  */
 import { AppState } from 'react-native';
+import { scheduleOnUI } from 'react-native-worklets';
 import * as Notifications from 'expo-notifications';
 import { Storage } from 'expo-sqlite/kv-store';
 
@@ -43,6 +44,24 @@ export function instalarDiagnostico() {
 }
 
 /** Memória do app agora (KB) e o heap do JavaScript (bytes), para medir a janela. */
+type ComGc = { gc?: () => void };
+
+/**
+ * Teste: pede a limpeza de memória ao JavaScript do app e ao da thread de interface (onde a
+ * janela monta os quadros). Se a memória cair muito depois, o que subia era sobra esperando a
+ * limpeza, não vazamento. Retorna se o motor expõe a limpeza.
+ */
+export function forcarLimpezaDeMemoria(): boolean {
+  const g = globalThis as ComGc;
+  if (typeof g.gc !== 'function') return false;
+  g.gc();
+  scheduleOnUI(() => {
+    'worklet';
+    (globalThis as ComGc).gc?.();
+  });
+  return true;
+}
+
 let picoKb = 0;
 export function memoriaDoApp() {
   const hermes = (globalThis as { HermesInternal?: { getInstrumentedStats?: () => { js_heapSize?: number } } }).HermesInternal;
