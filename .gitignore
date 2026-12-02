@@ -46,3 +46,4 @@ yarn-error.*
 # blocos de paisagem baixados ou gerados
 /tiles/
 
+*.heapsnapshot
