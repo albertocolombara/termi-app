@@ -8,17 +8,13 @@ import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { forcarLimpezaDeMemoria, memoriaDoApp } from '@/services/diagnostico';
 
-import { useTesteDaJanela } from '@/data/preferencias/testeDaJanela';
-
-import { LinhaComInterruptor, LinhaComValor, Secao } from './Grupo';
+import { LinhaComValor, Secao } from './Grupo';
 
 const mbDeKb = (kb: number) => `${Math.round(kb / 1024).toLocaleString('pt-BR')} MB`;
 
 export function MedidorDeMemoria() {
   const [m, setM] = useState(memoriaDoApp);
   const [limpeza, setLimpeza] = useState<string | null>(null);
-  const leve = useTesteDaJanela((s) => s.leve);
-  const mudarLeve = useTesteDaJanela((s) => s.mudar);
   useEffect(() => {
     const id = setInterval(() => setM(memoriaDoApp()), 2000);
     return () => clearInterval(id);
@@ -57,7 +53,6 @@ export function MedidorDeMemoria() {
           }, 1500);
         }}
       />
-      <LinhaComInterruptor titulo={t('ajustes.memoria.janelaLeve')} descricao={t('ajustes.memoria.janelaLeveDescricao')} valor={leve} onMudar={mudarLeve} />
     </Secao>
   );
 }

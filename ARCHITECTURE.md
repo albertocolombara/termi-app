@@ -535,7 +535,7 @@ No app, as camadas entram como WebP de 1080 × 1440 com transparência: `asa_dia
 
 | Camada | Fonte | Textura na GPU |
 |---|---|---|
-| Terra perto do avião | Sentinel-2 (ESA WorldCover 2021, 10 m), blocos no nível 10 (~61 m/px) | Atlas 2048 × 2048 |
+| Terra perto do avião | Sentinel-2 (ESA WorldCover 2021, 10 m), blocos no nível 10 (~61 m/px) | Atlas 1536 × 1536 (era 2048; −180 MB em voo, 02/12/2026) |
 | Terra a média distância | Sentinel-2, blocos no nível 8 (~244 m/px) | Atlas 1024 × 1024 |
 | Terra longe (dia) | Blue Marble, mapa-base `base_dia.jpg` | 2048 × 1792 |
 | Terra longe (noite) | Black Marble, `base_noite.jpg`, e detalhe `det_noite.jpg` | 2048 × 1792 e 1280 × 1536 |

@@ -4,7 +4,12 @@
 
 // Tamanhos das texturas na GPU. Reduzidos para caber no cache de texturas do Skia
 // (256 MB por padrão): acima disso ele reenviava as texturas a cada quadro.
-export const ATLAS_PX = { near: 2048, mid: 1024, imp: 1024 } as const;
+/**
+ * Resolução dos mosaicos da paisagem. Era 2048/1024/1024; com 1536/768/768 a memória do app em voo
+ * caiu ~180 MB sem diferença visível de nitidez no aparelho (teste do Alberto, 02/12/2026). Os
+ * mipmaps ficam: sem eles a paisagem distante cintila.
+ */
+export const ATLAS_PX = { near: 1536, mid: 768, imp: 768 } as const;
 
 export const SKSL = `
 uniform float2 res;
