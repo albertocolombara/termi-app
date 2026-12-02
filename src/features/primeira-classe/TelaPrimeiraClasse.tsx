@@ -107,7 +107,7 @@ const PASSA_A_CADA_MS = 3500;
 /** Proporção natural dos mockups de celular (`Paywall-Janela` / `Paywall-Sons`: 1462×2998). */
 const PROPORCAO_CELULAR = 1462 / 2998;
 
-export function TelaPrimeiraClasse({ onFechar }: { onFechar?: () => void } = {}) {
+export function TelaPrimeiraClasse({ onFechar, origem }: { onFechar?: () => void; origem?: 'onboarding' } = {}) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const reduzir = useReducedMotion();
@@ -153,8 +153,8 @@ export function TelaPrimeiraClasse({ onFechar }: { onFechar?: () => void } = {})
   const fechar = onFechar ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   const assinar = () => {
     if (!mostrarFerramentasDev) return;
-    trocarClasse('primeira');
-    fechar();
+    trocarClasse('primeira', plano);
+    router.replace({ pathname: '/compra-concluida', params: origem ? { plano, origem } : { plano } });
   };
 
   return (

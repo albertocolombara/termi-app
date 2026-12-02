@@ -16,14 +16,17 @@ type Cena = {
   esteira?: boolean;
   pensando?: boolean;
   embarcou?: boolean;
+  /** Dispara o gatilho `novoVoo` (comemoração feliz com estrelinhas, 3,2 s). Número > 0 re-dispara a cada incremento. */
+  comemorar?: boolean | number;
   /** Deslocamento dos dois olhos em unidades do artboard. */
   olhar?: { x: number; y: number };
   tamanho: number;
 };
 
-function CenaRive({ esteira = false, pensando = false, embarcou = false, olhar, tamanho }: Cena) {
+function CenaRive({ esteira = false, pensando = false, embarcou = false, comemorar = false, olhar, tamanho }: Cena) {
   const [setRef, rive] = useRive();
   const jaEmbarcou = useRef(false);
+  const ultimoComemorar = useRef<boolean | number>(false);
   const x = olhar?.x ?? 0;
   const y = olhar?.y ?? 0;
 
@@ -43,6 +46,15 @@ function CenaRive({ esteira = false, pensando = false, embarcou = false, olhar, 
       jaEmbarcou.current = true;
     }
   }, [rive, embarcou]);
+
+  useEffect(() => {
+    if (!rive) return;
+    const ativo = typeof comemorar === 'number' ? comemorar > 0 : comemorar;
+    if (ativo && comemorar !== ultimoComemorar.current) {
+      rive.trigger('novoVoo');
+      ultimoComemorar.current = comemorar;
+    }
+  }, [rive, comemorar]);
 
   return (
     <Rive

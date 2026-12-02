@@ -21,6 +21,8 @@ type Ajustes = {
   qualidadeDaJanela: QualidadeDaJanela;
   /** Janela a 30 quadros por segundo (padrão: 10). Economia de bateria vence e deixa em 2. */
   janelaFluida: boolean;
+  /** Lembrete antes da primeira cobrança ou renovação da assinatura Plus (UC-14, P5). */
+  lembreteAntesDaCobranca: boolean;
 };
 
 /**
@@ -30,7 +32,7 @@ type Ajustes = {
  */
 export const VOLUME_DOS_AVISOS_PADRAO = 0.7;
 
-const PADRAO: Ajustes = { comecarSemPausas: false, servicoDeBordo: INTERVALO_PADRAO, avisoDePouso: true, somDoServico: true, volumeDosAvisos: VOLUME_DOS_AVISOS_PADRAO, economiaDeBateria: false, qualidadeDaJanela: 'automatica', janelaFluida: false };
+const PADRAO: Ajustes = { comecarSemPausas: false, servicoDeBordo: INTERVALO_PADRAO, avisoDePouso: true, somDoServico: true, volumeDosAvisos: VOLUME_DOS_AVISOS_PADRAO, economiaDeBateria: false, qualidadeDaJanela: 'automatica', janelaFluida: false, lembreteAntesDaCobranca: true };
 const CHAVE = 'ajustes';
 
 function lidos(): Ajustes {
@@ -53,9 +55,9 @@ export const useAjustes = create<Ajustes & { mudar: (parcial: Partial<Ajustes>) 
   ...lidos(),
   mudar: (parcial) => {
     set(parcial);
-    const { comecarSemPausas, servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida } = get();
+    const { comecarSemPausas, servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida, lembreteAntesDaCobranca } = get();
     try {
-      Storage.setItemSync(CHAVE, JSON.stringify({ comecarSemPausas, servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida }));
+      Storage.setItemSync(CHAVE, JSON.stringify({ comecarSemPausas, servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida, lembreteAntesDaCobranca }));
     } catch {
       // sem persistência: vale só enquanto o app está aberto
     }

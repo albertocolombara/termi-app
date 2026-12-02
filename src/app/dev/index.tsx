@@ -55,6 +55,24 @@ export default function FerramentasDev() {
           description="Prévia da tela de subida de nível (Explorador · Platina)"
           onPress={() => router.push({ pathname: '/novo-status', params: { nivel: 'explorador', milhas: '15420' } })}
         />
+        <ActionRow
+          icon="confirmacao"
+          title="P4 · Compra concluída"
+          description="Prévia da tela de boas-vindas do Termi Plus (anual)"
+          onPress={() => router.push({ pathname: '/compra-concluida', params: { plano: 'anual' } })}
+        />
+        <ActionRow
+          icon="gerenciarAssinatura"
+          title="P5 · Gerenciar assinatura"
+          description="Prévia da gestão de plano recorrente (anual)"
+          onPress={() => router.push({ pathname: '/assinatura', params: { plano: 'anual' } })}
+        />
+        <ActionRow
+          icon="gerenciarAssinatura"
+          title="P5b · Assinatura vitalícia"
+          description="Prévia da gestão do plano vitalício (compra única)"
+          onPress={() => router.push({ pathname: '/assinatura', params: { plano: 'vitalicio' } })}
+        />
         <ActionRow icon="settings" title={t('dev.diagnostico')} description={t('dev.diagnosticoDescricao')} onPress={() => router.push('/dev/diagnostico')} />
         <ActionRow icon="settings" title={t('dev.designSystem')} description={t('dev.designSystemDescricao')} onPress={() => router.push('/dev/design-system')} />
         <ActionRow icon="windowView" title={t('dev.janela')} description={t('dev.janelaDescricao')} onPress={() => router.push('/dev/janela')} />

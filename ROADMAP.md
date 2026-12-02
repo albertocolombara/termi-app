@@ -200,7 +200,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 - [x] Diário de bordo com filtro e detalhe — `TelaDiario.tsx` e `TelaDetalheDoVoo.tsx` (M3 e M3b v4 Clean, `feat/v4-clean-ui`), com barra de progresso proporcional em voos pousados antes e estado vazio `DiarioVazio` (X7), conferido no aparelho em 28/11/2026
 - [x] Estatísticas — `TelaEstatisticas.tsx` (M4 v4 Clean, `feat/v4-clean-ui`): dia a ano para todos, globo de rotas do período (primeiro render corrigido), blocos de desempenho v4 (média, melhor dia, sequência, "Quando você foca"; Por categoria, Bagagem de mão, Pelo mundo e Milhas no Plus) e estado vazio, conferido no aparelho em 28/11/2026
 - [ ] RevenueCat: produtos, direitos, compra, restauração
-- [ ] Paywall P1, compra concluída P4, gerenciar P5 — P1 visual v4 Clean concluído em `feat/v4-clean-ui` (28/11/2026: novas imagens WebP, indicador no topo, animações Reanimated, links legais) e benefícios novos no PR #104; faltam RevenueCat, P4 e P5. A oferta de boas-vindas saiu do produto (Alberto, 02/12/2026)
+- [ ] Paywall P1, compra concluída P4, gerenciar P5/P5b — P1 visual v4 Clean concluído em `feat/v4-clean-ui` (28/11/2026, com slides reordenados e sem bloqueio em 02/12/2026); **P4 (`TelaCompraConcluida.tsx`), P5 e P5b Vitalício (`TelaAssinatura.tsx`) implementadas** no padrão v4 Clean em 02/12/2026 (com Termi comemorando o pouso, datas honestas de teste/lembrete, toggle de lembrete antes da cobrança e atalhos no menu lateral e ferramentas dev). Falta integrar o RevenueCat e conferir no aparelho. A oferta de boas-vindas saiu do produto (Alberto, 02/12/2026)
 - [ ] Gatilhos do paywall (RN-20): todo recurso da primeira classe abre o paywall ao toque, dentro e fora do voo — vistas, sons, dial > 3 h, lojas remotas e blocos de estatísticas já abrem o P1; faltam os recursos que ainda não existem
 - [x] Vistas da janela por plano; sons premium — vistas do lançamento (Janela, Asa e Sem moldura) e sons premium (motores, cabine, chuva, lofi) com cadeado/Plus e scrubber de volume v4 Clean implementados e integrados ao paywall (`feat/v4-clean-ui`, 28/11/2026; "Com asa" e "Asa e motor" fora do lançamento)
 - [ ] Backup do progresso e conta opcional
@@ -242,7 +242,7 @@ Concluídos em 25/11/2026 (conferidos pelo Alberto na build-61): testes e merge 
 
 O bloqueio de apps saiu desta fase e foi para a Fase 9, pós-v1 (decidido pelo Alberto em 02/12/2026). O paywall da v1 não mostra bloqueio nem widgets.
 
-- [ ] Garantir que o paywall da v1 não mostra bloqueio de apps nem widgets
+- [x] Garantir que o paywall da v1 não mostra bloqueio de apps nem widgets — slide `bloqueio-de-apps` removido de `TelaPrimeiraClasse.tsx` e carrossel reordenado para os 6 benefícios da v1 em 02/12/2026
 - [ ] Lembrete de voo diário (desligado por padrão)
 
 ---

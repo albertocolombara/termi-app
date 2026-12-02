@@ -27,3 +27,34 @@ export function economiaDoAnual(precos: Record<Plano, number> = PRECO_CENTAVOS):
 export function emReais(centavos: number): string {
   return `R$ ${(centavos / 100).toFixed(2).replace('.', ',')}`;
 }
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+export type DatasDaAssinatura = {
+  emTesteGratis: boolean;
+  fimDoTesteEm: number | null;
+  lembreteEm: number | null;
+  proximaCobrancaEm: number | null;
+};
+
+/**
+ * Calcula as datas honestas de teste grátis, lembrete e próxima cobrança (RN-19, RN-21).
+ * Vitalício é compra única (sem cobrança futura).
+ */
+export function datasDaAssinatura(plano: Plano, ativadoEm: number, agora: number = ativadoEm): DatasDaAssinatura {
+  if (plano === 'vitalicio') {
+    return { emTesteGratis: false, fimDoTesteEm: null, lembreteEm: null, proximaCobrancaEm: null };
+  }
+
+  if (plano === 'mensal') {
+    const proximaCobrancaEm = ativadoEm + 30 * DIA_MS;
+    const lembreteEm = proximaCobrancaEm - AVISO_ANTES_DA_COBRANCA_DIAS * DIA_MS;
+    return { emTesteGratis: false, fimDoTesteEm: null, lembreteEm, proximaCobrancaEm };
+  }
+
+  const fimDoTesteEm = ativadoEm + DIAS_GRATIS.anual * DIA_MS;
+  const emTesteGratis = agora < fimDoTesteEm;
+  const proximaCobrancaEm = emTesteGratis ? fimDoTesteEm : fimDoTesteEm + 365 * DIA_MS;
+  const lembreteEm = proximaCobrancaEm - AVISO_ANTES_DA_COBRANCA_DIAS * DIA_MS;
+  return { emTesteGratis, fimDoTesteEm, lembreteEm, proximaCobrancaEm };
+}

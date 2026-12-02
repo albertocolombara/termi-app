@@ -140,7 +140,7 @@ export function TelaAjustes() {
             descricao={mostrarFerramentasDev ? t('ajustes.primeiraClasseDescricao') : undefined}
             valor={classe === 'primeira' ? t('ajustes.classePrimeira') : t('ajustes.classeEconomica')}
             // No app de teste, troca a classe; nos outros, abre o Plus (paywall ou gerenciar).
-            onPress={() => (mostrarFerramentasDev ? trocarClasse(classe === 'primeira' ? 'economica' : 'primeira') : router.push('/primeira-classe'))}
+            onPress={() => (mostrarFerramentasDev ? trocarClasse(classe === 'primeira' ? 'economica' : 'primeira') : router.push(classe === 'primeira' ? '/assinatura' : '/primeira-classe'))}
           />
           <LinhaComValor titulo={t('ajustes.seusDadosTitulo')} valor={t('ajustes.exportarOuApagar')} onPress={() => setFolha('dados')} />
         </Secao>

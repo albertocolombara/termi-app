@@ -6,7 +6,7 @@
  * "Gerenciar assinatura" (Figma 239:7335). As milhas abrem a tela de progressão (/milhas).
  */
 import React, { useEffect, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Constants from 'expo-constants';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
@@ -94,11 +94,7 @@ export function MenuLateral({ visivel, onFechar, classe, milhas, souvenirs, cari
     onFechar();
     router.push(rota);
   };
-  // A assinatura é da Google Play: gerenciar abre a página de assinaturas da loja para este app.
-  const gerenciarAssinatura = () => {
-    const pacote = Constants.expoConfig?.android?.package;
-    Linking.openURL(`https://play.google.com/store/account/subscriptions${pacote ? `?package=${pacote}` : ''}`).catch(() => {});
-  };
+  const gerenciarAssinatura = () => ir('/assinatura');
 
   return (
     <Modal visible={montado} transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onFechar}>
