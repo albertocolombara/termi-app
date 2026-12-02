@@ -5,6 +5,8 @@
  * - O bônus só pode ser resgatado uma vez por dia local (`chaveDoDia`).
  */
 
+import type { MetaDiariaH } from '@/domain/onboarding/plano';
+
 export const MILHAS_BONUS_POR_HORA = 100;
 export const DOLARES_BONUS_POR_HORA = 15;
 
@@ -19,6 +21,23 @@ export function chaveDoDia(agoraMs: number): string {
   const d = new Date(agoraMs);
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** A preferência se repete. Só o dia em que houve a edição pode ter outra meta. */
+export type PreferenciaDeMeta = {
+  metaDiariaH: MetaDiariaH | null;
+  metaPreservada: { dia: string; horas: MetaDiariaH } | null;
+};
+
+export function metaVigente(preferencia: PreferenciaDeMeta, dia: string) {
+  return preferencia.metaPreservada?.dia === dia ? preferencia.metaPreservada.horas : preferencia.metaDiariaH;
+}
+
+export function alterarMeta(nova: MetaDiariaH, dia: string, atual: MetaDiariaH | null, jaFocou: boolean): PreferenciaDeMeta {
+  return {
+    metaDiariaH: nova,
+    metaPreservada: jaFocou && atual !== null && atual !== nova ? { dia, horas: atual } : null,
+  };
 }
 
 /** Recompensa proporcional à meta diária escolhida (em horas). */

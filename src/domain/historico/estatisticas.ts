@@ -5,13 +5,14 @@
  *
  * Os minutos de cada voo contam no momento do pouso (`encerrouEm`), no horário do aparelho.
  */
-import { agendaDePausas, type IntervaloServicoDeBordo } from '@/domain/sessao/pausas';
+import { agendaDoCiclo, type IntervaloServicoDeBordo, type PausaPlanejada } from '@/domain/sessao/pausas';
 import { CATEGORIAS, type Categoria } from '@/domain/sessao/motivo';
 
 import { inicioDoPeriodo, type Periodo, type VooDoDiario } from './historico';
 
 export type VooComServico = VooDoDiario & {
   intervaloServico: IntervaloServicoDeBordo;
+  pausas?: PausaPlanejada[];
   /** Tarefas do motivo da viagem (só as com texto) e quantas foram feitas. */
   tarefas?: number;
   tarefasFeitas?: number;
@@ -74,7 +75,7 @@ export function sequencias(voos: readonly VooDoDiario[], agora: number): { seque
 
 function servicosDoVoo(v: VooComServico): number {
   const voado = (v.encerrouEm - v.embarcouEm) / 60_000;
-  return agendaDePausas(v.tempoEscolhidoMin, v.intervaloServico).filter((p) => p.inicioMin < voado).length;
+  return (v.pausas ?? agendaDoCiclo(v.tempoEscolhidoMin, v.intervaloServico)).filter((p) => p.inicioMin < voado).length;
 }
 
 function barras(voos: readonly VooDoDiario[], periodo: Periodo, agora: number): Barra[] {

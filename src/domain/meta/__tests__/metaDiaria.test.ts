@@ -1,6 +1,30 @@
-import { chaveDoDia, metaDiariaAlcancada, recompensaDaMeta } from '../metaDiaria';
+import { alterarMeta, chaveDoDia, metaDiariaAlcancada, metaVigente, recompensaDaMeta } from '../metaDiaria';
 
 describe('metaDiaria', () => {
+  it('preserva as 2h e o bônus do dia ao reduzir para 1h após 77 minutos', () => {
+    const meta = alterarMeta(1, '2026-12-31', 2, true);
+    const hoje = metaVigente(meta, '2026-12-31')!;
+    expect(hoje).toBe(2);
+    expect(metaDiariaAlcancada(77, hoje)).toBe(false);
+    expect(recompensaDaMeta(hoje).milhas).toBe(200);
+    expect(metaVigente(meta, '2027-01-01')).toBe(1);
+    expect(metaVigente(meta, '2027-01-10')).toBe(1);
+  });
+
+  it('aplica imediatamente a primeira meta e alterações antes de registrar foco', () => {
+    expect(alterarMeta(1, '2026-12-01', null, true)).toEqual({ metaDiariaH: 1, metaPreservada: null });
+    expect(alterarMeta(4, '2026-12-01', 2, false)).toEqual({ metaDiariaH: 4, metaPreservada: null });
+  });
+
+  it('permite revisar ou desfazer a escolha para amanhã mantendo a meta de hoje', () => {
+    const dia = '2026-12-01';
+    const primeira = alterarMeta(1, dia, 2, true);
+    const revisada = alterarMeta(6, dia, metaVigente(primeira, dia), true);
+    expect(metaVigente(revisada, dia)).toBe(2);
+    expect(metaVigente(revisada, '2026-12-02')).toBe(6);
+    expect(alterarMeta(2, dia, metaVigente(revisada, dia), true).metaPreservada).toBeNull();
+  });
+
   it('calcula recompensa proporcional de +100 milhas e +$15 por hora', () => {
     expect(recompensaDaMeta(1)).toEqual({ metaH: 1, milhas: 100, dolares: 15 });
     expect(recompensaDaMeta(2)).toEqual({ metaH: 2, milhas: 200, dolares: 30 });

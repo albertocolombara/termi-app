@@ -11,6 +11,7 @@ export type QualidadeDaJanela = 'automatica' | 'alta' | 'economica';
 
 type Ajustes = {
   servicoDeBordo: IntervaloServicoDeBordo;
+  comecarSemPausas: boolean;
   avisoDePouso: boolean;
   /** Sinal de apertar cintos no começo e no fim do serviço de bordo. */
   somDoServico: boolean;
@@ -29,13 +30,20 @@ type Ajustes = {
  */
 export const VOLUME_DOS_AVISOS_PADRAO = 0.7;
 
-const PADRAO: Ajustes = { servicoDeBordo: INTERVALO_PADRAO, avisoDePouso: true, somDoServico: true, volumeDosAvisos: VOLUME_DOS_AVISOS_PADRAO, economiaDeBateria: false, qualidadeDaJanela: 'automatica', janelaFluida: false };
+const PADRAO: Ajustes = { comecarSemPausas: false, servicoDeBordo: INTERVALO_PADRAO, avisoDePouso: true, somDoServico: true, volumeDosAvisos: VOLUME_DOS_AVISOS_PADRAO, economiaDeBateria: false, qualidadeDaJanela: 'automatica', janelaFluida: false };
 const CHAVE = 'ajustes';
 
 function lidos(): Ajustes {
   try {
     const j = Storage.getItemSync(CHAVE);
-    return j ? { ...PADRAO, ...(JSON.parse(j) as Partial<Ajustes>) } : PADRAO;
+    if (!j) return PADRAO;
+    const { padraoDePausas, ...salvos } = JSON.parse(j) as Partial<Ajustes> & { padraoDePausas?: { quantidade: number } | null };
+    const semPausasAnterior = padraoDePausas ? padraoDePausas.quantidade === 0 : salvos.servicoDeBordo === 'desligado';
+    return {
+      ...PADRAO, ...salvos,
+      servicoDeBordo: salvos.servicoDeBordo === 50 ? 50 : 25,
+      comecarSemPausas: salvos.comecarSemPausas ?? semPausasAnterior,
+    };
   } catch {
     return PADRAO;
   }
@@ -45,9 +53,9 @@ export const useAjustes = create<Ajustes & { mudar: (parcial: Partial<Ajustes>) 
   ...lidos(),
   mudar: (parcial) => {
     set(parcial);
-    const { servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida } = get();
+    const { comecarSemPausas, servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida } = get();
     try {
-      Storage.setItemSync(CHAVE, JSON.stringify({ servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida }));
+      Storage.setItemSync(CHAVE, JSON.stringify({ comecarSemPausas, servicoDeBordo, avisoDePouso, somDoServico, volumeDosAvisos, economiaDeBateria, qualidadeDaJanela, janelaFluida }));
     } catch {
       // sem persistência: vale só enquanto o app está aberto
     }

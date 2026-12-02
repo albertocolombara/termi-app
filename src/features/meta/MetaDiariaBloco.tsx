@@ -14,11 +14,14 @@ export type MetaDiariaBlocoProps = {
   metaH: number | null;
   minutosHoje: number;
   alcancada: boolean;
+  metaAmanha?: number | null;
   onAbrirFolha?: () => void;
   onAlterarMeta?: () => void;
 };
 
-export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha, onAlterarMeta }: MetaDiariaBlocoProps) {
+export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, metaAmanha, onAbrirFolha, onAlterarMeta }: MetaDiariaBlocoProps) {
+  const aviso = metaAmanha ? t('ajustes.metaAmanha', { h: metaAmanha }) : undefined;
+  const proximaMeta = aviso ? <Text variant="Caption/Regular 12" tone="secondary">{aviso}</Text> : null;
   if (metaH === null) {
     return (
       <Pressable
@@ -47,6 +50,7 @@ export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha, o
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('metaDiaria.alcancadaAcessivel', { h: metaH })}
+        accessibilityHint={aviso}
         hitSlop={8}
         onPress={onAbrirFolha}
         style={({ pressed }) => [styles.bloco, pressed && { opacity: 0.78 }]}
@@ -65,6 +69,7 @@ export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha, o
         <View style={styles.trilho}>
           <View style={[styles.barra, styles.barraConcluida]} />
         </View>
+        {proximaMeta}
       </Pressable>
     );
   }
@@ -87,6 +92,7 @@ export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha, o
       <View style={styles.trilho}>
         <View style={[styles.barra, { width: `${Math.round(progresso * 100)}%` }]} />
       </View>
+      {proximaMeta}
     </>
   );
 
@@ -95,6 +101,7 @@ export function MetaDiariaBloco({ metaH, minutosHoje, alcancada, onAbrirFolha, o
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('metaDiaria.alterarAcessivel', { focado: duracaoTotal(minutosHoje), h: metaH })}
+        accessibilityHint={aviso}
         hitSlop={8}
         onPress={onAlterarMeta}
         style={({ pressed }) => [styles.bloco, pressed && { opacity: 0.78 }]}

@@ -97,6 +97,19 @@ export const MIGRACOES: Migracao[] = [
       );
     `,
   },
+  {
+    versao: 3,
+    descricao: 'Distância voada e multiplicador no encerramento',
+    sql: `
+      ALTER TABLE sessoes ADD COLUMN milhas_voadas INTEGER;
+      ALTER TABLE sessoes ADD COLUMN multiplicador INTEGER CHECK (multiplicador IN (1, 2));
+    `,
+  },
+  {
+    versao: 4,
+    descricao: 'Agenda de pausas por voo, em minutos desde o embarque',
+    sql: 'ALTER TABLE sessoes ADD COLUMN pausas_json TEXT;',
+  },
 ];
 
 /** Interface mínima do banco, para testar as migrações sem o módulo nativo. */

@@ -9,7 +9,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAtualizarMotivoDoVoo, useSessaoEncerrada } from '@/data/sessoes/useSessaoEmAndamento';
 import { dataRelativa } from '@/domain/historico/historico';
-import { agendaDePausas, PAUSA_MAXIMA_MIN } from '@/domain/sessao/pausas';
 import { DOLARES_POR_MINUTO, MULTIPLICADOR_PLUS } from '@/domain/sessao/rendimentos';
 import { Cauda, CategoriaTag, Checkbox, color, Icon, InfoBanner, radius, screenGutter, space, Text, TopBar } from '@/ds';
 import { locale, t, type ChaveDeTexto } from '@/i18n';
@@ -41,8 +40,8 @@ export function TelaDetalheDoVoo({ id }: { id: string | undefined }) {
   const destino = codigoDoLugar(voo.destino);
   const voado = (s.encerrouEm - s.embarcouEm) / 60_000;
   const progressoVoo = pousou ? 1 : Math.min(0.95, Math.max(0.06, s.tempoEscolhidoMin > 0 ? s.minutosFoco / s.tempoEscolhidoMin : 0));
-  const pausas = agendaDePausas(s.tempoEscolhidoMin, s.intervaloServico).filter((p) => p.inicioMin < voado);
-  const minutosDePausa = pausas.reduce((soma, p) => soma + Math.max(0, Math.min(PAUSA_MAXIMA_MIN, voado - p.inicioMin)), 0);
+  const pausas = s.pausas.filter((p) => p.inicioMin < voado);
+  const minutosDePausa = pausas.reduce((soma, p) => soma + Math.max(0, Math.min(p.fimMin - p.inicioMin, voado - p.inicioMin)), 0);
   const temMotivo = !!(motivo.categoria || motivo.foco || motivo.tarefas.length);
   const subtitulo = [voo.companhiaNome, voo.aeronave].filter(Boolean).join(' · ');
 

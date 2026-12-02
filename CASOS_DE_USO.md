@@ -49,6 +49,7 @@ Onboarding 03 (30/11/2026).
 4. O Sistema apresenta o Plus. Ao fechar pelo X, a introdução fica concluída e o Viajante chega ao Início.
 5. Quando quiser fazer o primeiro voo, o Viajante escolhe o tempo no dial. Com o cache disponível, há uma sugestão de voo e o caminho “Ver outros voos” para Partidas (UC-02).
 6. No primeiro pouso completo, o Sistema celebra o voo, mostra o registro no Diário e oferece uma meta diária opcional. Os minutos já registrados no dia contam ao salvar a meta.
+7. A meta se repete nos dias seguintes. Ao editar uma meta existente após registrar foco, o Viajante pode escolher ou revisar a duração para amanhã. O Início e o pouso continuam usando a meta de hoje para o progresso e o bônus.
 
 **Fluxos alternativos**
 
@@ -206,7 +207,7 @@ Onboarding 03 (30/11/2026).
 
 - **Objetivo:** fazer uma pausa curta sem perder nada.
 - **Ator principal:** Sistema (inicia) e Viajante.
-- **Pré-condições:** sessão em andamento; serviço de bordo ligado; o voo comporta a pausa (RN-07).
+- **Pré-condições:** sessão em andamento com uma pausa agendada (RN-07).
 - **Gatilho:** chega o horário agendado da pausa.
 
 **Fluxo principal**
@@ -219,7 +220,8 @@ Onboarding 03 (30/11/2026).
 **Fluxos alternativos**
 
 - **A1 — Voltar antes:** o Viajante toca em "Voltar ao foco"; o Sistema encerra a pausa e cancela o aviso de fim dela.
-- **A2 — Serviço de bordo desligado ou voo de até 30 min:** nenhuma pausa é agendada.
+- **A2 — Ajustar neste voo.** O viajante toca na xícara, escolhe a quantidade e a duração das pausas futuras, confere os horários e aplica. A xícara também está disponível quando o padrão está desligado.
+- **A3 — Voar sem pausas.** O viajante aplica a quantidade zero. Uma pausa em andamento segue até o fim ou até o toque em "Voltar ao foco".
 
 **Exceções e erros**
 
@@ -233,7 +235,8 @@ Onboarding 03 (30/11/2026).
 
 - [ ] Ciclo de 25 min: voo de 52 min tem 1 pausa; de 1h30, 2; de 3 h, 5.
 - [ ] Nenhuma pausa passa de 5 min, no intervalo de 25 ou de 50 min.
-- [ ] Nenhuma pausa termina a menos de 10 min do pouso.
+- [ ] Um voo de 15 minutos com serviço ligado começa com uma pausa de 3 minutos entre dois blocos de 6 minutos de foco.
+- [ ] Reabrir o app recupera a agenda aplicada ao voo e seus avisos.
 - [ ] Minutos, milhas, carimbo e loja são iguais com ou sem pausas.
 
 <a id="uc-06"></a>

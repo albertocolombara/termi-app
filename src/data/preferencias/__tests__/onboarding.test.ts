@@ -36,3 +36,12 @@ it('preserva a meta salva e o onboarding concluído nos perfis da versão anteri
 
   expect(reabrir()).toMatchObject({ concluido: true, avisoDoPrimeiroVooVisto: true, metaDiariaH: 4 });
 });
+
+it('restaura a meta recorrente e a exceção de hoje após fechar e reabrir o app', () => {
+  const metas = { metaDiariaH: 1, metaPreservada: { dia: '2026-12-01', horas: 2 } } as const;
+  reabrir().mudar(metas);
+  const registro = salvar.mock.lastCall?.[1];
+  if (typeof registro !== 'string') throw new Error('As metas deveriam ser salvas juntas');
+  ler.mockReturnValue(registro);
+  expect(reabrir()).toMatchObject(metas);
+});

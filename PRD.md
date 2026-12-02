@@ -161,7 +161,8 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 
 - **RF-42** O usuário deve poder criar uma conta opcional para sincronizar o progresso entre aparelhos.
 - **RF-43** O progresso (voos, mala, saldo, carimbos, milhas) deve ter backup desde a v1, para nunca se perder por reinstalação ou troca de aparelho. **[Pendente]** mecanismo (ver ARCHITECTURE.md).
-- **RF-44** Os Ajustes (M5) devem cobrir: voo (serviço de bordo e intervalo; apps permitidos), som, avisos (pouso, serviço de bordo, lembrete de voo), tela e bateria (manter tela ligada, economia de bateria, qualidade da janela, reduzir movimento), conta e compras, privacidade (voos perto de você, exportar e apagar dados).
+- **RF-44** Os Ajustes (M5) devem cobrir: voo (meta diária e apps permitidos), som, avisos (pouso, serviço de bordo, lembrete de voo), tela e bateria (manter tela ligada, economia de bateria, qualidade da janela, reduzir movimento), conta e compras, privacidade (voos perto de você, exportar e apagar dados).
+  - A meta diária fica salva e se repete. A primeira escolha vale para o dia atual. Nas alterações seguintes, se já houver minutos de foco registrados no dia, a nova duração passa a valer no próximo dia local. Até lá, o progresso e o bônus usam a meta anterior. Antes de registrar foco, a alteração vale imediatamente (decisão de 01/12/2026).
 - **RF-45** O usuário deve poder exportar e apagar seus dados.
 - **RF-46** Sobre o Termi deve mostrar os créditos dos dados (adsb.lol, NASA GIBS, ESA WorldCover / Copernicus Sentinel-2, OpenStreetMap, GeoNames), o agradecimento do GIBS, a atribuição do ESA WorldCover, a nota de que o uso de dados da NASA não implica apoio da NASA, a nota sobre companhias aéreas e os documentos legais.
 - **RF-47** Ajuda e sugestões deve ter perguntas frequentes em sanfona e contato (sugestão, relatar problema com o último voo, avaliar na loja).
@@ -202,9 +203,9 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 
 ### Serviço de bordo (pausa)
 
-- **RN-05 — Intervalos.** "A cada 25 min" (padrão, Pomodoro clássico), "A cada 50 min" ou "Desligado".
-- **RN-06 — Duração da pausa.** **Máximo de 5 min em qualquer intervalo** (25 ou 50 min); o usuário pode voltar antes ("Voltar ao foco"). O voo segue no horário.
-- **RN-07 — Limites.** Nenhuma pausa em voos de até 30 min; precisa sobrar **pelo menos 10 min de voo depois da pausa** (folga mínima, decidida em 19/11/2026). Exemplos com o ciclo de 25 min: voo de 52 min tem 1 pausa; de 1h30, 2; de 3 h, 5.
+- **RN-05 — Agenda inicial.** O embarque distribui as pausas conforme o ritmo de foco e a duração real do voo. Nos Ajustes, o viajante pode escolher começar os próximos voos sem pausas. A xícara permite escolher quantidade e duração para o voo em andamento.
+- **RN-06 — Duração da pausa.** O viajante escolhe 3 ou 5 minutos por pausa e pode voltar ao foco antes. O pouso segue no horário.
+- **RN-07 — Distribuição.** Com o serviço ligado, o ciclo habitual usa pausas de 5 minutos e reserva 10 minutos finais de foco. Se o ciclo não couber, a agenda inicial inclui uma pausa de 3 minutos no meio do voo. Na xícara, o viajante escolhe quantas pausas futuras deseja, inclusive zero. O app distribui as pausas no tempo disponível e preserva as já iniciadas.
 
 ### Fim do voo
 

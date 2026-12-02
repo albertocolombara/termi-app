@@ -35,15 +35,15 @@ export function useEncerrar(sessao: SessaoGravada) {
 
         const fim = tipo === 'pouso' ? fimPousando(sessao) : fimPousandoAntes(sessao, agora);
         const rend = rendimentos(fim, classe);
-        await encerrarSessao(db, { sessaoId: sessao.id, tipo, encerrouEm: fim.encerrouEm, rendimentos: rend, voo: sessao.voo });
+        const gravou = await encerrarSessao(db, { sessaoId: sessao.id, tipo: fim.tipo, encerrouEm: fim.encerrouEm, rendimentos: rend, voo: sessao.voo });
 
         const milhasDepois = milhasAntes + rend.milhas;
-        const novoNivel = subiuDeNivel(milhasAntes, milhasDepois);
+        const novoNivel = gravou ? subiuDeNivel(milhasAntes, milhasDepois) : null;
 
         // Pousar antes cancela o aviso de pouso; no pouso ele já tocou ou é inútil.
-        await cancelarAvisos();
+        if (gravou) await cancelarAvisos();
         try {
-          esconderNotificacaoFixa();
+          if (gravou) esconderNotificacaoFixa();
         } catch {
           // módulo nativo ausente (ex.: testes): nada a esconder
         }
