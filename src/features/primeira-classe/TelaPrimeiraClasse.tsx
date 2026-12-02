@@ -49,34 +49,19 @@ type Beneficio = {
   imagem: ImageSourcePropType;
   modo: 'celular-topo' | 'celular-baixo' | 'colecao' | 'contida' | 'integral';
   escalaImagem?: number;
-  soParaTeste?: boolean;
 };
 
 /**
  * Slides do carrossel de benefícios do Plus (Figma 09 · Paywall).
  * Para adicionar novos benefícios no futuro, basta incluir um item aqui.
  */
-const TODOS_OS_BENEFICIOS: Beneficio[] = [
+const BENEFICIOS: Beneficio[] = [
   {
     id: 'vistas',
     titulo: 'primeiraClasse.vistasTitulo',
     texto: 'primeiraClasse.vistasTexto',
     imagem: require('../../../assets/paywall/vistas.webp'),
     modo: 'celular-topo',
-  },
-  {
-    id: 'colecao',
-    titulo: 'primeiraClasse.colecaoTitulo',
-    texto: 'primeiraClasse.colecaoTexto',
-    imagem: require('../../../assets/paywall/colecao.webp'),
-    modo: 'colecao',
-  },
-  {
-    id: 'sons',
-    titulo: 'primeiraClasse.sonsTitulo',
-    texto: 'primeiraClasse.sonsTexto',
-    imagem: require('../../../assets/paywall/sons.webp'),
-    modo: 'celular-baixo',
   },
   {
     id: 'voos-longos',
@@ -86,13 +71,18 @@ const TODOS_OS_BENEFICIOS: Beneficio[] = [
     modo: 'contida',
   },
   {
-    id: 'bloqueio-de-apps',
-    titulo: 'primeiraClasse.bloqueioDeAppsTitulo',
-    texto: 'primeiraClasse.bloqueioDeAppsEmTeste',
-    imagem: require('../../../assets/paywall/bloqueio-de-apps.webp'),
-    modo: 'integral',
-    escalaImagem: 1.1,
-    soParaTeste: true,
+    id: 'sons',
+    titulo: 'primeiraClasse.sonsTitulo',
+    texto: 'primeiraClasse.sonsTexto',
+    imagem: require('../../../assets/paywall/sons.webp'),
+    modo: 'celular-baixo',
+  },
+  {
+    id: 'colecao',
+    titulo: 'primeiraClasse.colecaoTitulo',
+    texto: 'primeiraClasse.colecaoTexto',
+    imagem: require('../../../assets/paywall/colecao.webp'),
+    modo: 'colecao',
   },
   {
     id: 'rendimentos-em-dobro',
@@ -111,9 +101,6 @@ const TODOS_OS_BENEFICIOS: Beneficio[] = [
     escalaImagem: 1.05 * 1.1,
   },
 ];
-
-// RN-23: o bloqueio de apps só pode ser anunciado na versão pública após a aprovação do teste na Play.
-const BENEFICIOS = TODOS_OS_BENEFICIOS.filter((beneficio) => mostrarFerramentasDev || !beneficio.soParaTeste);
 
 /** Passa sozinho a cada 3,5 s (Figma: "Paywall / Benefícios"). */
 const PASSA_A_CADA_MS = 3500;
