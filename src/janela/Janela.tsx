@@ -296,19 +296,18 @@ export function Janela({
     }
     const quadro = rec.finishRecordingAsPicture();
     rec.dispose();
-    const fila = antigos.value;
-    fila.push(quadro);
-    if (shader) fila.push(shader);
-    // Mantém os objetos dos 2 últimos quadros (até 4 itens).
-    while (fila.length > 4) {
-      const velho = fila.shift();
+    // Lista nova a cada quadro: a do valor compartilhado vem congelada (não aceita push).
+    const fila = shader ? [...antigos.value, quadro, shader] : [...antigos.value, quadro];
+    // Mantém os objetos dos 2 últimos quadros (até 4 itens) e libera o resto.
+    const sobra = Math.max(0, fila.length - 4);
+    for (let i = 0; i < sobra; i++) {
       try {
-        velho?.dispose();
+        fila[i].dispose();
       } catch {
         // já liberado
       }
     }
-    antigos.value = fila;
+    antigos.value = fila.slice(sobra);
     return quadro;
   });
 
