@@ -260,6 +260,12 @@ export function Janela({
   // liberar, eles só saíam quando o coletor da thread de interface rodasse, o que quase não
   // acontece: a memória do app subia ~100 MB por minuto com a janela aberta (Alberto, 01/12/2026).
   // Guarda os dois últimos quadros (a tela pode ainda estar desenhando o anterior) e libera o resto.
+  const liberadosQA = useSharedValue(0);
+  const filaQA = useSharedValue(0);
+  useEffect(() => {
+    console.warn('M35HEAP janela montada');
+    return () => console.warn('M35HEAP desmontagem', 'objetos liberados', liberadosQA.get(), 'objetos nos ultimos quadros', filaQA.get());
+  }, [liberadosQA, filaQA]);
   const antigos = useSharedValue<(SkPicture | SkShader)[]>([]);
 
   // Um quadro da paisagem, montado na thread de interface a cada avanço do relógio.
@@ -303,11 +309,13 @@ export function Janela({
     for (let i = 0; i < sobra; i++) {
       try {
         fila[i].dispose();
+        liberadosQA.set(liberadosQA.get() + 1);
       } catch {
         // já liberado
       }
     }
     antigos.value = fila.slice(sobra);
+    filaQA.set(fila.length - sobra);
     return quadro;
   });
 

@@ -54,8 +54,15 @@ export function liberar(im: SkImage | null | undefined) {
 }
 
 /** Libera a imagem anterior um pouco depois de a nova entrar, quando a tela já não a desenha. */
-export function liberarDepois(im: SkImage | null | undefined, ms = 2000) {
-  if (im) setTimeout(() => liberar(im), ms);
+export function liberarDepois(im: SkImage | null | undefined, ms = 2000, origemQA = '') {
+  if (im) setTimeout(() => {
+    try {
+      im.dispose();
+      if (origemQA) console.warn('M35HEAP imagem liberada', origemQA);
+    } catch {
+      if (origemQA) console.warn('M35HEAP falha dispose', origemQA);
+    }
+  }, ms);
 }
 
 /** Ainda não baixado: o atlas tenta de novo daqui a pouco. */
@@ -152,7 +159,7 @@ export function makeAtlas(
         const imagem = snap.makeNonTextureImage() ?? snap;
         if (imagem !== snap) liberar(snap);
         surface.dispose();
-        liberarDepois(atual);
+        liberarDepois(atual, 2000, dir);
         atual = imagem;
         onChange({ image: imagem, b: [c0 * deg - 180, 90 - r0 * deg, N * deg] });
       }, falhou);
@@ -163,8 +170,9 @@ export function makeAtlas(
       for (const p of cache.values()) {
         p.then((im) => (im && im !== PENDENTE ? liberar(im) : undefined), () => {});
       }
+      console.warn('M35HEAP limpeza mosaico', dir, 'blocos', cache.size);
       cache.clear();
-      liberarDepois(atual);
+      liberarDepois(atual, 2000, dir);
       atual = null;
     },
   };

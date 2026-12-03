@@ -89,7 +89,7 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
           }
           if (!dia && !noite) return falhou();
           estado = 'pronto';
-          atuais.forEach((im) => liberarDepois(im));
+          atuais.forEach((im) => liberarDepois(im, 2000, 'nuvens'));
           atuais = [dia, noite];
           onChange({ dia: dia ?? noite, noite: noite ?? dia, b: [m.oeste, m.norte, m.lado] });
         }, falhou);
@@ -97,7 +97,7 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
     dispose() {
       encerrado = true;
       pendente++;
-      atuais.forEach((im) => liberarDepois(im));
+      atuais.forEach((im) => liberarDepois(im, 2000, 'nuvens'));
       atuais = [];
     },
   };
