@@ -70,6 +70,8 @@ const SETA_PRESS_TRANSITION = {
 } as const;
 
 export function TelaAssinatura({ planoForcado }: { planoForcado?: Plano } = {}) {
+  // Hora fixada na montagem: a regra de pureza do React não aceita Date.now() durante a renderização.
+  const [agora] = useState(() => Date.now());
   const insets = useSafeAreaInsets();
   const reduzir = useReducedMotion();
   const assinatura = useAssinatura(planoForcado);
@@ -102,14 +104,14 @@ export function TelaAssinatura({ planoForcado }: { planoForcado?: Plano } = {}) 
   const linhaDetalhe = vitalicio
     ? t('assinatura.detalheVitalicio')
     : mensal
-      ? t('assinatura.detalheMensal', { cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? Date.now()) })
+      ? t('assinatura.detalheMensal', { cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? agora) })
       : assinatura.emTesteGratis && assinatura.fimDoTesteEm
         ? t('assinatura.detalheAnualTeste', {
             fim: formatarDataCurta(assinatura.fimDoTesteEm),
             cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? assinatura.fimDoTesteEm),
           })
         : t('assinatura.detalheAnualRenova', {
-            cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? Date.now()),
+            cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? agora),
           });
 
   const lembreteDescricao = assinatura.lembreteEm
