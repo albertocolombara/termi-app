@@ -20,7 +20,7 @@ import {
   vec,
 } from '@shopify/react-native-skia';
 import { Easing, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { ATLAS_PX, SKSL, uniformArray } from './shader';
 import { makeAtlas, AtlasState } from './tiles';
 import { makeAtlasDeNuvens, type NuvensState } from './nuvens';
@@ -318,6 +318,24 @@ export function Janela({
     filaQA.set(fila.length - sobra);
     return quadro;
   });
+
+  useEffect(() => () => {
+    scheduleOnUI(() => {
+      'worklet';
+      const fila = antigos.get();
+      antigos.set([]);
+      let liberados = 0;
+      for (const objeto of fila) {
+        try {
+          objeto.dispose();
+          liberados++;
+        } catch {
+          // A instrumentação registra a diferença se algum objeto já foi liberado.
+        }
+      }
+      console.warn('M35HEAP limpeza final', liberados, 'de', fila.length);
+    });
+  }, [antigos]);
 
   // Beacon vermelho da fuselagem: pulso lento a cada 3,6 s, só ao entardecer e à noite.
   // Anda com o mesmo relógio da paisagem, na thread de interface.
