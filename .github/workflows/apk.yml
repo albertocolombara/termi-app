@@ -55,7 +55,10 @@ jobs:
         run: npm ci
 
       - name: Gerar projeto Android
-        run: npx expo prebuild --platform android --no-install
+        run: |
+          npx expo prebuild --platform android --no-install
+          sed -i '/<\/application>/i\    <profileable android:shell="true" />' android/app/src/main/AndroidManifest.xml
+          grep -F '<profileable android:shell="true" />' android/app/src/main/AndroidManifest.xml
 
       - name: Limitar memória do Gradle e do Kotlin
         working-directory: android
