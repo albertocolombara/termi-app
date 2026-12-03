@@ -53,6 +53,8 @@ export function TelaCompraConcluida({
   planoForcado?: Plano;
   origem?: 'onboarding';
 } = {}) {
+  // Hora fixada na montagem: a regra de pureza do React não aceita Date.now() durante a renderização.
+  const [agora] = useState(() => Date.now());
   const insets = useSafeAreaInsets();
   const reduzir = useReducedMotion();
   const assinatura = useAssinatura(planoForcado);
@@ -71,14 +73,14 @@ export function TelaCompraConcluida({
     ? t('compraConcluida.acessoVitalicioTitulo')
     : mensal
       ? t('compraConcluida.planoMensalAtivo')
-      : t('compraConcluida.testeGratisAte', { data: formatarDataCurta(assinatura.fimDoTesteEm ?? Date.now()) });
+      : t('compraConcluida.testeGratisAte', { data: formatarDataCurta(assinatura.fimDoTesteEm ?? agora) });
 
   const resumoTexto = vitalicio
     ? t('compraConcluida.avisoVitalicio', { preco })
     : mensal
-      ? t('compraConcluida.avisoMensal', { data: formatarDataCurta(assinatura.proximaCobrancaEm ?? Date.now()), preco })
+      ? t('compraConcluida.avisoMensal', { data: formatarDataCurta(assinatura.proximaCobrancaEm ?? agora), preco })
       : t('compraConcluida.avisoAnual', {
-          data: formatarDataCurta(assinatura.lembreteEm ?? Date.now()),
+          data: formatarDataCurta(assinatura.lembreteEm ?? agora),
           aviso: AVISO_ANTES_DA_COBRANCA_DIAS,
           preco,
         });
