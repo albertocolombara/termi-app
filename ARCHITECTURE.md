@@ -260,7 +260,7 @@ stateDiagram-v2
 
 - **O relógio manda.** O estado é calculado a partir de `embarcouEm`, `pousoPrevistoEm`, das pausas e do relógio do aparelho. Ao reabrir o app (ou depois de o sistema encerrá-lo), a sessão é reconstruída sem perda.
 - **O horário de pouso é fixado no embarque [Decidido, validado no protótipo].** Os avisos agendados dependem disso.
-- **[Decidido] Em espera e Em solo (PRD RN-09, 19/11/2026).** O aviso de pouso toca no horário fixado e o pouso completo é creditado nesse horário, com o app aberto ou fechado. Se o app estiver aberto e o cache mostrar o avião ainda no ar, a tela oferece "Continuar até o pouso" (minutos a mais creditados quando o usuário encerra ou o avião pousa). Se o cache mostrar que o avião pousou antes do horário, a janela passa ao estado em solo e o foco segue até o horário. A janela no solo precisa de desenho no Figma **[Pendente]**.
+- **[Decidido] Horário de pouso e Em solo (PRD RN-09, atualizado em 29/11/2026).** O aviso de pouso toca no horário fixado e o pouso completo é creditado nesse horário, com o app aberto ou fechado. Se o avião ainda estiver no ar, a sessão encerra no horário fixado. Ao reabrir o app, o crédito usa esse mesmo horário. Se o cache mostrar que o avião pousou antes do horário, a janela passa ao estado em solo e o foco segue até o horário. A janela no solo precisa de desenho no Figma **[Pendente]**.
 
 ### 6.3 Pouso e rendimentos
 
@@ -411,7 +411,7 @@ Medição de 19/11/2026 com 1.247 pousos reais (coletor `voo-ao-vivo-teste`, pre
 | 3–6 h | 27 min | 17% |
 | 6 h+ | 24 min | 24% |
 
-Um modelo de regressão com os mesmos dados (ajuste na metade mais antiga, conferência na outra) não passou de ~25% nos voos longos: a mesma rota varia ~10 min de um dia para o outro (vento, desvios, espera), e uma foto do avião no embarque não prevê isso. Perto do fim (~30 min antes), a previsão acerta 86% dentro de ±10 min. Com o tempo do usuário fixo (PRD RN-09), a previsão deixou de afetar minutos e recompensas: ela só decide quão perto do fim do foco o avião real pousa (estados Em espera e Em solo).
+Um modelo de regressão com os mesmos dados (ajuste na metade mais antiga, conferência na outra) não passou de ~25% nos voos longos: a mesma rota varia ~10 min de um dia para o outro (vento, desvios, espera), e uma foto do avião no embarque não prevê isso. Perto do fim (~30 min antes), a previsão acerta 86% dentro de ±10 min. Com o tempo do usuário fixo (PRD RN-09), a previsão deixou de afetar minutos e recompensas: ela só decide quão perto do fim do foco o avião real pousa.
 
 Melhorias possíveis, sem prazo: histórico da mesma rota em dias anteriores e vento em altitude. Faixas oferecidas na v1: ver PRD §12.
 
@@ -449,7 +449,7 @@ Observabilidade:
 | ADR-01 | React Native + Expo | Decidido | Android primeiro e iOS na mesma base; o autor é designer e o código é escrito com IA. Custo: módulos nativos para alarmes, notificação fixa e bloqueio. |
 | ADR-02 | Janela em Skia (SkSL) com renders do Blender | Decidido | Validado a 60 fps de UI e baixo consumo. Custo: orçamento de textura apertado. |
 | ADR-03 | Cache de voos compartilhado, sem consulta por usuário | Decidido | Chamadas ao provedor fixas; custo baixo. Custo: posição projetada, não ao vivo, entre coletas. |
-| ADR-04 | Sessão guiada pelo relógio, pouso fixado no embarque | Decidido | Avisos confiáveis com o app fechado; sem trabalho em segundo plano. Custo: atraso real tratado como "Em espera". |
+| ADR-04 | Sessão guiada pelo relógio, pouso fixado no embarque | Decidido | Avisos confiáveis com o app fechado; sem trabalho em segundo plano. O atraso do avião não altera o horário do foco. |
 | ADR-05 | Sem turbulência, sem controle de saída | Decidido | Princípio de produto; evita serviço em segundo plano. |
 | ADR-06 | Avisos como alarme exato (`setAlarmClock`) | Decidido | Doze adiava avisos aproximados. Custo: permissão "Alarmes e lembretes" e política da Play. |
 | ADR-07 | Blocos e assets em Cloudflare R2 + CDN | Decidido | GIBS sem garantia; saída grátis. |
@@ -465,7 +465,7 @@ Observabilidade:
 
 | Risco | Impacto | Mitigação |
 |---|---|---|
-| Previsão de pouso imprecisa em voos longos | Médio: o pouso real pode ficar ~25 min longe do fim do foco | Tempo do usuário fixo (RN-09); estados Em espera e Em solo; seguir medindo |
+| Previsão de pouso imprecisa em voos longos | Médio: o pouso real pode ficar ~25 min longe do fim do foco | Tempo do usuário fixo (RN-09); estado Em solo; seguir medindo |
 | Política da Play para alarmes exatos | Alto: avisos atrasam | SCHEDULE_EXACT_ALARM com pedido no onboarding; tentar USE_EXACT_ALARM com argumento de timer |
 | Bloqueio de apps rejeitado pela Play | Médio | Não prometer no paywall até aprovar; "Acesso ao uso" + `specialUse` |
 | Memória de textura em aparelhos fracos | Médio | Níveis de qualidade, KTX2, teste em aparelho fraco |

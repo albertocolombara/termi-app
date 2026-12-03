@@ -11,7 +11,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
-import { useCatalogo } from '@/data/colecao/catalogo';
+import { souvenirArquivado, useCatalogo } from '@/data/colecao/catalogo';
 import { useContagens, useSouvenirsNaMala, useVoosEncerrados } from '@/data/historico/useHistorico';
 import { resumoDoDiario } from '@/domain/historico/historico';
 import { NIVEIS, statusDeViajante } from '@/domain/status/niveis';
@@ -30,7 +30,9 @@ export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao
   const plus = useClasse() === 'primeira';
   const [aba, setAba] = useState<AbaColecao>(abaInicial);
   const naMala = new Set(useSouvenirsNaMala().data ?? []);
-  const catalogo = useCatalogo();
+  const catalogo = useCatalogo(naMala);
+  const atuais = catalogo.filter((s) => !souvenirArquivado(s.id));
+  const adquiridosAtuais = atuais.filter((s) => naMala.has(s.id)).length;
   const contagens = useContagens();
   const voos = useVoosEncerrados();
 
@@ -40,7 +42,7 @@ export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao
   const insigniasConquistadas = NIVEIS.filter((n) => milhas >= n.milhas).length;
 
   const vaziaSouvenirs = naMala.size === 0;
-  const progressoSouvenirs = catalogo.length > 0 ? Math.min(1, naMala.size / catalogo.length) : 0;
+  const progressoSouvenirs = atuais.length > 0 ? adquiridosAtuais / atuais.length : 0;
   const progressoInsignias = NIVEIS.length > 0 ? Math.min(1, insigniasConquistadas / NIVEIS.length) : 0;
 
   const selecionarAba = (nova: AbaColecao) => {
@@ -69,7 +71,7 @@ export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao
         >
           <AbaPill
             rotulo={t('mala.abaSouvenirs')}
-            contagem={`${naMala.size}/${catalogo.length}`}
+            contagem={`${adquiridosAtuais}/${atuais.length}`}
             ativa={aba === 'souvenirs'}
             onPress={() => selecionarAba('souvenirs')}
           />
@@ -84,7 +86,7 @@ export function TelaMala({ abaInicial = 'souvenirs' }: { abaInicial?: AbaColecao
         {aba === 'souvenirs' ? (
           <View style={{ gap: space[20] }}>
             <BarraProgresso
-              rotulo={t('mala.contagem', { n: naMala.size, total: catalogo.length })}
+              rotulo={t('mala.contagem', { n: adquiridosAtuais, total: atuais.length })}
               progresso={progressoSouvenirs}
             />
 

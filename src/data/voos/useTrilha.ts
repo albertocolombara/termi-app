@@ -11,7 +11,7 @@ import { buscarAmostrasDoHistorico } from './cache';
  * Trilha real do voo desde a decolagem, lida do histórico do R2 (uma amostra a cada 20 min).
  * Atualiza a cada 20 min com o app aberto. Sem histórico, devolve lista vazia (o globo usa a linha reta).
  */
-export function useTrilha(voo: Voo) {
+export function useTrilha(voo: Voo, visivel = true) {
   return useQuery({
     queryKey: ['trilha', voo.hex, voo.destino.lat, voo.destino.lon],
     queryFn: async ({ signal }): Promise<Amostra[]> => {
@@ -24,6 +24,6 @@ export function useTrilha(voo: Voo) {
     staleTime: 10 * 60_000,
     gcTime: 60 * 60_000, // ao voltar à tela do voo, não lê tudo de novo
     refetchInterval: 20 * 60_000,
-    enabled: !!env.flightCacheUrl,
+    enabled: visivel && !!env.flightCacheUrl,
   });
 }

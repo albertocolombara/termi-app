@@ -12,6 +12,16 @@ export function useVoosEncerrados() {
   return useQuery({ queryKey: [...CHAVE_HISTORICO, 'voos'], queryFn: () => voosEncerrados(db) });
 }
 
+/** Na primeira abertura basta saber se existe um voo anterior. */
+export function useTemVooEncerrado(habilitado: boolean) {
+  const db = useSQLiteContext();
+  return useQuery({
+    queryKey: [...CHAVE_HISTORICO, 'tem-voo-encerrado'],
+    enabled: habilitado,
+    queryFn: async () => !!await db.getFirstAsync("SELECT 1 FROM sessoes WHERE resultado IN ('pousou','pousou_antes') LIMIT 1"),
+  });
+}
+
 /** Saldo, carimbos e souvenirs (cabeçalho do Início e menu lateral). */
 export function useContagens() {
   const db = useSQLiteContext();

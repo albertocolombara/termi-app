@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomSheet, Button, color, Icon, screenGutter, space, Text, TopBar } from '@/ds';
 import { motion } from '@/ds/motion';
+import { abrirLinkPublico } from '@/services/linksPublicos';
 import { t, type ChaveDeTexto } from '@/i18n';
 
 import { LinhaComValor, Secao } from '../ajustes/Grupo';
@@ -75,9 +76,9 @@ export function TelaAjuda() {
             })}
           </Secao>
           <Secao titulo={t('ajuda.faleConosco')}>
-            <LinhaComValor titulo={t('ajuda.sugestao')} descricao={t('ajuda.sugestaoDescricao')} onPress={() => setEmBreve(true)} />
-            <LinhaComValor titulo={t('ajuda.problema')} descricao={t('ajuda.problemaDescricao')} onPress={() => setEmBreve(true)} />
-            <LinhaComValor titulo={t('ajuda.avaliar')} onPress={() => setEmBreve(true)} />
+            <LinhaComValor titulo={t('ajuda.sugestao')} descricao={t('ajuda.sugestaoDescricao')} onPress={() => abrirLinkPublico('suporte', () => setEmBreve(true))} />
+            <LinhaComValor titulo={t('ajuda.problema')} descricao={t('ajuda.problemaDescricao')} onPress={() => abrirLinkPublico('suporte', () => setEmBreve(true))} />
+            <LinhaComValor titulo={t('ajuda.avaliar')} onPress={() => abrirLinkPublico('loja', () => setEmBreve(true))} />
           </Secao>
         </View>
       </ScrollView>

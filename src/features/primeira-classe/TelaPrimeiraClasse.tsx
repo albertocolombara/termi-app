@@ -39,6 +39,7 @@ import {
 } from '@/domain/compras/planos';
 import { BottomSheet, Button, color, IconButton, IndicadorDePaginas, PaywallPlano, Plus, screenGutter, space, Text } from '@/ds';
 import { motion } from '@/ds/motion';
+import { abrirLinkPublico } from '@/services/linksPublicos';
 import { t, type ChaveDeTexto } from '@/i18n';
 import { useTrocarClasseDeTeste } from '@/services/compras';
 
@@ -217,13 +218,13 @@ export function TelaPrimeiraClasse({ onFechar, origem }: { onFechar?: () => void
           </Pressable>
 
           <View style={styles.linksDireita}>
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('documentos')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => abrirLinkPublico('termos', () => setAvisoLegal('documentos'))} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
               <Text variant="Caption/Regular 12" tone="muted" style={styles.textoLegal}>
                 {t('primeiraClasse.termos')}
               </Text>
             </Pressable>
             <View style={styles.separadorLegal} />
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAvisoLegal('documentos')} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => abrirLinkPublico('privacidade', () => setAvisoLegal('documentos'))} style={({ pressed }) => [styles.linkLegal, pressed && styles.linkPressed]}>
               <Text variant="Caption/Regular 12" tone="muted" style={styles.textoLegal}>
                 {t('primeiraClasse.privacidade')}
               </Text>

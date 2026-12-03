@@ -14,9 +14,10 @@ import { loja, Skeleton, Text } from '@/ds';
 
 export function Medalha({ souvenir, tamanho }: { souvenir: Souvenir; tamanho: number }) {
   const [carregadaUri, setCarregadaUri] = useState<string | null>(null);
+  const [uriComErro, setUriComErro] = useState<string | null>(null);
   const sombra = { shadowColor: loja.sombra, shadowOpacity: 1, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 };
-  if (souvenir.imagem2d && env.tilesBaseUrl) {
-    const uri = `${env.tilesBaseUrl}/${souvenir.imagem2d}`;
+  const uri = souvenir.imagem2d && env.tilesBaseUrl ? `${env.tilesBaseUrl}/${souvenir.imagem2d}` : null;
+  if (uri && uri !== uriComErro) {
     const pronta = carregadaUri === uri;
     return (
       <View style={[{ width: tamanho, height: tamanho, borderRadius: tamanho / 2, overflow: 'hidden' }, sombra]}>
@@ -25,6 +26,7 @@ export function Medalha({ souvenir, tamanho }: { souvenir: Souvenir; tamanho: nu
           source={{ uri }}
           style={[StyleSheet.absoluteFill, { borderRadius: tamanho / 2 }, !pronta && { opacity: 0 }]}
           onLoad={() => setCarregadaUri(uri)}
+          onError={() => setUriComErro(uri)}
           accessibilityIgnoresInvertColors
         />
       </View>

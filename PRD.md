@@ -131,7 +131,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 - **RF-23** O botão "Pousar antes" deve abrir uma confirmação que mostra o que entra e o que não entra (RN-10), com "Continuar voando" como ação principal.
 - **RF-24** A mensagem de boas-vindas do voo deve dizer que o usuário pode sair do app à vontade e pedir para não ligar o modo avião. Ela aparece no começo do voo, por cima da paisagem, e some depois (decidido em 20/11/2026).
 - **RF-25** Na econômica, tocar numa vista, som ou qualquer outro recurso da primeira classe durante o voo deve abrir o paywall, como fora do voo (RN-20). O voo segue no horário com o paywall aberto; fechar volta ao voo.
-- **RF-26** O app deve tratar os estados: Sem sinal do radar, Em espera, Sem internet (antes e durante o voo) e Dados fora do ar (seção 9).
+- **RF-26** O app deve tratar os estados: Sem sinal do radar, Sem internet (antes e durante o voo) e Dados fora do ar (seção 9).
 
 #### Pouso e coleção
 
@@ -212,7 +212,7 @@ Fonte: análise de 4.495 reclamações e sugestões em 9 apps (Forest, Opal, Flo
 
 - **RN-08 — Pouso completo.** Rende: minutos do voo inteiro (pausas incluídas), milhas da distância real voada, carimbo no passaporte, $1 por minuto e acesso à loja do destino.
 - **RN-09 — O tempo é do usuário.** O foco dura o tempo do voo escolhido no embarque (horário de pouso fixado no embarque). Quando esse horário chega, o voo conta como **pouso completo** (RN-08), esteja o avião real no ar ou não. O usuário nunca é obrigado a ficar até o avião pousar (decidido pelo Alberto em 19/11/2026).
-- **RN-09a — Em espera (continuar até o pouso).** Se o horário chegou e o avião real ainda está no ar, o app oferece "Continuar até o pouso", sem obrigação. Os minutos a mais contam como foco ($1 por minuto, milhas do trecho a mais). O usuário pode encerrar a qualquer momento ("Pousar agora") e continua com o pouso completo. Se o avião pousar enquanto ele continua, o voo encerra ali. Os minutos a mais contam a partir de quando ele escolhe continuar (não do horário), e o app só oferece continuar com uma leitura recente do radar mostrando o avião no ar; na dúvida, o voo pousa no horário. Telas: Figma v3, "E5 · Em espera" (proposta de 25/11/2026) e "E5b · Continuando até o pouso".
+- **RN-09a — Encerramento no horário escolhido.** O pouso completo ocorre no fim do tempo fixado no embarque, inclusive quando o avião ainda está no ar. Em 29/11/2026, o fluxo de tempo extra (E5/E5b) foi retirado do lançamento.
 - **RN-09b — Em solo (avião pousou antes do horário).** Se o avião real pousar antes do horário escolhido, o foco segue até o horário: a janela mostra o avião no solo (taxiando ou no portão) e o pouso completo vem no horário escolhido.
 - **RN-10 — Pousar antes** (encerrar antes do horário escolhido). Rende: minutos até ali, milhas do trecho voado, $1 por minuto voado. Não rende carimbo nem loja do destino. O voo fica no diário como "Pousou antes". (O lugar sobrevoado saiu por decisão do Alberto em 25/11/2026: pouco relevante para o usuário.)
 - **RN-11 — Sem recuperação.** Nunca recuperar um voo pagando ou de qualquer outra forma.
@@ -292,8 +292,6 @@ flowchart LR
   G --> H[Em voo]
   H -- Pousar antes --> K[Pousou antes]
   H -- Chega a hora --> L[Pouso]
-  H -- Chega a hora, avião ainda no ar --> P[Em espera]
-  P -- Pousar agora ou avião pousa --> L
   L --> M[Loja do destino]
   M --> I
   K --> I
@@ -312,7 +310,7 @@ Fluxos detalhados, alternativos e exceções: [CASOS_DE_USO.md](CASOS_DE_USO.md)
 | Fim do serviço de bordo (E1) | Aviso discreto "De volta ao foco", com o horário do pouso. |
 | Pousar antes (E3) | Confirmação com o que entra e o que não entra; "Continuar voando" principal. |
 | Sem sinal do radar (E4) | Dado ao vivo caiu; posição estimada; foco continua. |
-| Em espera (E5) | O horário chegou e o avião real ainda está no ar: pouso completo garantido; opção "Continuar até o pouso" ou "Pousar agora" (RN-09a). |
+| Fim do tempo de foco | A sessão encerra no horário fixado e apresenta o pouso completo (RN-09). |
 | Em solo (E8) | O avião real pousou antes do horário: a janela mostra o avião no solo e o foco segue até o horário; pouso completo no fim (RN-09b). |
 | Pouso (E6) | Carimbo, rendimentos, loja do destino. |
 | Pousou antes (E7) | Minutos, milhas e dinheiro proporcional; sem carimbo nem loja. |

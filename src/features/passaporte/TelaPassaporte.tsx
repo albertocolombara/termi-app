@@ -4,11 +4,12 @@
  */
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { EstadoDaLeitura } from '@/features/historico/EstadoDaLeitura';
 import { router } from 'expo-router';
 import Animated, { cubicBezier } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCarimbos, useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useCarimbos, useVoosEncerrados } from '@/data/historico/useHistorico';
 import { resumoDoDiario } from '@/domain/historico/historico';
 import { color, radius, screenGutter, space, Text, TopBar } from '@/ds';
 import { t } from '@/i18n';
@@ -27,11 +28,17 @@ const GIROS = [-8, 6, -4, -10, 7, -6, 4, 9, -3];
 export function TelaPassaporte() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const carimbos = useCarimbos().data ?? [];
+  const selos = useCarimbos();
+  const q = useVoosEncerrados();
+  const carimbos = selos.data ?? [];
   // O passaporte é registro: mostra a distância real voada, sem o 2× do Plus nem o bônus da meta.
-  const milhas = resumoDoDiario(useVoosEncerrados().data ?? []).milhasVoadas;
+  const milhas = resumoDoDiario(q.data ?? []).milhasVoadas;
   const paises = new Set(carimbos.map((c) => c.pais).filter(Boolean)).size;
   const [pagina, setPagina] = useState(0);
+
+  if (q.data === undefined || selos.data === undefined) {
+    return <EstadoDaLeitura titulo={t('passaporte.titulo')} consultas={[q, selos]} />;
+  }
 
   const largura = width - screenGutter * 2;
   const paginas: (typeof carimbos)[] = [];

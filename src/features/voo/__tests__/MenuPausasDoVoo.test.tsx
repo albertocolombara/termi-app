@@ -96,3 +96,13 @@ it('mostra a contagem e recolhe a edição quando esta é a última pausa possí
   await tela.rerender(<MenuPausasDoVoo {...props} agora={AGORA + 369_000} />);
   expect(screen.getByText('Em pausa · 2:51 restantes')).toBeTruthy();
 });
+
+it('permite voltar ao foco durante uma pausa mesmo sem pausas futuras', async () => {
+  const voltar = jest.fn();
+  const curto = { ...sessao, pausas: [{ inicioMin: 6, fimMin: 9 }] };
+  await render(<MenuPausasDoVoo sessao={curto} agora={AGORA + 7 * 60_000} alturaRodape={40}
+    centroDaXicara={270} emPausa voltarAoFoco={voltar} fechar={jest.fn()} />);
+  await fireEvent.press(screen.getByText('Voltar ao foco'));
+  expect(voltar).toHaveBeenCalledTimes(1);
+  expect(mockSalvar).not.toHaveBeenCalled();
+});

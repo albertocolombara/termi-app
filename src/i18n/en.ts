@@ -299,6 +299,7 @@ export const en = {
     botaoEmVoo: 'Trip purpose',
   },
   embarque: {
+    erroGravacao: 'Could not open the flight on this device. Try again.',
     titulo: 'Boarding',
     subtitulo: 'Termi is finding your seat…',
     rotaAcessivel: 'From {origem} to {destino}',
@@ -737,6 +738,8 @@ export const en = {
     rodapeVitalicio: 'Your one-time purchase is linked to your Google Play account and never expires. All Plus features stay unlocked forever.',
   },
   diario: {
+    carregando: 'Loading history…',
+    erroLeitura: 'Could not load your history.',
     titulo: 'Logbook',
     rotuloCurto: 'Logbook',
     todos: 'All',
@@ -1138,6 +1141,10 @@ export const en = {
     nomade: { nome: 'Nomad', nomeCurto: 'Nomad', material: 'Diamond', materialDetalhe: 'Brilliant-cut diamond' },
   },
   comum: {
+    aumentarControle: 'Increase {controle}',
+    gestoDoSlider: 'Swipe up to increase or down to decrease.',
+    diminuirControle: 'Decrease {controle}',
+    erroAbrirLink: 'Could not open the link on this device.',
     voltar: 'Back',
     voltarDaTela: '{tela}. Back',
     fechar: 'Close',

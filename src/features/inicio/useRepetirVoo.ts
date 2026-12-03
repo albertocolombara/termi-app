@@ -36,7 +36,7 @@ export function useRepetirVoo() {
         });
         const melhor = voosElegiveis(dados.voos, tempoMin, dados.consultadoEm, classe)[0];
         if (melhor) {
-          setVoo(melhor.voo.hex);
+          setVoo(melhor.voo);
           router.push('/voo/embarque?rapido=1');
         } else {
           router.push('/voo');

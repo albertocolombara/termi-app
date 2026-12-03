@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useVoosDisponiveis } from '@/data/voos/useVoos';
-import { minutosAtePouso } from '@/domain/voos/elegibilidade';
+import { mesmoVoo, minutosAtePouso } from '@/domain/voos/elegibilidade';
 import { distanciaKm } from '@/domain/voos/geo';
 import { projetar } from '@/domain/voos/projecao';
 import { motivoVazio, type MotivoDaViagem } from '@/domain/sessao/motivo';
@@ -32,14 +32,14 @@ const ICONE_DA_CATEGORIA: Record<string, IconName> = {
 
 export function TelaCartao() {
   const insets = useSafeAreaInsets();
-  const { tempoMin, vooHex, motivo, setMotivo } = useNovoVoo();
+  const { tempoMin, vooEscolhido, motivo, setMotivo } = useNovoVoo();
   const [folhaAberta, setFolhaAberta] = useState(false);
   const q = useVoosDisponiveis();
   const [largura, setLargura] = useState(348);
   // Data do dia em que o cartão foi impresso.
   const [hoje] = useState(() => dataCurta(Date.now()));
   const { solicitarEmbarque, folha } = useAvisoDoPrimeiroVoo(() => router.push('/voo/embarque'));
-  const voo = q.data?.voos.find((v) => v.hex === vooHex);
+  const voo = vooEscolhido && q.data?.voos.find((v) => mesmoVoo(v, vooEscolhido));
   const agora = q.data?.consultadoEm ?? 0;
 
   if (!voo) {

@@ -9,6 +9,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { EstadoDaLeitura } from '@/features/historico/EstadoDaLeitura';
 import { router, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -66,7 +67,8 @@ export function TelaEstatisticas() {
   const classe = useClasse();
   const plus = classe === 'primeira';
   const q = useVoosEncerrados();
-  const milhasBonus = useContagens().data?.milhasBonus ?? 0;
+  const contagens = useContagens();
+  const milhasBonus = contagens.data?.milhasBonus ?? 0;
   const { agora, ativo } = useRelogio(60_000);
   const [periodo, setPeriodo] = useState<Periodo>('semana');
 
@@ -89,7 +91,11 @@ export function TelaEstatisticas() {
   const mundo = useMemo(() => (plus ? peloMundo(voos, periodo, agora) : EXEMPLO_MUNDO), [plus, voos, periodo, agora]);
   const milhas = useMemo(() => (plus ? milhasDoPeriodo(voos, periodo, agora, milhasBonus) : EXEMPLO_MILHAS), [plus, voos, periodo, agora, milhasBonus]);
   const maiorFaixa = Math.max(1, ...horario.faixas);
-  const vazio = q.isSuccess && voos.length === 0;
+  const vazio = voos.length === 0;
+
+  if (q.data === undefined || contagens.data === undefined) {
+    return <EstadoDaLeitura titulo={t('estatisticas.titulo')} consultas={[q, contagens]} />;
+  }
 
   if (vazio) {
     return (

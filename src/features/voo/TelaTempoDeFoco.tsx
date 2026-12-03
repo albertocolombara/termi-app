@@ -36,7 +36,7 @@ export function TelaTempoDeFoco() {
   const semPouso = historico.data?.every((v) => v.resultado !== 'pousou') === true;
   const fluxoDoPrimeiroVoo = !avisoVisto || semPouso || testarOnboarding;
   const { solicitarEmbarque, folha } = useAvisoDoPrimeiroVoo((voo) => {
-    setVoo(voo.hex);
+    setVoo(voo);
     router.push('/voo/embarque?rapido=1');
   });
   const [seletor, setSeletor] = useState(false);

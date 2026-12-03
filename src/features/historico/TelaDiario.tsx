@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
+import { EstadoDaLeitura } from '@/features/historico/EstadoDaLeitura';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,7 +34,11 @@ export function TelaDiario() {
   const taxaConcluidos = mes.voos > 0 ? Math.round((mes.concluidos / mes.voos) * 100) : 0;
   const filtrados = filtro ? voos.filter((v) => v.categoria === filtro) : voos;
   const grupos = voosPorDia(filtrados, agora);
-  const vazio = q.isSuccess && voos.length === 0;
+  const vazio = voos.length === 0;
+
+  if (q.data === undefined || contagens.data === undefined) {
+    return <EstadoDaLeitura titulo={t('diario.titulo')} consultas={[q, contagens]} />;
+  }
 
   if (vazio) {
     return (

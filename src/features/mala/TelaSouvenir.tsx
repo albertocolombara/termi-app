@@ -26,8 +26,8 @@ const dataLonga = (ms: number) =>
 
 export function TelaSouvenir({ souvenirId }: { souvenirId: string }) {
   const insets = useSafeAreaInsets();
-  const catalogo = useCatalogo();
   const compra = useSouvenirDaMala(souvenirId);
+  const catalogo = useCatalogo(compra.data ? new Set([souvenirId]) : undefined);
   const sessao = useSessaoEncerrada(compra.data?.sessaoId ?? undefined);
   const saldo = useContagens().data?.saldo ?? 0;
   const souvenir = catalogo.find((s) => s.id === souvenirId);

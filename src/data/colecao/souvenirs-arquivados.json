@@ -1,0 +1,76 @@
+{
+ "versao": 1,
+ "atualizadoEm": "2026-11-26T04:20:00.000Z",
+ "souvenirs": [
+  {
+   "id": "pais-pt",
+   "pais": "PT",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Portugal",
+   "nomeNativo": "Portugal",
+   "motivo": "Bonde",
+   "imagem2d": "colecao/medalhas/medalha-pt-v1.webp",
+   "modelo3d": "colecao/medalhas/medalha-pt-v1.glb",
+   "giro": "colecao/medalhas/medalha-pt-giro-v1.webp",
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-es",
+   "pais": "ES",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Espanha",
+   "nomeNativo": "España",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "giro": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-nl",
+   "pais": "NL",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Holanda",
+   "nomeNativo": "Nederland",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "giro": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-cl",
+   "pais": "CL",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Chile",
+   "nomeNativo": "Chile",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "giro": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-uy",
+   "pais": "UY",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Uruguai",
+   "nomeNativo": "Uruguay",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "giro": null,
+   "disponivelDesde": null
+  }
+ ]
+}

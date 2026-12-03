@@ -15,6 +15,13 @@ export type VooElegivel = { voo: Voo; minutosAtePouso: number; diferencaMin: num
 
 export const minutosAtePouso = (voo: Voo, agora: number) => Math.round((voo.pousoPrevistoEm - agora) / 60_000);
 
+/** Um avião pode fazer outra rota com o mesmo transponder. */
+export function mesmoVoo(a: Voo, b: Voo): boolean {
+  return a.hex === b.hex && a.callsign === b.callsign &&
+    a.origem.lat === b.origem.lat && a.origem.lon === b.origem.lon &&
+    a.destino.lat === b.destino.lat && a.destino.lon === b.destino.lon;
+}
+
 export function voosElegiveis(voos: Voo[], tempoEscolhidoMin: number, agora: number, classe: Classe): VooElegivel[] {
   const vistos = new Set<string>();
   return voos

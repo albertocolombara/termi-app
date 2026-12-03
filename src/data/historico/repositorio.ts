@@ -2,7 +2,7 @@
  * Leituras do histórico no SQLite: voos encerrados, saldo e contagens do menu lateral.
  * Só leitura; as escritas ficam em `data/sessoes/repositorio.ts`.
  */
-import { pausasDaLinha } from '@/data/sessoes/repositorio';
+import { distanciaDaSessao, pausasDaLinha } from '@/data/sessoes/repositorio';
 import type { VooComServico } from '@/domain/historico/estatisticas';
 import type { Categoria } from '@/domain/sessao/motivo';
 import type { Voo } from '@/domain/voos/tipos';
@@ -30,6 +30,7 @@ type Linha = {
   intervalo_servico: string;
   pausas_json: string | null;
   tarefas: number | null;
+  dolares: number | null;
   tarefas_feitas: number | null;
 };
 
@@ -38,6 +39,8 @@ export async function voosEncerrados(db: BancoDeLeitura): Promise<VooComServico[
   const linhas = await db.getAllAsync<Linha>(
     `SELECT s.id, s.voo_json, s.tempo_escolhido_min, s.embarcou_em, s.encerrou_em, s.minutos_foco, s.milhas, s.milhas_voadas, s.multiplicador, s.resultado,
             s.intervalo_servico, s.pausas_json, m.categoria, m.foco,
+            CASE WHEN s.multiplicador IS NULL AND s.milhas_voadas IS NULL THEN
+              (SELECT SUM(valor) FROM lancamentos WHERE sessao_id = s.id AND tipo = 'credito_voo') END AS dolares,
             (SELECT COUNT(*) FROM tarefas t WHERE t.sessao_id = s.id AND t.texto <> '') AS tarefas,
             (SELECT COUNT(*) FROM tarefas t WHERE t.sessao_id = s.id AND t.texto <> '' AND t.feita = 1) AS tarefas_feitas
        FROM sessoes s LEFT JOIN motivos_da_viagem m ON m.sessao_id = s.id
@@ -61,7 +64,7 @@ function daLinha(l: Linha): VooComServico {
     minutosFoco: l.minutos_foco ?? 0,
     milhas: l.milhas ?? 0,
     // Voos antigos, de antes da coluna `milhas_voadas`, derivam a distância real do multiplicador.
-    milhasVoadas: l.milhas_voadas ?? Math.round((l.milhas ?? 0) / (l.multiplicador ?? 1)),
+    milhasVoadas: l.milhas_voadas ?? distanciaDaSessao(l, voo).milhasVoadas,
     resultado: l.resultado === 'pousou_antes' ? 'pousou_antes' : 'pousou',
     categoria: (l.categoria as Categoria | null) ?? null,
     foco: l.foco ?? '',

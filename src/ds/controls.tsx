@@ -1,21 +1,27 @@
 /** Controles de seleção e entrada (Figma: seção 07 · Seleção e entrada). */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   PanResponder,
+  Platform,
   Pressable,
   StyleSheet,
   TextInput,
+  UIManager,
   View,
   type LayoutChangeEvent,
   type StyleProp,
   type TextInputProps,
   type ViewStyle,
+  type ViewProps,
 } from 'react-native';
 import Animated, { cubicBezier, interpolate, interpolateColor, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
+import NativeSlider from '@react-native-community/slider';
+import { t } from '@/i18n';
 import { haptic } from './haptics';
 import { Icon, type IconName } from './Icon';
-import { motion, timing, useStateProgress } from './motion';
+import { motion, useStateProgress } from './motion';
 import { Text } from './Text';
 import { color as C, hitSlop, radius, space, typography } from './tokens';
 
@@ -354,8 +360,26 @@ export type SliderProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Slider({ label, value, onChange, format = (v) => `${Math.round(v * 100)}%`, muted, style }: SliderProps) {
+export function Slider({ label, value, onChange, format, muted, style }: SliderProps) {
   const [width, setWidth] = useState(0);
+  const [leitorAtivo, setLeitorAtivo] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    let aceitarConsultaInicial = true;
+    const inscricao = AccessibilityInfo.addEventListener('screenReaderChanged', (ativo) => {
+      aceitarConsultaInicial = false;
+      setLeitorAtivo(ativo);
+    });
+    AccessibilityInfo.isScreenReaderEnabled().then((ativo) => {
+      if (aceitarConsultaInicial) setLeitorAtivo(ativo);
+    });
+    return () => {
+      aceitarConsultaInicial = false;
+      inscricao.remove();
+    };
+  }, []);
+  const trilhoNativo = leitorAtivo && UIManager.hasViewManagerConfig('RNCSlider');
+  const mostrarBotoes = Platform.OS !== 'android' || leitorAtivo;
 
   // Recriado quando a largura ou o callback mudam; o sistema de toque usa sempre os handlers atuais.
   const pan = useMemo(() => {
@@ -374,31 +398,84 @@ export function Slider({ label, value, onChange, format = (v) => `${Math.round(v
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const v = Math.min(1, Math.max(0, value));
   const preenchido = width * v;
+  const percentual = Math.round(v * 100);
+  const valorExibido = format ? format(v) : `${percentual}%`;
+  const ajustar = (passo: number) => onChange?.(Math.max(0, Math.min(100, percentual + passo)) / 100);
+  const botao = (aumentar: boolean) => {
+    const desativado = !onChange || (aumentar ? v === 1 : v === 0);
+    return (
+      <Pressable
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={t(aumentar ? 'comum.aumentarControle' : 'comum.diminuirControle', { controle: label ?? t('sons.volume') })}
+        accessibilityValue={{ text: valorExibido }}
+        accessibilityState={{ disabled: desativado }}
+        disabled={desativado}
+        onPress={() => ajustar(aumentar ? 5 : -5)}
+        style={styles.sliderStep}
+      >
+        <Text variant="Body/Large Medium 16" tone={desativado ? 'muted' : 'primary'}>{aumentar ? '+' : '−'}</Text>
+      </Pressable>
+    );
+  };
+
+  const gestosDoTrilho: ViewProps = trilhoNativo ? { importantForAccessibility: 'no' } : {
+    accessible: true,
+    focusable: true,
+    accessibilityRole: 'adjustable',
+    accessibilityLabel: label,
+    accessibilityHint: t('comum.gestoDoSlider'),
+    accessibilityValue: format
+      ? { min: 0, max: 100, now: percentual, text: valorExibido }
+      : { min: 0, max: 100, now: percentual },
+    accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
+    onAccessibilityAction: ({ nativeEvent: { actionName } }) => {
+      if (actionName === 'increment') ajustar(5);
+      if (actionName === 'decrement') ajustar(-5);
+    },
+    ...pan.panHandlers,
+  };
 
   return (
     <View style={[styles.slider, style]}>
       {label ? (
-        <Text variant="Caption/Regular 12" tone="tertiary">
-          {label}
-        </Text>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text variant="Caption/Regular 12" tone="tertiary">{label}</Text>
+        </View>
       ) : null}
-      <View
-        onLayout={onLayout}
-        style={styles.sliderHit}
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel={label}
-        accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
-        {...pan.panHandlers}
-      >
-        <View pointerEvents="none" style={[styles.fill, (muted || v === 0) && styles.fillMuted, { width: preenchido }]}>
-          {preenchido >= 18 ? <View style={[styles.thumb, (muted || v === 0) && styles.thumbMuted]} /> : null}
+      <View style={styles.sliderRow}>
+        {mostrarBotoes && botao(false)}
+        <View
+          onLayout={onLayout}
+          style={styles.sliderHit}
+          {...gestosDoTrilho}
+        >
+          <View pointerEvents="none" style={[styles.fill, (muted || v === 0) && styles.fillMuted, { width: preenchido }]}>
+            {preenchido >= 18 ? <View style={[styles.thumb, (muted || v === 0) && styles.thumbMuted]} /> : null}
+          </View>
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.sliderPct}>
+            <Text variant="Caption/Medium 12" tone={muted || v === 0 ? 'tertiary' : 'primary'}>
+              {valorExibido}
+            </Text>
+          </View>
+          {trilhoNativo ? (
+            <NativeSlider
+              accessibilityLabel={label}
+              accessibilityHint={t('comum.gestoDoSlider')}
+              disabled={!onChange}
+              minimumValue={0}
+              maximumValue={100}
+              value={percentual}
+              step={1}
+              onValueChange={(novo) => onChange?.(novo / 100)}
+              minimumTrackTintColor="transparent"
+              maximumTrackTintColor="transparent"
+              thumbTintColor="transparent"
+              style={StyleSheet.absoluteFill}
+            />
+          ) : null}
         </View>
-        <View pointerEvents="none" style={styles.sliderPct}>
-          <Text variant="Caption/Medium 12" tone={muted || v === 0 ? 'tertiary' : 'primary'}>
-            {format(v)}
-          </Text>
-        </View>
+        {mostrarBotoes && botao(true)}
       </View>
     </View>
   );
@@ -507,8 +584,11 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
   texts: { flex: 1, gap: space[2] },
   slider: { gap: space[8] },
+  sliderRow: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
+  sliderStep: { width: 48, height: 48, borderRadius: radius.cta, backgroundColor: C.surface.card, alignItems: 'center', justifyContent: 'center' },
   sliderHit: {
-    height: 42,
+    flex: 1,
+    height: 48,
     borderRadius: radius.cta,
     backgroundColor: C.surface.card,
     overflow: 'hidden',

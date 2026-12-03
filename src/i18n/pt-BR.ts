@@ -289,6 +289,7 @@ export const ptBR = {
     botaoEmVoo: 'Motivo da viagem',
   },
   embarque: {
+    erroGravacao: 'Não foi possível abrir o voo salvo neste aparelho. Tente de novo.',
     titulo: 'Embarcando',
     subtitulo: 'O Termi está procurando seu assento…',
     rotaAcessivel: 'De {origem} para {destino}',
@@ -727,6 +728,8 @@ export const ptBR = {
     rodapeVitalicio: 'Sua compra única fica vinculada à sua conta do Google Play e não expira. Todos os recursos do Plus ficam liberados para sempre.',
   },
   diario: {
+    carregando: 'Carregando histórico…',
+    erroLeitura: 'Não foi possível carregar seu histórico.',
     titulo: 'Diário de bordo',
     rotuloCurto: 'Diário',
     todos: 'Todos',
@@ -1129,6 +1132,10 @@ export const ptBR = {
     nomade: { nome: 'Nômade', nomeCurto: 'Nômade', material: 'Diamante', materialDetalhe: 'Diamante lapidação brilhante' },
   },
   comum: {
+    aumentarControle: 'Aumentar {controle}',
+    gestoDoSlider: 'Deslize para cima para aumentar ou para baixo para diminuir.',
+    diminuirControle: 'Diminuir {controle}',
+    erroAbrirLink: 'Não foi possível abrir o link neste aparelho.',
     voltar: 'Voltar',
     /** Seta de voltar da barra do topo: o título é o nome da tela atual. */
     voltarDaTela: '{tela}. Voltar',

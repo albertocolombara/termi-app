@@ -16,6 +16,9 @@ import { catalogoParaJson, lerCatalogo, mesclarCatalogos, souvenirsDisponiveis, 
 export type { Souvenir } from '@/domain/colecao/catalogo';
 
 const EMBUTIDO = lerCatalogo(require('./catalogo-embutido.json'))!;
+const ARQUIVADOS = lerCatalogo(require('./souvenirs-arquivados.json'))!;
+const idsArquivados = new Set(ARQUIVADOS.souvenirs.map((s) => s.id));
+export const souvenirArquivado = (id: string) => idsArquivados.has(id);
 const CHAVE = 'colecao.catalogo';
 
 function guardado(): Catalogo | null {
@@ -45,7 +48,7 @@ export async function buscarCatalogo(base: string, sinal?: AbortSignal): Promise
 }
 
 /** Souvenirs da coleção disponíveis agora, na ordem do catálogo. Funciona sem internet. */
-export function useCatalogo(): Souvenir[] {
+export function useCatalogo(adquiridos?: ReadonlySet<string>): Souvenir[] {
   // Hora de abertura da tela: um lançamento agendado aparece na próxima vez que a tela abrir.
   const [agora] = useState(() => Date.now());
   const [doAparelho] = useState(guardado);
@@ -56,7 +59,8 @@ export function useCatalogo(): Souvenir[] {
     gcTime: Infinity,
     retry: 1,
   }).data;
-  return souvenirsDisponiveis(mesclarCatalogos(EMBUTIDO, doAparelho, remoto), agora);
+  const conhecidos = mesclarCatalogos(EMBUTIDO, ARQUIVADOS, doAparelho, remoto);
+  return souvenirsDisponiveis(conhecidos, agora).filter((s) => !souvenirArquivado(s.id) || adquiridos?.has(s.id));
 }
 
 /** Só para quem não é componente (ex.: testes): a cópia embutida. */

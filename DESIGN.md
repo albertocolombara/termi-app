@@ -270,8 +270,7 @@ O view model "Termi" controla `pensando`, `novoVoo`, `esteira`, `embarcou`, `olh
 
 Telas no Figma: "Estados do voo · v2" (E1–E8 e E5b) e "Erros e estados vazios · v2". Atualizadas em 20/11/2026 para a regra do tempo do usuário (PRD RN-09):
 
-- **E5 · Em espera:** "Seu tempo de foco acabou"; pouso completo garantido; "Pousar agora" (principal) e "Continuar até o pouso" (secundário), com a linha "os minutos a mais também contam".
-- **E5b · Continuando até o pouso:** tela em voo com aviso de tempo extra, "~N min" no topo, "Tempo extra +N min" no rodapé e "Pousar agora" no lugar de "Pousar antes".
+- **E5 e E5b:** propostas arquivadas em 29/11/2026. A cabine segue diretamente para o comprovante de pouso no fim do tempo escolhido.
 - **E8 · Em solo:** aviso "O avião pousou em [cidade]", "Foco termina em N min", altitude 0 m e "Em solo em [IATA]"; "Pousar antes" continua, porque o tempo do usuário não acabou.
 - **Janela com o avião no solo (taxiando ou no portão):** render ainda não existe **[Pendente]** (Blender).
 
