@@ -28,7 +28,10 @@ async function montar(passagem: Passagem, blocos: BlocoDeNuvem[]): Promise<SkIma
   const ims = await Promise.all(blocos.map((b) => imagem(passagem, b)));
   if (ims.every((i) => !i)) return null;
   const surface = Skia.Surface.Make(2 * PX, 2 * PX);
-  if (!surface) return null;
+  if (!surface) {
+    ims.forEach(liberar);
+    return null;
+  }
   const canvas = surface.getCanvas();
   const paint = Skia.Paint();
   canvas.clear(Skia.Color('black'));
@@ -53,7 +56,7 @@ async function montar(passagem: Passagem, blocos: BlocoDeNuvem[]): Promise<SkIma
  */
 export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
   let chave = '';
-  let pronto = false;
+  let estado: 'carregando' | 'pronto' | 'falhou' = 'falhou';
   let tentarApos = 0;
   let pendente = 0;
   let atuais: (SkImage | null)[] = [];
@@ -66,12 +69,13 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
       const m = mosaicoDeNuvens({ lat: la, lon: lo });
       const k = `${m.oeste}/${m.norte}`;
       // Mesmo mosaico: nada a fazer, ou espera 1 min antes de tentar de novo (sem rede).
-      if (k === chave && (pronto || Date.now() < tentarApos)) return;
+      if (k === chave && (estado !== 'falhou' || Date.now() < tentarApos)) return;
       chave = k;
-      pronto = false;
+      estado = 'carregando';
       const meu = ++pendente;
       const falhou = () => {
         if (encerrado || meu !== pendente) return;
+        estado = 'falhou';
         tentarApos = Date.now() + 60_000;
         if (!versaoDasNuvens()) versao = atualizarVersaoDasNuvens();
       };
@@ -84,7 +88,7 @@ export function makeAtlasDeNuvens(onChange: (s: NuvensState) => void) {
             return;
           }
           if (!dia && !noite) return falhou();
-          pronto = true;
+          estado = 'pronto';
           atuais.forEach((im) => liberarDepois(im));
           atuais = [dia, noite];
           onChange({ dia: dia ?? noite, noite: noite ?? dia, b: [m.oeste, m.norte, m.lado] });
