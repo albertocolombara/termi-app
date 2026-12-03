@@ -87,7 +87,7 @@ half4 atlImp(float2 g) {
 
 float3 grade(float3 c) { float l = dot(c, float3(0.3, 0.59, 0.11)); return mix(float3(l), c, 0.88) * 1.12 + 0.008; }
 
-float3 ground(float2 g, out float3 night) {
+float3 ground(float2 g, float kmPorPixel, out float3 night) {
   float2 tb = float2((g.x + 18.0) / 36.0, (63.0 - g.y) / 31.5);
   float2 td = float2((g.x + 4.5) / 11.25, (54.0 - g.y) / 13.5);
   float3 c = float3(0.015, 0.03, 0.06); night = float3(0.0);
@@ -104,17 +104,21 @@ float3 ground(float2 g, out float3 night) {
   // por cima, pontos de luz na escala de quadras. Antes a luz virava um liga/desliga de cor fixa
   // e as metrópoles saturavam em manchas lisas.
   // Imagens-base da Europa (protótipo): a luz delas vira cor, como antes.
-  night = float3(1.0, 0.72, 0.35) * smoothstep(0.25, 0.85, max(max(night.r, night.g), night.b));
+  float baseLight = smoothstep(0.12, 0.94, dot(night, float3(0.45, 0.5, 0.05)));
+  night = mix(float3(1.0, 0.55, 0.20), float3(1.0, 0.85, 0.60), baseLight) * baseLight;
   half4 im = atlImp(g);
   float built = float(im.r);
   float rad = float(im.g);
   // Ruído em km dentro do grau (fract): com graus × milhares o float perde precisão no aparelho.
   float2 q = fract(g) * float2(111.2 * cos(radians(g.y)), 111.2);
   float pts = smoothstep(0.58, 0.92, vn(q * 24.0) * 0.55 + vn(q * 65.0 + 3.1) * 0.6);
-  float intens = 0.06 + 0.94 * pow(rad, 1.7);
-  float lz = built * intens * (0.12 + 0.7 * pts * sqrt(built));
-  float3 tint = mix(float3(1.0, 0.5, 0.16), float3(1.0, 0.82, 0.58), smoothstep(0.3, 1.2, lz));
-  night = mix(night, max(night * 0.4, tint * lz), float(im.a) * clamp(built * 6.0, 0.0, 1.0));
+  // Ao longe, várias quadras cabem em um pixel. Use a luz média para evitar cintilação.
+  pts = mix(pts, 0.30, smoothstep(0.03, 0.12, kmPorPixel));
+  float intens = 0.05 + 0.95 * rad;
+  float lz = built * intens * (0.37 + 0.85 * pts * sqrt(built));
+  float3 tint = mix(float3(1.0, 0.52, 0.19), float3(1.0, 0.86, 0.59), smoothstep(0.18, 0.88, lz));
+  // Um pixel escuro no mosaico válido também é informação: ali pode haver um rio ou parque.
+  night = mix(night * 0.60, tint * lz, float(im.a));
   return c;
 }
 
@@ -156,7 +160,11 @@ half4 main(float2 fc) {
   float day = smoothstep(-0.12, 0.12, sunD.z);
   float warm = exp(-abs(sunD.z - 0.03) * 14.0) * smoothstep(-0.14, -0.02, sunD.z);
   float3 col = skyCol(d, day, warm);
-  if (day < 0.6) { float3 s = floor(d * 420.0); col += float3(step(0.9975, h21(s.xy + s.z * 7.1))) * (1.0 - day / 0.6) * smoothstep(-0.02, 0.15, d.z); }
+  if (day < 0.6) {
+    float3 s = floor(d * 420.0);
+    float star = smoothstep(0.9975, 1.0, h21(s.xy + s.z * 7.1));
+    col += float3(0.39, 0.41, 0.45) * star * (1.0 - day / 0.6) * smoothstep(-0.02, 0.15, d.z);
+  }
   col = mix(col, float3(1.0, 0.97, 0.88) * (1.0 + warm), smoothstep(0.9994, 0.9997, dot(d, sunD)) * step(-0.06, sunD.z));
   float3 hor = mix(float3(0.05, 0.07, 0.15), float3(0.68, 0.8, 0.93), day) + float3(1.0, 0.42, 0.12) * warm * 0.5;
   float3 oo = float3(0.0, 0.0, R + H);
@@ -164,14 +172,18 @@ half4 main(float2 fc) {
   float tg = 1e9;
   if (disc > 0.0 && -b - sqrt(disc) > 0.0) {
     float t = -b - sqrt(disc); tg = t; float3 p = oo + d * t; float2 g = ll(p.xy);
-    float3 nl; float3 gc = ground(g, nl);
+    float kmPorPixel = (2.0 * k / res.y) * t / sqrt(max(-d.z, 0.05));
+    float3 nl; float3 gc = ground(g, kmPorPixel, nl);
     float lit = clamp(sunD.z * 1.6 + 0.15, 0.0, 1.0);
     float2 sh = p.xy + sunD.xy / max(sunD.z, 0.15) * (-3.0);
     float cs = hq > 0.5 ? cloudAt(ll(sh), sh + F.xy * drift) : 0.0;
-    gc = gc * (0.16 + 1.15 * lit * (1.0 - 0.55 * cs)) * day + gc * 0.03;
-    gc += nl * (1.0 - day) * 1.5;
+    float albedo = dot(gc, float3(0.30, 0.59, 0.11));
+    float3 ambient = float3(0.09, 0.12, 0.17) * sqrt(max(albedo, 0.0));
+    gc = gc * (0.19 + 1.15 * lit * (1.0 - 0.55 * cs)) * day + ambient * (1.0 - day);
     gc = mix(gc, float3(0.42, 0.52, 0.68) * (lit * day + 0.02), 0.14 * day);
     col = mix(gc, hor * 0.92, 1.0 - exp(-t / 75.0));
+    float3 city = 1.66 * nl / (1.0 + 0.68 * nl.r);
+    col += city * (1.0 - day) * exp(-t / 130.0);
   }
   // Camada de nuvens numa altitude fixa: em cruzeiro fica abaixo do avião; na descida o avião a
   // atravessa e as nuvens passam a ficar por cima (vistas por baixo, mais escuras).
@@ -183,7 +195,7 @@ half4 main(float2 fc) {
     float2 cp = d.xy * tc2; float2 cg = ll(cp); float a = cloudAt(cg, cp + F.xy * drift);
     a *= smoothstep(0.05, 0.6, abs(hc)); // sem "parede branca" no instante em que cruza a camada
     float lt = hq > 0.5 ? cloudAt(ll(cp + sunD.xy * 2.5), cp + sunD.xy * 2.5 + F.xy * drift) : 0.3;
-    float3 cc = mix(float3(0.07, 0.08, 0.12), float3(0.97, 0.97, 0.96), day) * (1.0 - 0.35 * lt * day) + float3(1.0, 0.5, 0.2) * warm * 0.55;
+    float3 cc = mix(float3(0.115, 0.145, 0.205), float3(0.97, 0.97, 0.96), day) * (1.0 - 0.35 * lt) + float3(1.0, 0.5, 0.2) * warm * 0.55;
     if (hc < 0.0) cc *= 0.78;
     float far = 1.0 - exp(-tc2 / 170.0);
     col = mix(col, mix(cc, hor, far * 0.75), a * (1.0 - far * 0.45));
