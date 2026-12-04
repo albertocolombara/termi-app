@@ -34,13 +34,17 @@ async function montar(passagem: Passagem, blocos: BlocoDeNuvem[]): Promise<SkIma
   }
   const canvas = surface.getCanvas();
   const paint = Skia.Paint();
-  canvas.clear(Skia.Color('black'));
-  ims.forEach((im, k) => {
-    if (!im) return;
-    const dst = Skia.XYWHRect((k % 2) * PX, Math.floor(k / 2) * PX, PX, PX);
-    canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
-  });
-  surface.flush();
+  try {
+    canvas.clear(Skia.Color('black'));
+    ims.forEach((im, k) => {
+      if (!im) return;
+      const dst = Skia.XYWHRect((k % 2) * PX, Math.floor(k / 2) * PX, PX, PX);
+      canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+    });
+    surface.flush();
+  } finally {
+    (canvas as typeof canvas & { releaseMosaicSurface(): void }).releaseMosaicSurface();
+  }
   paint.dispose();
   ims.forEach(liberar);
   const snap = surface.makeImageSnapshot();

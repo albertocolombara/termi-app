@@ -147,13 +147,17 @@ export function makeAtlas(
         if (!surface) return falhou();
         const canvas = surface.getCanvas();
         const paint = Skia.Paint();
-        canvas.clear(Skia.Color('transparent'));
-        ims.forEach((im, i) => {
-          if (!im || im === PENDENTE) return;
-          const dst = Skia.XYWHRect((i % N) * cell, Math.floor(i / N) * cell, cell, cell);
-          canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
-        });
-        surface.flush();
+        try {
+          canvas.clear(Skia.Color('transparent'));
+          ims.forEach((im, i) => {
+            if (!im || im === PENDENTE) return;
+            const dst = Skia.XYWHRect((i % N) * cell, Math.floor(i / N) * cell, cell, cell);
+            canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+          });
+          surface.flush();
+        } finally {
+          (canvas as typeof canvas & { releaseMosaicSurface(): void }).releaseMosaicSurface();
+        }
         paint.dispose();
         const snap = surface.makeImageSnapshot();
         const imagem = snap.makeNonTextureImage() ?? snap;
