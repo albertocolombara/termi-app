@@ -1,3 +1,4 @@
+import { File, Paths } from 'expo-file-system';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, PixelRatio, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
@@ -154,6 +155,19 @@ export function Janela({
     [near.image, mid.image, imp.image],
   );
 
+  const atuaisQA = useRef<SkShader[]>([]);
+  useEffect(() => {
+    atuaisQA.current = [...Object.values(atlasShaders), ...Object.values(nuvensShaders)];
+  }, [atlasShaders, nuvensShaders]);
+  useEffect(() => () => {
+    if (new File(Paths.cache, 'qa-liberar-shaders').exists) {
+      const shaders = [...new Set(atuaisQA.current)].filter(s => s !== EMPTY);
+      setTimeout(() => {
+        for (const shader of shaders) shader.dispose();
+        console.warn('M35HEAP shaders descartados', shaders.length);
+      }, 15000);
+    }
+  }, []);
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
