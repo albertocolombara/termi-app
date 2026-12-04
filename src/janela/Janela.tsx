@@ -20,7 +20,7 @@ import {
   vec,
 } from '@shopify/react-native-skia';
 import { Easing, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { ATLAS_PX, SKSL, uniformArray } from './shader';
 import { makeAtlas, AtlasState } from './tiles';
 import { makeAtlasDeNuvens, type NuvensState } from './nuvens';
@@ -148,11 +148,13 @@ export function Janela({
     },
     [],
   );
-  const nuvensShaders = useMemo(() => ({ dia: texShader(nuvens.dia), noite: texShader(nuvens.noite) }), [nuvens.dia, nuvens.noite]);
-  const atlasShaders = useMemo(
-    () => ({ near: texShader(near.image), mid: texShader(mid.image), imp: texShader(imp.image) }),
-    [near.image, mid.image, imp.image],
-  );
+  const dia = useMemo(() => texShader(nuvens.dia), [nuvens.dia]);
+  const noiteNuvens = useMemo(() => texShader(nuvens.noite), [nuvens.noite]);
+  const perto = useMemo(() => texShader(near.image), [near.image]);
+  const medio = useMemo(() => texShader(mid.image), [mid.image]);
+  const detalhe = useMemo(() => texShader(imp.image), [imp.image]);
+  const mosaicos = useMemo(() => [dia, noiteNuvens, perto, medio, detalhe], [dia, noiteNuvens, perto, medio, detalhe]);
+  const mosaicosEmUso = useRef<SkShader[]>([]);
 
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
@@ -254,7 +256,7 @@ export function Janela({
   const noite = pesoDaPassagemNoturna(lo, time);
   const H = Math.min(13, Math.max(2.5, altitudeKm ?? 10.5));
   // Mesma ordem dos "uniform shader" no SKSL.
-  const filhos = [base.bD, base.bN, base.dN, nuvensShaders.dia, nuvensShaders.noite, atlasShaders.near, atlasShaders.mid, atlasShaders.imp];
+  const filhos = [base.bD, base.bN, base.dN, ...mosaicos];
 
   // Objetos nativos dos quadros anteriores. Cada quadro cria um shader e um "picture" novos; sem
   // liberar, eles só saíam quando o coletor da thread de interface rodasse, o que quase não
@@ -310,6 +312,31 @@ export function Janela({
     antigos.value = fila.slice(sobra);
     return quadro;
   });
+
+  useEffect(() => {
+    mosaicosEmUso.current = mosaicos;
+    return () => {
+      mosaicosEmUso.current = [];
+      // O efeito do próximo quadro registra seus shaders antes de liberar os substituídos.
+      queueMicrotask(() => {
+        const descartados = mosaicos.filter((shader) => shader !== EMPTY && !mosaicosEmUso.current.includes(shader));
+        if (!descartados.length) return;
+        scheduleOnUI(() => {
+          'worklet';
+          for (const shader of descartados) shader.dispose();
+        });
+      });
+    };
+  }, [mosaicos]);
+
+  useEffect(() => () => {
+    scheduleOnUI(() => {
+      'worklet';
+      const fila = antigos.get();
+      antigos.set([]);
+      for (const objeto of fila) objeto.dispose();
+    });
+  }, [antigos]);
 
   // Beacon vermelho da fuselagem: pulso lento a cada 3,6 s, só ao entardecer e à noite.
   // Anda com o mesmo relógio da paisagem, na thread de interface.

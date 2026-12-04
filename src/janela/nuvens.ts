@@ -1,7 +1,7 @@
 import { Skia, type SkImage } from '@shopify/react-native-skia';
 
 import { arquivoDaNuvem, atualizarVersaoDasNuvens, versaoDasNuvens } from '@/data/nuvens/nuvens';
-import { liberar, liberarDepois } from './tiles';
+import { liberar, liberarCanvasDoMosaico, liberarDepois } from './tiles';
 import { mosaicoDeNuvens, PASSAGENS, type BlocoDeNuvem, type Passagem } from '@/domain/janela/nuvens';
 
 export type NuvensState = { dia: SkImage | null; noite: SkImage | null; b: [number, number, number] };
@@ -34,20 +34,27 @@ async function montar(passagem: Passagem, blocos: BlocoDeNuvem[]): Promise<SkIma
   }
   const canvas = surface.getCanvas();
   const paint = Skia.Paint();
-  canvas.clear(Skia.Color('black'));
-  ims.forEach((im, k) => {
-    if (!im) return;
-    const dst = Skia.XYWHRect((k % 2) * PX, Math.floor(k / 2) * PX, PX, PX);
-    canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
-  });
-  surface.flush();
-  paint.dispose();
-  ims.forEach(liberar);
-  const snap = surface.makeImageSnapshot();
-  const final = snap.makeNonTextureImage() ?? snap;
-  if (final !== snap) liberar(snap);
-  surface.dispose();
-  return final;
+  try {
+    try {
+      canvas.clear(Skia.Color('black'));
+      ims.forEach((im, k) => {
+        if (!im) return;
+        const dst = Skia.XYWHRect((k % 2) * PX, Math.floor(k / 2) * PX, PX, PX);
+        canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+      });
+      surface.flush();
+    } finally {
+      liberarCanvasDoMosaico(canvas);
+      paint.dispose();
+      ims.forEach(liberar);
+    }
+    const snap = surface.makeImageSnapshot();
+    const final = snap.makeNonTextureImage() ?? snap;
+    if (final !== snap) liberar(snap);
+    return final;
+  } finally {
+    surface.dispose();
+  }
 }
 
 /**

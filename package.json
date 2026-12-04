@@ -8,7 +8,8 @@
     "android": "expo run:android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "postinstall": "node scripts/ajustar-skia.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.2",

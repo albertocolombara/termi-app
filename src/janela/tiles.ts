@@ -1,5 +1,5 @@
 import { File, Paths } from 'expo-file-system';
-import { Skia, SkImage } from '@shopify/react-native-skia';
+import { Skia, type SkCanvas, type SkImage } from '@shopify/react-native-skia';
 
 import { caminhoNoAparelho, type Camada } from '@/domain/voos/blocosDaRota';
 
@@ -15,6 +15,12 @@ const decodificar = (bytes: Uint8Array) => {
     data.dispose();
   }
 };
+
+// A superfície ainda pertence ao chamador até obter o snapshot e descartá-la.
+// Web e APKs de desenvolvimento anteriores à alteração nativa não expõem o método.
+export function liberarCanvasDoMosaico(canvas: SkCanvas) {
+  (canvas as SkCanvas & { releaseMosaicSurface?: () => void }).releaseMosaicSurface?.();
+}
 
 /**
  * Bloco baixado no embarque (data/blocos), em `cache/paisagem/{camada}/{linha}/{coluna}.webp`.
@@ -140,18 +146,26 @@ export function makeAtlas(
         if (!surface) return falhou();
         const canvas = surface.getCanvas();
         const paint = Skia.Paint();
-        canvas.clear(Skia.Color('transparent'));
-        ims.forEach((im, i) => {
-          if (!im || im === PENDENTE) return;
-          const dst = Skia.XYWHRect((i % N) * cell, Math.floor(i / N) * cell, cell, cell);
-          canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
-        });
-        surface.flush();
-        paint.dispose();
-        const snap = surface.makeImageSnapshot();
-        const imagem = snap.makeNonTextureImage() ?? snap;
-        if (imagem !== snap) liberar(snap);
-        surface.dispose();
+        let imagem: SkImage;
+        try {
+          try {
+            canvas.clear(Skia.Color('transparent'));
+            ims.forEach((im, i) => {
+              if (!im || im === PENDENTE) return;
+              const dst = Skia.XYWHRect((i % N) * cell, Math.floor(i / N) * cell, cell, cell);
+              canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+            });
+            surface.flush();
+          } finally {
+            liberarCanvasDoMosaico(canvas);
+            paint.dispose();
+          }
+          const snap = surface.makeImageSnapshot();
+          imagem = snap.makeNonTextureImage() ?? snap;
+          if (imagem !== snap) liberar(snap);
+        } finally {
+          surface.dispose();
+        }
         liberarDepois(atual);
         atual = imagem;
         onChange({ image: imagem, b: [c0 * deg - 180, 90 - r0 * deg, N * deg] });
