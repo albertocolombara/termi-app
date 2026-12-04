@@ -39,7 +39,7 @@ async function montar(passagem: Passagem, blocos: BlocoDeNuvem[]): Promise<SkIma
     ims.forEach((im, k) => {
       if (!im) return;
       const dst = Skia.XYWHRect((k % 2) * PX, Math.floor(k / 2) * PX, PX, PX);
-      canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+      (canvas.drawImageRect as (...args: [...Parameters<typeof canvas.drawImageRect>, string]) => void)(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint, false, 'nuvens-' + passagem);
     });
     surface.flush();
   } finally {

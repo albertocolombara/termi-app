@@ -55,6 +55,7 @@ jobs:
         run: |
           npm ci
           python3 qa-pixels.py
+          python3 qa-draw.py
           python3 - <<'PY'
           from pathlib import Path
           p = Path("node_modules/@shopify/react-native-skia/cpp/api/JsiSkCanvas.h")

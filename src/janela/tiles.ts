@@ -152,7 +152,7 @@ export function makeAtlas(
           ims.forEach((im, i) => {
             if (!im || im === PENDENTE) return;
             const dst = Skia.XYWHRect((i % N) * cell, Math.floor(i / N) * cell, cell, cell);
-            canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+            (canvas.drawImageRect as (...args: [...Parameters<typeof canvas.drawImageRect>, string]) => void)(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint, false, dir);
           });
           surface.flush();
         } finally {
