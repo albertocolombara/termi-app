@@ -52,7 +52,29 @@ jobs:
           free -h; df -h /
 
       - name: Instalar dependências
-        run: npm ci
+        run: |
+          npm ci
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("node_modules/@shopify/react-native-skia/cpp/api/JsiSkCanvas.h")
+          src = p.read_text()
+          old = "void setSurface(sk_sp<SkSurface> surface) { _surface = std::move(surface); }"
+          assert src.count(old) == 1
+          instrumented = """
+            void setSurface(sk_sp<SkSurface> surface) {
+              _surface = std::move(surface);
+              if (_surface) reportSurface("acquire");
+            }
+            ~JsiSkCanvas() {
+              if (_surface) reportSurface("release");
+            }
+            void reportSurface(const char* event) {
+              __android_log_print(ANDROID_LOG_INFO, "M35Canvas", "%s canvas=%p surface=%p w=%d h=%d unique=%d",
+                event, static_cast<void*>(this), static_cast<void*>(_surface.get()),
+                _surface->width(), _surface->height(), static_cast<int>(_surface->unique()));
+            }"""
+          p.write_text(src.replace("#include <memory>", "#include <memory>\n#include <android/log.h>").replace(old, instrumented))
+          PY
 
       - name: Gerar projeto Android
         run: |
