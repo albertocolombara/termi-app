@@ -1,4 +1,3 @@
-import { File, Paths } from 'expo-file-system';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, PixelRatio, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
@@ -53,6 +52,15 @@ const ease = (x: number) => {
   'worklet';
   return 0.5 - 0.5 * Math.cos(Math.PI * x);
 };
+
+function liberarShadersDosMosaicos(shaders: SkShader[]) {
+  if (!shaders.length) return;
+  scheduleOnUI(() => {
+    'worklet';
+    for (const shader of shaders) shader.dispose();
+    console.warn('M35HEAP shaders de mosaicos liberados', shaders.length);
+  });
+}
 
 function texShader(img: SkImage | null): SkShader {
   return img
@@ -149,25 +157,14 @@ export function Janela({
     },
     [],
   );
-  const nuvensShaders = useMemo(() => ({ dia: texShader(nuvens.dia), noite: texShader(nuvens.noite) }), [nuvens.dia, nuvens.noite]);
-  const atlasShaders = useMemo(
-    () => ({ near: texShader(near.image), mid: texShader(mid.image), imp: texShader(imp.image) }),
-    [near.image, mid.image, imp.image],
-  );
+  const dia = useMemo(() => texShader(nuvens.dia), [nuvens.dia]);
+  const noiteNuvens = useMemo(() => texShader(nuvens.noite), [nuvens.noite]);
+  const perto = useMemo(() => texShader(near.image), [near.image]);
+  const medio = useMemo(() => texShader(mid.image), [mid.image]);
+  const detalhe = useMemo(() => texShader(imp.image), [imp.image]);
+  const mosaicos = useMemo(() => [dia, noiteNuvens, perto, medio, detalhe], [dia, noiteNuvens, perto, medio, detalhe]);
+  const mosaicosEmUso = useRef<SkShader[]>([]);
 
-  const atuaisQA = useRef<SkShader[]>([]);
-  useEffect(() => {
-    atuaisQA.current = [...Object.values(atlasShaders), ...Object.values(nuvensShaders)];
-  }, [atlasShaders, nuvensShaders]);
-  useEffect(() => () => {
-    if (new File(Paths.cache, 'qa-liberar-shaders').exists) {
-      const shaders = [...new Set(atuaisQA.current)].filter(s => s !== EMPTY);
-      setTimeout(() => {
-        for (const shader of shaders) shader.dispose();
-        console.warn('M35HEAP shaders descartados', shaders.length);
-      }, 15000);
-    }
-  }, []);
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
@@ -268,7 +265,7 @@ export function Janela({
   const noite = pesoDaPassagemNoturna(lo, time);
   const H = Math.min(13, Math.max(2.5, altitudeKm ?? 10.5));
   // Mesma ordem dos "uniform shader" no SKSL.
-  const filhos = [base.bD, base.bN, base.dN, nuvensShaders.dia, nuvensShaders.noite, atlasShaders.near, atlasShaders.mid, atlasShaders.imp];
+  const filhos = [base.bD, base.bN, base.dN, ...mosaicos];
 
   // Objetos nativos dos quadros anteriores. Cada quadro cria um shader e um "picture" novos; sem
   // liberar, eles só saíam quando o coletor da thread de interface rodasse, o que quase não
@@ -332,6 +329,22 @@ export function Janela({
     filaQA.set(fila.length - sobra);
     return quadro;
   });
+
+  // O mapper novo já foi registrado. A fila da UI libera apenas os filhos que saíram.
+  useEffect(() => {
+
+    mosaicosEmUso.current = mosaicos;
+
+    return () => {
+      // Uma atualização instala o conjunto seguinte no mesmo commit. No desmonte,
+      // a referência continua vazia e podemos liberar todo o último conjunto.
+      mosaicosEmUso.current = [];
+      queueMicrotask(() => {
+        const atuais = mosaicosEmUso.current;
+        liberarShadersDosMosaicos(mosaicos.filter(s => s !== EMPTY && !atuais.includes(s)));
+      });
+    };
+  }, [mosaicos]);
 
   useEffect(() => () => {
     scheduleOnUI(() => {
