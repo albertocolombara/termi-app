@@ -44,7 +44,7 @@ export const en = {
     primeiroVooTitulo: 'Take your first flight',
     primeiroVooTexto: 'Every landing earns miles, a passport stamp, and travel cash for souvenirs.',
     dicaTitulo: 'Fill your globe',
-    dicaTexto: 'Every completed flight traces its route across the globe.',
+    dicaTexto: 'Complete a flight to mark your first destination on the globe.',
     avisosDesligadosTitulo: 'Landing alerts are off',
     avisosDesligadosTexto: "You won't be notified when your flight lands while the app is closed.",
     avisosAtrasadosTitulo: 'Alerts may be delayed',
@@ -84,6 +84,9 @@ export const en = {
     entendi: 'Got it',
   },
   globoDeRotas: {
+    visaoPousos: 'Airports where you landed. Tap one to see arrivals.',
+    umPouso: '1 landing',
+    pousos: '{n} landings',
     acessivel: 'Globe with {n} flown routes. Tap a route to view the flight.',
     acessivelUma: 'Globe with 1 flown route. Tap it to view the flight.',
     cidades: '{origem} → {destino}',

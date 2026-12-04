@@ -6,7 +6,7 @@
  * - último voo com "Repetir" (caminho rápido com o mesmo tempo de foco);
  * - marca do Plus no cabeçalho só na econômica (abre o paywall: RN-20); some para quem já é Plus.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
@@ -63,7 +63,7 @@ export function TelaInicio() {
   const lista = voos.data ?? [];
   const resumo = resumoDoDiario(lista);
   const milhasTotais = resumo.milhas + (contagens.data?.milhasBonus ?? 0);
-  const rotas = rotasVoadas(lista, true);
+  const rotas = useMemo(() => rotasVoadas(voos.data ?? []), [voos.data]);
   const hojeStats = estatisticas(lista, 'dia', agora);
   const avisoVisto = useOnboarding((s) => s.avisoDoPrimeiroVooVisto);
   const resgatar = useResgatarMetaDiaria();

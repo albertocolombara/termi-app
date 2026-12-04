@@ -34,7 +34,7 @@ export const ptBR = {
     primeiroVooTitulo: 'Faça seu primeiro voo',
     primeiroVooTexto: 'Cada pouso rende milhas, um carimbo no passaporte e dinheiro para souvenirs.',
     dicaTitulo: 'Preencha o globo',
-    dicaTexto: 'Cada pouso completo registra a rota no globo.',
+    dicaTexto: 'Complete um voo para marcar seu primeiro destino no globo.',
     avisosDesligadosTitulo: 'Avisos de pouso desligados',
     avisosDesligadosTexto: 'Você não fica sabendo quando o voo pousa com o app fechado.',
     avisosAtrasadosTitulo: 'Avisos podem atrasar',
@@ -74,6 +74,9 @@ export const ptBR = {
     entendi: 'Entendi',
   },
   globoDeRotas: {
+    visaoPousos: 'Aeroportos onde você pousou. Toque em um para ver as chegadas.',
+    umPouso: '1 pouso',
+    pousos: '{n} pousos',
     acessivel: 'Globo com {n} rotas voadas. Toque numa rota para ver o voo.',
     acessivelUma: 'Globo com 1 rota voada. Toque nela para ver o voo.',
     cidades: '{origem} → {destino}',
