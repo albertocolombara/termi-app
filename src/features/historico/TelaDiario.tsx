@@ -6,10 +6,12 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
+import { EstadoDaLeitura } from '@/features/historico/EstadoDaLeitura';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useContagens, useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
 import { estatisticas } from '@/domain/historico/estatisticas';
 import { resumoDoDiario, voosDoPeriodo, voosPorDia, type VooDoDiario } from '@/domain/historico/historico';
 import { CATEGORIAS, type Categoria } from '@/domain/sessao/motivo';
@@ -23,6 +25,7 @@ export function TelaDiario() {
   const insets = useSafeAreaInsets();
   const q = useVoosEncerrados();
   const contagens = useContagens();
+  const sessao = useSessaoEmAndamento();
   const { agora } = useRelogio(60_000);
   const [filtro, setFiltro] = useState<Categoria | null>(null);
 
@@ -33,9 +36,16 @@ export function TelaDiario() {
   const taxaConcluidos = mes.voos > 0 ? Math.round((mes.concluidos / mes.voos) * 100) : 0;
   const filtrados = filtro ? voos.filter((v) => v.categoria === filtro) : voos;
   const grupos = voosPorDia(filtrados, agora);
-  const vazio = q.isSuccess && voos.length === 0;
+  const vazio = voos.length === 0;
+
+  if (q.data === undefined || contagens.data === undefined) {
+    return <EstadoDaLeitura titulo={t('diario.titulo')} consultas={[q, contagens]} />;
+  }
 
   if (vazio) {
+    if (sessao.data === undefined) {
+      return <EstadoDaLeitura titulo={t('diario.titulo')} consultas={[sessao]} />;
+    }
     return (
       <View style={styles.tela}>
         <ScrollView
@@ -45,7 +55,10 @@ export function TelaDiario() {
             <TopBar title={t('diario.titulo')} onBack={() => router.back()} />
             <DiarioVazio carimbos={contagens.data?.carimbos ?? 0} />
           </View>
-          <Button label={t('diario.encontrarVoos')} onPress={() => router.push('/voo')} />
+          <Button
+            label={t(sessao.data ? 'inicio.vooEmAndamentoDescricao' : 'diario.encontrarVoos')}
+            onPress={() => router.push('/voo')}
+          />
         </ScrollView>
       </View>
     );

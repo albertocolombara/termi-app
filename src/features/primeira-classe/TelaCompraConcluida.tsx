@@ -25,18 +25,10 @@ import { Button, color, haptic, Plus, radius, screenGutter, space, Text } from '
 import { motion } from '@/ds/motion';
 import { concluirOnboarding } from '@/features/onboarding/concluirOnboarding';
 import { TermiAnimado } from '@/features/termi/TermiAnimado';
-import { locale, t } from '@/i18n';
+import { formatarDataCurta } from './formatarDataCurta';
+import { t } from '@/i18n';
 import { useAssinatura } from '@/services/compras';
 
-function formatarDataCurta(ms: number): string {
-  try {
-    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
-      .format(new Date(ms))
-      .replace(/\.(\s|$)/g, '$1');
-  } catch {
-    return new Date(ms).toLocaleDateString();
-  }
-}
 
 const TERMI_PRESS_TRANSITION = {
   transform: [{ scale: 1 }],
@@ -54,7 +46,6 @@ export function TelaCompraConcluida({
   origem?: 'onboarding';
 } = {}) {
   // Hora fixada na montagem: a regra de pureza do React não aceita Date.now() durante a renderização.
-  const [agora] = useState(() => Date.now());
   const insets = useSafeAreaInsets();
   const reduzir = useReducedMotion();
   const assinatura = useAssinatura(planoForcado);
@@ -73,14 +64,14 @@ export function TelaCompraConcluida({
     ? t('compraConcluida.acessoVitalicioTitulo')
     : mensal
       ? t('compraConcluida.planoMensalAtivo')
-      : t('compraConcluida.testeGratisAte', { data: formatarDataCurta(assinatura.fimDoTesteEm ?? agora) });
+      : t('compraConcluida.testeGratisAte', { data: formatarDataCurta(assinatura.fimDoTesteEm) });
 
   const resumoTexto = vitalicio
     ? t('compraConcluida.avisoVitalicio', { preco })
     : mensal
-      ? t('compraConcluida.avisoMensal', { data: formatarDataCurta(assinatura.proximaCobrancaEm ?? agora), preco })
+      ? t('compraConcluida.avisoMensal', { data: formatarDataCurta(assinatura.proximaCobrancaEm), preco })
       : t('compraConcluida.avisoAnual', {
-          data: formatarDataCurta(assinatura.lembreteEm ?? agora),
+          data: formatarDataCurta(assinatura.lembreteEm),
           aviso: AVISO_ANTES_DA_COBRANCA_DIAS,
           preco,
         });

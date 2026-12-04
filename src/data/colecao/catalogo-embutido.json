@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-11-26T04:20:00.000Z",
+ "atualizadoEm": "2026-12-02T00:00:00.000Z",
  "souvenirs": [
   {
    "id": "pais-jp",
@@ -14,34 +14,6 @@
    "imagem2d": "colecao/medalhas/medalha-jp-v2.webp",
    "modelo3d": "colecao/medalhas/medalha-jp-v2.glb",
    "giro": "colecao/medalhas/medalha-jp-giro-v1.webp",
-   "disponivelDesde": null
-  },
-  {
-   "id": "pais-pt",
-   "pais": "PT",
-   "tipo": "pais",
-   "metal": "niquel",
-   "preco": 200,
-   "nome": "Portugal",
-   "nomeNativo": "Portugal",
-   "motivo": "Bonde",
-   "imagem2d": "colecao/medalhas/medalha-pt-v1.webp",
-   "modelo3d": "colecao/medalhas/medalha-pt-v1.glb",
-   "giro": "colecao/medalhas/medalha-pt-giro-v1.webp",
-   "disponivelDesde": null
-  },
-  {
-   "id": "pais-es",
-   "pais": "ES",
-   "tipo": "pais",
-   "metal": "niquel",
-   "preco": 200,
-   "nome": "Espanha",
-   "nomeNativo": "España",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
-   "giro": null,
    "disponivelDesde": null
   },
   {
@@ -87,20 +59,6 @@
    "disponivelDesde": null
   },
   {
-   "id": "pais-nl",
-   "pais": "NL",
-   "tipo": "pais",
-   "metal": "niquel",
-   "preco": 200,
-   "nome": "Holanda",
-   "nomeNativo": "Nederland",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
-   "giro": null,
-   "disponivelDesde": null
-  },
-  {
    "id": "pais-us",
    "pais": "US",
    "tipo": "pais",
@@ -122,34 +80,6 @@
    "preco": 200,
    "nome": "Argentina",
    "nomeNativo": "Argentina",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
-   "giro": null,
-   "disponivelDesde": null
-  },
-  {
-   "id": "pais-cl",
-   "pais": "CL",
-   "tipo": "pais",
-   "metal": "niquel",
-   "preco": 200,
-   "nome": "Chile",
-   "nomeNativo": "Chile",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
-   "giro": null,
-   "disponivelDesde": null
-  },
-  {
-   "id": "pais-uy",
-   "pais": "UY",
-   "tipo": "pais",
-   "metal": "niquel",
-   "preco": 200,
-   "nome": "Uruguai",
-   "nomeNativo": "Uruguay",
    "motivo": null,
    "imagem2d": null,
    "modelo3d": null,
@@ -182,6 +112,84 @@
    "imagem2d": "colecao/medalhas/medalha-gb-v1.webp",
    "modelo3d": "colecao/medalhas/medalha-gb-v1.glb",
    "giro": "colecao/medalhas/medalha-gb-giro-v1.webp",
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-ca",
+   "pais": "CA",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Canadá",
+   "nomeNativo": "Canada",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-cn",
+   "pais": "CN",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "China",
+   "nomeNativo": "中国",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-ae",
+   "pais": "AE",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Emirados Árabes Unidos",
+   "nomeNativo": "الإمارات العربية المتحدة",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-eg",
+   "pais": "EG",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Egito",
+   "nomeNativo": "مصر",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-za",
+   "pais": "ZA",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "África do Sul",
+   "nomeNativo": "South Africa",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
+   "disponivelDesde": null
+  },
+  {
+   "id": "pais-au",
+   "pais": "AU",
+   "tipo": "pais",
+   "metal": "niquel",
+   "preco": 200,
+   "nome": "Austrália",
+   "nomeNativo": "Australia",
+   "motivo": null,
+   "imagem2d": null,
+   "modelo3d": null,
    "disponivelDesde": null
   }
  ]

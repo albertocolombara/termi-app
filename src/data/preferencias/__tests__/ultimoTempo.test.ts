@@ -1,3 +1,5 @@
+import { guardarUltimoTempoDeFoco, ultimoTempoDeFoco } from '../ultimoTempo';
+
 const mockGuardado = new Map<string, string>();
 jest.mock('expo-sqlite/kv-store', () => ({
   Storage: {
@@ -5,8 +7,6 @@ jest.mock('expo-sqlite/kv-store', () => ({
     setItemSync: (k: string, v: string) => mockGuardado.set(k, v),
   },
 }));
-
-import { guardarUltimoTempoDeFoco, ultimoTempoDeFoco } from '../ultimoTempo';
 
 describe('último tempo de foco do dial', () => {
   beforeEach(() => mockGuardado.clear());

@@ -177,6 +177,9 @@ export const ptBR = {
     subtitulo: 'Vamos achar um voo no ar agora para acompanhar seu foco',
     dica: 'Gire ou toque para escolher',
     rotuloAcessivel: 'Tempo de foco. Deslize para cima ou para baixo para mudar de 5 em 5 minutos.',
+    legendaOntem: 'barra = voos de ontem',
+    umDeOntem: '1 voo de ontem com essa duração',
+    variosDeOntem: '{n} voos de ontem com essa duração',
     legendaVoos: 'barra = voos no ar',
     legendaSeuTempo: 'seu tempo',
     procurando: 'Procurando voos no ar…',
@@ -234,6 +237,8 @@ export const ptBR = {
     colunaDestino: 'Destino',
     colunaTempo: 'Tempo de foco',
     nenhum: 'Nenhum voo pousa perto de {tempo} agora.',
+    subtituloOntem: 'Voos de ontem entre {de} e {ate} · mais próximos de {tempo} primeiro',
+    temposComVoosOntem: 'Tempos com voos de ontem',
     temposComVoos: 'Tempos com voos no ar',
     linhaAcessivel: 'Voo {voo} para {destino} ({codigo}), pousa em {tempo}',
   },
@@ -292,6 +297,7 @@ export const ptBR = {
     botaoEmVoo: 'Motivo da viagem',
   },
   embarque: {
+    erroGravacao: 'Não foi possível abrir o voo salvo neste aparelho. Tente de novo.',
     titulo: 'Embarcando',
     subtitulo: 'O Termi está procurando seu assento…',
     rotaAcessivel: 'De {origem} para {destino}',
@@ -730,6 +736,8 @@ export const ptBR = {
     rodapeVitalicio: 'Sua compra única fica vinculada à sua conta do Google Play e não expira. Todos os recursos do Plus ficam liberados para sempre.',
   },
   diario: {
+    carregando: 'Carregando histórico…',
+    erroLeitura: 'Não foi possível carregar seu histórico.',
     titulo: 'Diário de bordo',
     rotuloCurto: 'Diário',
     todos: 'Todos',
@@ -1132,6 +1140,10 @@ export const ptBR = {
     nomade: { nome: 'Nômade', nomeCurto: 'Nômade', material: 'Diamante', materialDetalhe: 'Diamante lapidação brilhante' },
   },
   comum: {
+    aumentarControle: 'Aumentar {controle}',
+    gestoDoSlider: 'Deslize para cima para aumentar ou para baixo para diminuir.',
+    diminuirControle: 'Diminuir {controle}',
+    erroAbrirLink: 'Não foi possível abrir o link neste aparelho.',
     voltar: 'Voltar',
     /** Seta de voltar da barra do topo: o título é o nome da tela atual. */
     voltarDaTela: '{tela}. Voltar',

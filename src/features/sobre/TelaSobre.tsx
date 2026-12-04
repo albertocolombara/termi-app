@@ -10,6 +10,7 @@ import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomSheet, Button, color, screenGutter, space, Suitcase, Text, TopBar } from '@/ds';
+import { abrirLinkPublico } from '@/services/linksPublicos';
 import { t, type ChaveDeTexto } from '@/i18n';
 
 import { LinhaComValor, Secao } from '../ajustes/Grupo';
@@ -82,9 +83,9 @@ export function TelaSobre() {
         </View>
 
         <Secao comTopo>
-          <LinhaComValor titulo={t('sobre.termos')} onPress={() => setEmBreve(true)} />
-          <LinhaComValor titulo={t('sobre.privacidade')} onPress={() => setEmBreve(true)} />
-          <LinhaComValor titulo={t('sobre.licencas')} onPress={() => setEmBreve(true)} />
+          <LinhaComValor titulo={t('sobre.termos')} onPress={() => abrirLinkPublico('termos', () => setEmBreve(true))} />
+          <LinhaComValor titulo={t('sobre.privacidade')} onPress={() => abrirLinkPublico('privacidade', () => setEmBreve(true))} />
+          <LinhaComValor titulo={t('sobre.licencas')} onPress={() => abrirLinkPublico('licencas', () => setEmBreve(true))} />
         </Secao>
       </ScrollView>
 

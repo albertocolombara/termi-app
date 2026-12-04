@@ -8,6 +8,10 @@
       android:exported="false"
       android:foregroundServiceType="mediaPlayback" />
     <!-- Sinal de cintos e aviso de pouso tocados pelo app na hora do alarme (SinalDeBordo.kt). -->
+    <service
+      android:name="expo.modules.screenstate.SinalDeBordo$Reproducao"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback" />
     <receiver
       android:name="expo.modules.screenstate.SinalDeBordo$Receptor"
       android:exported="false" />

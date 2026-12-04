@@ -48,15 +48,20 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
 
   const exportar = async () => {
     setOcupado(true);
+    setEstado({ tipo: 'escolha' });
     try {
-      const pasta = await Directory.pickDirectoryAsync();
+      const pasta = await Directory.pickDirectoryAsync().catch((erro: unknown) => {
+        if (String(erro).toLowerCase().includes('cancel')) return null;
+        throw erro;
+      });
+      if (!pasta) return;
       const dados = await exportarDados(db, Date.now(), Constants.expoConfig?.version ?? null);
       const nome = nomeDoArquivo(Date.now());
-      pasta.createFile(nome, 'application/json').write(JSON.stringify(dados, null, 2));
-      setEstado({ tipo: 'exportado', arquivo: nome });
-    } catch (e) {
-      // Fechar o seletor de pasta sem escolher não é erro.
-      if (!String(e).toLowerCase().includes('cancel')) setEstado({ tipo: 'erroExportar' });
+      const arquivo = pasta.createFile(nome, 'application/json');
+      await arquivo.write(JSON.stringify(dados, null, 2));
+      setEstado({ tipo: 'exportado', arquivo: arquivo.name });
+    } catch {
+      setEstado({ tipo: 'erroExportar' });
     } finally {
       setOcupado(false);
     }
@@ -66,7 +71,7 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
     setOcupado(true);
     try {
       await apagarDados(db);
-      await cancelarAvisos();
+      await cancelarAvisos().catch(() => {});
       for (const chave of CHAVES_DO_VOO) {
         try {
           Storage.removeItemSync(chave);
@@ -89,7 +94,7 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
     return (
       <BottomSheet
         visible={visivel}
-        onClose={fechar}
+        onClose={() => { if (!ocupado) fechar(); }}
         title={t('dados.confirmarTitulo')}
         subtitle={t('dados.confirmarTexto')}
         footer={
@@ -102,7 +107,7 @@ export function FolhaDados({ visivel, onFechar }: { visivel: boolean; onFechar: 
               loadingLabel={t('dados.apagando')}
               onConfirm={apagar}
             />
-            <Button variant="secondary" size="medium" icon={null} label={t('dados.cancelar')} onPress={() => setEstado({ tipo: 'escolha' })} />
+            <Button variant="secondary" size="medium" icon={null} label={t('dados.cancelar')} disabled={ocupado} onPress={() => setEstado({ tipo: 'escolha' })} />
           </View>
         }
       >

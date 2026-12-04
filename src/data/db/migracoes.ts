@@ -10,6 +10,25 @@
 
 export type Migracao = { versao: number; descricao: string; sql: string };
 
+const RETOMADA_DE_SESSOES = `
+      ALTER TABLE sessoes ADD COLUMN aguarda_retomada INTEGER NOT NULL DEFAULT 0;
+      -- O app antigo mostrava a mais recente. As outras seguem recuperáveis com seus horários e tarefas.
+      UPDATE sessoes SET aguarda_retomada = 1
+       WHERE resultado = 'em_voo' AND id <> (
+         SELECT id FROM sessoes WHERE resultado = 'em_voo' ORDER BY embarcou_em DESC, rowid DESC LIMIT 1
+       );
+      CREATE UNIQUE INDEX unico_voo_ativo ON sessoes (resultado)
+        WHERE resultado = 'em_voo' AND aguarda_retomada = 0;
+      CREATE TRIGGER retomar_voo_anterior AFTER UPDATE OF resultado ON sessoes
+      WHEN OLD.resultado = 'em_voo' AND OLD.aguarda_retomada = 0 AND NEW.resultado <> 'em_voo'
+      BEGIN
+        UPDATE sessoes SET aguarda_retomada = 0 WHERE id = (
+          SELECT id FROM sessoes WHERE resultado = 'em_voo' AND aguarda_retomada = 1
+          ORDER BY embarcou_em DESC, rowid DESC LIMIT 1
+        );
+      END;
+`;
+
 export const MIGRACOES: Migracao[] = [
   {
     versao: 1,
@@ -110,6 +129,16 @@ export const MIGRACOES: Migracao[] = [
     descricao: 'Agenda de pausas por voo, em minutos desde o embarque',
     sql: 'ALTER TABLE sessoes ADD COLUMN pausas_json TEXT;',
   },
+  {
+    versao: 5,
+    descricao: 'Um embarque por vez, vista inicial e índices de leitura do histórico',
+    sql: `
+      ALTER TABLE sessoes ADD COLUMN com_globo INTEGER NOT NULL DEFAULT 0;
+      ${RETOMADA_DE_SESSOES}
+      CREATE INDEX tarefas_da_sessao ON tarefas (sessao_id, ordem);
+      CREATE INDEX creditos_da_sessao ON lancamentos (sessao_id) WHERE tipo = 'credito_voo';
+    `,
+  },
 ];
 
 /** Interface mínima do banco, para testar as migrações sem o módulo nativo. */
@@ -123,6 +152,11 @@ export type BancoMigravel = {
 export async function migrar(db: BancoMigravel, migracoes: Migracao[] = MIGRACOES): Promise<number> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const atual = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
+  // Uma versão intermediária de desenvolvimento já usava user_version 5 sem a fila de retomada.
+  if (atual === 5 && migracoes === MIGRACOES) {
+    const coluna = await db.getFirstAsync("SELECT name FROM pragma_table_info('sessoes') WHERE name = 'aguarda_retomada'");
+    if (!coluna) await db.withExclusiveTransactionAsync((txn) => txn.execAsync(RETOMADA_DE_SESSOES));
+  }
   const pendentes = migracoes.filter((m) => m.versao > atual).sort((a, b) => a.versao - b.versao);
   for (const m of pendentes) {
     await db.withExclusiveTransactionAsync(async (txn) => {

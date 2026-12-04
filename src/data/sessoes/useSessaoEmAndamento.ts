@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import { CHAVE_HISTORICO } from '@/data/historico/useHistorico';
 import type { MotivoDaViagem } from '@/domain/sessao/motivo';
 
 import { motivoDaSessao, salvarMotivoDaSessao, salvarPausasDoVoo, sessaoEmAndamento, sessaoEncerrada, type SessaoGravada } from './repositorio';
@@ -44,7 +45,10 @@ export function useAtualizarMotivoDoVoo(id: string | undefined) {
       queryClient.setQueryData<Awaited<ReturnType<typeof sessaoEncerrada>>>(chave, (s) => (s ? { ...s, motivo } : s));
     },
     // Prefixo: invalida também ['sessao', id, 'motivo'].
-    onSettled: () => queryClient.invalidateQueries({ queryKey: chave }),
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: chave }),
+      queryClient.invalidateQueries({ queryKey: [...CHAVE_HISTORICO, 'voos'] }),
+    ]),
   });
   return m.mutate;
 }

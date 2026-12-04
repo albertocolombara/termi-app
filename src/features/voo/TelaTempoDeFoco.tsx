@@ -36,7 +36,7 @@ export function TelaTempoDeFoco() {
   const semPouso = historico.data?.every((v) => v.resultado !== 'pousou') === true;
   const fluxoDoPrimeiroVoo = !avisoVisto || semPouso || testarOnboarding;
   const { solicitarEmbarque, folha } = useAvisoDoPrimeiroVoo((voo) => {
-    setVoo(voo.hex);
+    setVoo(voo);
     router.push('/voo/embarque?rapido=1');
   });
   const [seletor, setSeletor] = useState(false);
@@ -58,7 +58,7 @@ export function TelaTempoDeFoco() {
   let banner;
   if (q.isPending)
     banner = (
-      <View style={{ alignSelf: 'center' }} accessible accessibilityLabel={t('dial.procurando')}>
+      <View key="carregando" style={{ alignSelf: 'center' }} accessible accessibilityLabel={t('dial.procurando')}>
         <Skeleton width={168} height={32} borderRadius={radius.full} />
       </View>
     );
@@ -80,7 +80,7 @@ export function TelaTempoDeFoco() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[8] }}>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color.status.warning }} />
           <Text variant="Caption/Medium 12" style={{ fontSize: 12.5, flexShrink: 1 }}>
-            {t(elegiveis.length === 1 ? 'dial.umVoo' : 'dial.voosNoAr', { n: elegiveis.length })}
+            {t(elegiveis.length === 1 ? 'dial.umDeOntem' : 'dial.variosDeOntem', { n: elegiveis.length })}
           </Text>
         </View>
         <Text variant="Caption/Regular 12" tone="tertiary">
@@ -164,7 +164,7 @@ export function TelaTempoDeFoco() {
                   onChange={setTempo}
                   onToqueNoCentro={() => setSeletor(true)}
                 />
-                <LegendaDoDial />
+                <LegendaDoDial deOntem={q.data?.origem === 'ontem'} />
               </>
             ) : null}
           </View>

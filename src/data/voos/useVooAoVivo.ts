@@ -50,11 +50,11 @@ export async function lerAviao(voo: Voo, posicao: Ponto, agora: number, sinal?: 
 }
 
 /** `posicao`: onde o avião deve estar agora pela projeção (para saber qual área o cobre). */
-export function useVooAoVivo(voo: Voo, posicao: () => Ponto) {
+export function useVooAoVivo(voo: Voo, posicao: () => Ponto, visivel = true) {
   return useQuery({
     queryKey: ['voos', 'regiao', voo.regiao, voo.hex],
     queryFn: ({ signal }) => lerAviao(voo, posicao(), Date.now(), signal),
-    enabled: env.flightCacheUrl !== '' && !!voo.regiao,
+    enabled: visivel && env.flightCacheUrl !== '' && !!voo.regiao,
     staleTime: 4 * 60_000,
     refetchInterval: 5 * 60_000, // só com o app à vista (focusManager em data/remote/queryClient)
   });

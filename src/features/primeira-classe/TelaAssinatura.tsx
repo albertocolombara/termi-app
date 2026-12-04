@@ -40,18 +40,10 @@ import {
   TopBar,
 } from '@/ds';
 import { motion, useStateProgress } from '@/ds/motion';
-import { locale, t } from '@/i18n';
+import { formatarDataCurta } from './formatarDataCurta';
+import { t } from '@/i18n';
 import { abrirAssinaturasGooglePlay, useAssinatura } from '@/services/compras';
 
-function formatarDataCurta(ms: number): string {
-  try {
-    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
-      .format(new Date(ms))
-      .replace(/\.(\s|$)/g, '$1');
-  } catch {
-    return new Date(ms).toLocaleDateString();
-  }
-}
 
 type Folha = 'restaurar' | 'cancelar' | null;
 
@@ -71,7 +63,6 @@ const SETA_PRESS_TRANSITION = {
 
 export function TelaAssinatura({ planoForcado }: { planoForcado?: Plano } = {}) {
   // Hora fixada na montagem: a regra de pureza do React não aceita Date.now() durante a renderização.
-  const [agora] = useState(() => Date.now());
   const insets = useSafeAreaInsets();
   const reduzir = useReducedMotion();
   const assinatura = useAssinatura(planoForcado);
@@ -104,14 +95,14 @@ export function TelaAssinatura({ planoForcado }: { planoForcado?: Plano } = {}) 
   const linhaDetalhe = vitalicio
     ? t('assinatura.detalheVitalicio')
     : mensal
-      ? t('assinatura.detalheMensal', { cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? agora) })
+      ? t('assinatura.detalheMensal', { cobranca: formatarDataCurta(assinatura.proximaCobrancaEm) })
       : assinatura.emTesteGratis && assinatura.fimDoTesteEm
         ? t('assinatura.detalheAnualTeste', {
             fim: formatarDataCurta(assinatura.fimDoTesteEm),
             cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? assinatura.fimDoTesteEm),
           })
         : t('assinatura.detalheAnualRenova', {
-            cobranca: formatarDataCurta(assinatura.proximaCobrancaEm ?? agora),
+            cobranca: formatarDataCurta(assinatura.proximaCobrancaEm),
           });
 
   const lembreteDescricao = assinatura.lembreteEm

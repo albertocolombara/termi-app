@@ -8,7 +8,7 @@ import { env } from '@/config/env';
 import { frescorDoCache } from '@/domain/voos/frescor';
 import type { Voo } from '@/domain/voos/tipos';
 
-import { buscarVoosAoVivo, buscarVoosDeOntem, type Regiao } from './cache';
+import { buscarArquivosRegionais, buscarIndice, buscarVoosDeOntem, type Regiao } from './cache';
 
 export type VoosDisponiveis = {
   voos: Voo[];
@@ -19,9 +19,11 @@ export type VoosDisponiveis = {
 };
 
 export async function buscarVoosDisponiveis(base: string, agora: number, maxIdadeMin: number, sinal?: AbortSignal): Promise<VoosDisponiveis> {
-  const vivo = await buscarVoosAoVivo(base, sinal);
-  if (frescorDoCache(vivo.regioes.map((r) => r.coletadoEm), agora, maxIdadeMin) === 'ao-vivo') {
-    return { ...vivo, origem: 'ao-vivo', consultadoEm: agora };
+  const regioes = await buscarIndice(base, sinal);
+  const vivo = await buscarArquivosRegionais(base, regioes, sinal);
+  if (frescorDoCache(vivo.coletas, agora, maxIdadeMin) === 'ao-vivo') {
+    const voos = vivo.voos.filter((v) => agora - v.coletadoEm <= maxIdadeMin * 60_000);
+    return { voos, regioes: vivo.regioes, atribuicao: vivo.atribuicao, origem: 'ao-vivo', consultadoEm: agora };
   }
   const ontem = await buscarVoosDeOntem(base, vivo.regioes.map((r) => r.id), agora, sinal);
   return { voos: ontem, origem: 'ontem', regioes: vivo.regioes, atribuicao: vivo.atribuicao, consultadoEm: agora };

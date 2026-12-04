@@ -19,6 +19,7 @@ type Props = {
   alturaRodape: number;
   centroDaXicara: number;
   emPausa: boolean;
+  voltarAoFoco?: () => void;
   fechar: () => void;
 };
 
@@ -30,7 +31,7 @@ const TOQUE = {
   transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
 } as const;
 
-export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, emPausa, fechar }: Props) {
+export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, emPausa, voltarAoFoco, fechar }: Props) {
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const bottom = insets.bottom + space[20] + alturaRodape + space[4];
@@ -80,6 +81,7 @@ export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, e
             sessao={sessao}
             janela={janela}
             decorrido={decorrido}
+            voltarAoFoco={voltarAoFoco}
             emPausa={pausaAoFechar ?? emPausa}
             agora={agora}
             fechar={fecharMenu}
@@ -90,8 +92,8 @@ export function MenuPausasDoVoo({ sessao, agora, alturaRodape, centroDaXicara, e
   );
 }
 
-function EditorDePausas({ sessao, janela, decorrido, agora, emPausa, fechar }:
-  Pick<Props, 'sessao' | 'emPausa' | 'agora' | 'fechar'> & { decorrido: number; janela: ReturnType<typeof janelaParaAjuste> }) {
+function EditorDePausas({ sessao, janela, decorrido, agora, emPausa, voltarAoFoco, fechar }:
+  Pick<Props, 'sessao' | 'emPausa' | 'agora' | 'voltarAoFoco' | 'fechar'> & { decorrido: number; janela: ReturnType<typeof janelaParaAjuste> }) {
   const salvar = useSalvarPausas(sessao);
   const { pausas, embarcouEm, tempoEscolhidoMin: total } = sessao;
   const { futuras, aPartirDe, iniciadas } = janela;
@@ -133,6 +135,7 @@ function EditorDePausas({ sessao, janela, decorrido, agora, emPausa, fechar }:
       {atual && <Text variant="Label/Medium 14" style={{ fontVariant: ['tabular-nums'] }}>
         {t('servico.tempoRestante', { tempo: relogioRegressivo(embarcouEm + atual.fimMin * 60_000 - agora) })}
       </Text>}
+      {atual && voltarAoFoco && <Button variant="secondary" size="medium" label={t('servico.voltarAoFoco')} onPress={voltarAoFoco} />}
       {permiteAjustar && <Pressable accessibilityRole="switch" accessibilityLabel={rotuloSwitch}
         accessibilityState={{ checked: ligado, disabled: salvar.isPending }} disabled={salvar.isPending}
         onPress={() => setLigado(!ligado)} style={[styles.linha, { minHeight: 48 }]}>

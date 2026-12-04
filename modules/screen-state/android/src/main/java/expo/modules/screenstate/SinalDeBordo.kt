@@ -136,7 +136,39 @@ object SinalDeBordo {
         registrar(ctx, "$som nao tocou: arquivo ausente")
         return
       }
-      val pendente = goAsync()
+      val pedido = Intent(ctx, Reproducao::class.java)
+        .putExtra(EXTRA_SOM, som).putExtra(EXTRA_VOLUME, volume)
+      try {
+        if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(pedido) else ctx.startService(pedido)
+      } catch (e: RuntimeException) {
+        registrar(ctx, "$som erro ao iniciar serviço: ${e.javaClass.simpleName}")
+      }
+    }
+  }
+
+  class Reproducao : android.app.Service() {
+    private val ativos = mutableMapOf<Int, Runnable>()
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    override fun onBind(intent: Intent?) = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+      val ctx = this
+      val som = intent?.getStringExtra(EXTRA_SOM) ?: run {
+        stopSelf(startId)
+        return START_NOT_STICKY
+      }
+      val volume = intent.getFloatExtra(EXTRA_VOLUME, 1f)
+      val raw = resources.getIdentifier(som, "raw", packageName)
+      val builder = if (Build.VERSION.SDK_INT >= 26) {
+        val canal = android.app.NotificationChannel("sinal_de_bordo", "Som dos avisos", NotificationManager.IMPORTANCE_LOW)
+        canal.setSound(null, null)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
+        android.app.Notification.Builder(this, canal.id)
+      } else {
+        @Suppress("DEPRECATION")
+        android.app.Notification.Builder(this)
+      }
+      startForeground(4211, builder.setSmallIcon(applicationInfo.icon).setContentTitle("Aviso de bordo").build())
       val wake = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager)
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "termi:sinal")
         .apply { acquire(15_000) }
@@ -157,17 +189,23 @@ object SinalDeBordo {
         try { player?.release() } catch (_: Exception) {}
         if (foco != null && Build.VERSION.SDK_INT >= 26) audio.abandonAudioFocusRequest(foco)
         if (wake.isHeld) wake.release()
-        pendente.finish()
+        ativos.remove(startId)?.let { handler.removeCallbacks(it) }
+        if (ativos.isEmpty()) stopSelf()
       }
+      val player = MediaPlayer()
+      val limite = Runnable { terminar(player) }
+      ativos[startId] = limite
       try {
         if (foco != null && Build.VERSION.SDK_INT >= 26) audio.requestAudioFocus(foco)
-        val afd = ctx.resources.openRawResourceFd(raw)
-        val player = MediaPlayer()
         player.setAudioAttributes(atributos)
-        player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+        ctx.resources.openRawResourceFd(raw).use { afd ->
+          player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+        }
         player.setVolume(volume, volume)
-        afd.close()
-        player.setOnCompletionListener { terminar(it) }
+        player.setOnCompletionListener {
+          registrar(ctx, "$som terminou")
+          terminar(it)
+        }
         player.setOnErrorListener { mp, what, _ ->
           registrar(ctx, "$som erro do player $what")
           terminar(mp)
@@ -176,12 +214,17 @@ object SinalDeBordo {
         player.prepare()
         player.start()
         registrar(ctx, "$som tocou a ${(volume * 100).toInt()}% (alarme ${audio.getStreamVolume(AudioManager.STREAM_ALARM)}/${audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)})")
-        // Segurança: o receptor tem ~10 s; os sons têm 3 s e 6 s.
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ terminar(player) }, 9_000)
+        handler.postDelayed(limite, player.duration.toLong() + 3_000)
       } catch (e: Exception) {
         registrar(ctx, "$som erro: ${e.javaClass.simpleName}")
-        terminar(null)
+        terminar(player)
       }
+      return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+      ativos.values.toList().forEach { it.run() }
+      super.onDestroy()
     }
   }
 }

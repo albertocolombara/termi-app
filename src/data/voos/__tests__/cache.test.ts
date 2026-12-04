@@ -1,4 +1,6 @@
+import { buscarVoosDisponiveis } from '../useVoos';
 import { buscarVoosAoVivo, buscarVoosDeOntem, faixaDoDia, voosDaRegiao, type RegiaoJson } from '../cache';
+jest.mock('@/config/env', () => ({ env: {} }));
 
 const AGORA = Date.UTC(2026, 10, 20, 15, 47);
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -86,4 +88,39 @@ describe('voo de ontem (RN-12)', () => {
     expect(v[0].coletadoEm).toBe(AGORA - 5 * 60_000);
     expect(v[0].pousoPrevistoEm).toBe(AGORA + 25 * 60_000);
   });
+});
+
+it('ignora registros incompletos sem perder os demais voos da região', () => {
+  const r = regiao('sp', AGORA);
+  const invalido = { ...r.voos[0], origem: null };
+  const corrompido = { ...r, voos: [null, invalido, ...r.voos] } as unknown as RegiaoJson;
+  expect(voosDaRegiao(corrompido)).toHaveLength(1);
+});
+
+it.each([true, false])('consulta ontem se nenhuma região entregue está fresca (arquivo antigo %s)', async (antigo) => {
+  const sp = { nome: 'SP', coletadoEm: iso(AGORA), voos: 1 };
+  mockFetch({
+    '/voos/indice.json': { versao: 1, regioes: { sp, outra: sp } },
+    ...(antigo ? { '/voos/sp.json': regiao('sp', AGORA - 120 * 60_000) } : {}),
+    '/historico/sp/1540.json': regiao('sp', AGORA - 86400_000),
+  });
+  const dados = await buscarVoosDisponiveis('https://dados.test', AGORA, 30);
+  expect(dados.origem).toBe('ontem');
+  expect(dados.voos[0].coletadoEm).toBe(AGORA);
+});
+
+it('mantém só os voos entregues no prazo quando há uma região fresca e outra vencida', async () => {
+  const r = { nome: 'Região', coletadoEm: iso(AGORA), voos: 1 };
+  mockFetch({
+    '/voos/indice.json': { versao: 1, regioes: { sp: r, rio: r } },
+    '/voos/sp.json': regiao('sp', AGORA), '/voos/rio.json': regiao('rio', AGORA - 120 * 60_000),
+  });
+  const dados = await buscarVoosDisponiveis('https://dados.test', AGORA, 30);
+  expect(dados.origem).toBe('ao-vivo');
+  expect(dados.voos.map((v) => v.regiao)).toEqual(['sp']);
+});
+
+it('distingue uma região vazia de uma resposta só com registros ilegíveis', () => {
+  expect(voosDaRegiao(regiao('sp', AGORA, 0))).toEqual([]);
+  expect(() => voosDaRegiao({ ...regiao('sp', AGORA), voos: [null] } as unknown as RegiaoJson)).toThrow();
 });

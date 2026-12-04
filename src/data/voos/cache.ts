@@ -48,12 +48,15 @@ export type AreaDaRegiao = { lat: number; lon: number; raioKm: number };
 export class ErroDoCache extends Error {}
 
 const numero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const coordenadasValidas = (p: { lat: number; lon: number } | null) =>
+  !!p && numero(p.lat) && Math.abs(p.lat) <= 90 && numero(p.lon) && Math.abs(p.lon) <= 180;
+const texto = (v: unknown): string | null => typeof v === 'string' ? v : null;
 const aeroporto = (a: AeroportoJson): Aeroporto => ({
-  iata: a.iata ?? null,
-  icao: a.icao ?? null,
-  nome: a.nome ?? null,
-  cidade: a.cidade ?? null,
-  pais: a.pais ?? null,
+  iata: texto(a.iata),
+  icao: texto(a.icao),
+  nome: texto(a.nome),
+  cidade: texto(a.cidade),
+  pais: texto(a.pais),
   lat: a.lat,
   lon: a.lon,
 });
@@ -64,16 +67,20 @@ export function voosDaRegiao(json: RegiaoJson): Voo[] {
   const coletadoEm = Date.parse(json.coletadoEm);
   if (!Number.isFinite(coletadoEm)) throw new ErroDoCache('coletadoEm inválido');
   const voos: Voo[] = [];
-  for (const v of json.voos ?? []) {
+  if (!Array.isArray(json.voos)) throw new ErroDoCache('lista de voos inválida');
+  for (const v of json.voos) {
+    if (!v || typeof v.hex !== 'string' || !v.hex || typeof v.callsign !== 'string' ||
+        !coordenadasValidas(v) || !coordenadasValidas(v.origem) || !coordenadasValidas(v.destino) ||
+        !numero(v.distanciaRestanteKm)) continue;
     const pouso = Date.parse(v.pousoPrevistoEm);
-    if (!v.hex || !numero(v.lat) || !numero(v.lon) || !Number.isFinite(pouso) || !v.destino || !numero(v.destino.lat) || !numero(v.destino.lon)) continue;
+    if (!Number.isFinite(pouso)) continue;
     voos.push({
       hex: v.hex,
       callsign: v.callsign,
-      companhia: v.companhia ?? null,
-      companhiaPais: v.companhiaPais ?? null,
-      companhiaNome: v.companhiaNome ?? null,
-      aeronave: v.aeronave ?? null,
+      companhia: texto(v.companhia),
+      companhiaPais: texto(v.companhiaPais),
+      companhiaNome: texto(v.companhiaNome),
+      aeronave: texto(v.aeronave),
       origem: aeroporto(v.origem),
       destino: aeroporto(v.destino),
       lat: v.lat,
@@ -87,6 +94,7 @@ export function voosDaRegiao(json: RegiaoJson): Voo[] {
       regiao: json.regiao,
     });
   }
+  if (json.voos.length && !voos.length) throw new ErroDoCache('região sem registros legíveis');
   return voos;
 }
 
@@ -109,25 +117,33 @@ export async function buscarRegiao(base: string, regiao: string, sinal?: AbortSi
   return voosDaRegiao(await json<RegiaoJson>(`${base}/voos/${regiao}.json`, sinal));
 }
 
-export type VoosAoVivo = { voos: Voo[]; regioes: Regiao[]; atribuicao: string | null };
+export type VoosAoVivo = { coletas: number[]; voos: Voo[]; regioes: Regiao[]; atribuicao: string | null };
 
 /** Índice + todas as regiões em paralelo. Uma região que falhar não derruba as outras. */
 export async function buscarVoosAoVivo(base: string, sinal?: AbortSignal): Promise<VoosAoVivo> {
   const regioes = await buscarIndice(base, sinal);
+  const vivo = await buscarArquivosRegionais(base, regioes, sinal);
+  if (regioes.length && !vivo.coletas.length) throw new ErroDoCache('nenhuma região disponível');
+  return vivo;
+}
+
+export async function buscarArquivosRegionais(base: string, regioes: Regiao[], sinal?: AbortSignal): Promise<VoosAoVivo> {
   const arquivos = await Promise.allSettled(regioes.map((r) => json<RegiaoJson>(`${base}/voos/${r.id}.json`, sinal)));
   const voos: Voo[] = [];
+  const coletas: number[] = [];
   let atribuicao: string | null = null;
   for (const a of arquivos) {
     if (a.status !== 'fulfilled') continue;
     try {
       voos.push(...voosDaRegiao(a.value));
+      coletas.push(Date.parse(a.value.coletadoEm));
       atribuicao ??= a.value.atribuicao;
     } catch {
       // região com versão desconhecida: ignora e segue com as outras
     }
   }
-  if (arquivos.length > 0 && arquivos.every((a) => a.status === 'rejected')) throw new ErroDoCache('nenhuma região respondeu');
-  return { voos, regioes, atribuicao };
+  sinal?.throwIfAborted();
+  return { coletas, voos, regioes, atribuicao };
 }
 
 /** Faixa de 20 min do dia em UTC, igual à do coletor: "1540" para 15:47. */
@@ -147,11 +163,14 @@ const DIA = 24 * 60 * 60_000;
 export async function buscarVoosDeOntem(base: string, regioes: string[], agora: number, sinal?: AbortSignal): Promise<Voo[]> {
   const faixa = faixaDoDia(agora);
   const arquivos = await Promise.allSettled(regioes.map((r) => json<RegiaoJson>(`${base}/historico/${r}/${faixa}.json`, sinal)));
+  sinal?.throwIfAborted();
+  let legiveis = 0;
   const voos: Voo[] = [];
   for (const a of arquivos) {
     if (a.status !== 'fulfilled') continue;
     try {
       const lista = voosDaRegiao(a.value);
+      legiveis++;
       const idade = agora - (lista[0]?.coletadoEm ?? Date.parse(a.value.coletadoEm));
       if (idade < 23 * 60 * 60_000 || idade > 25 * 60 * 60_000) continue;
       voos.push(...lista.map((v) => ({ ...v, coletadoEm: v.coletadoEm + DIA, pousoPrevistoEm: v.pousoPrevistoEm + DIA })));
@@ -159,6 +178,7 @@ export async function buscarVoosDeOntem(base: string, regioes: string[], agora: 
       // arquivo antigo ou quebrado: ignora
     }
   }
+  if (arquivos.length && !legiveis) throw new ErroDoCache('histórico indisponível');
   return voos;
 }
 

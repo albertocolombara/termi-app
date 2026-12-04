@@ -33,6 +33,11 @@ export function TelaEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
   // Embarcou: o Termi faz o pulinho e sai pela esteira até o fim (2,6 s) antes de abrir o voo.
   // Tocar na tela pula a animação; com "reduzir movimento", abre direto (CLAUDE.md §9).
   useEffect(() => {
+    if (etapa.tipo === 'retomar') {
+      router.dismissTo('/');
+      router.push('/voo/em-voo');
+      return;
+    }
     if (etapa.tipo !== 'embarcou') return;
     const abrir = () => {
       // Depois do embarque, "voltar" não leva ao cartão nem ao embarque.
@@ -60,10 +65,10 @@ export function TelaEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
     router.back();
   };
 
-  if (etapa.tipo === 'voo-sumiu' || etapa.tipo === 'sem-internet') {
+  if (etapa.tipo === 'voo-sumiu' || etapa.tipo === 'sem-internet' || etapa.tipo === 'erro-gravacao') {
     return (
       <View style={[styles.tela, { paddingTop: insets.top + space[24], paddingBottom: insets.bottom + space[24] }]}>
-        <InfoBanner message={etapa.tipo === 'voo-sumiu' ? t('cartao.sumiu') : t('embarque.semInternet')} />
+        <InfoBanner message={etapa.tipo === 'voo-sumiu' ? t('cartao.sumiu') : t(etapa.tipo === 'erro-gravacao' ? 'embarque.erroGravacao' : 'embarque.semInternet')} />
         {etapa.tipo === 'voo-sumiu' ? (
           <Button label={t('cartao.verPartidas')} onPress={() => router.dismissTo('/voo/partidas')} />
         ) : (

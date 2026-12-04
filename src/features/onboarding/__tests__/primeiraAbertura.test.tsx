@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Redirect, router, Stack } from 'expo-router';
 
@@ -7,7 +8,7 @@ import Avisos03 from '@/app/onboarding-03/avisos';
 import Plus03 from '@/app/onboarding-03/plus';
 import LayoutV2 from '@/app/onboarding-v2/_layout';
 import LayoutAnterior from '@/app/onboarding/_layout';
-import { useVoosEncerrados } from '@/data/historico/useHistorico';
+import { useTemVooEncerrado } from '@/data/historico/useHistorico';
 import { useAjustes } from '@/data/preferencias/ajustes';
 import { useOnboarding } from '@/data/preferencias/onboarding';
 import { useSessaoEmAndamento } from '@/data/sessoes/useSessaoEmAndamento';
@@ -19,6 +20,7 @@ import { concluirOnboarding } from '../concluirOnboarding';
 import { TelaAvisos } from '../TelaAvisos';
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: (callback: () => void) => jest.requireActual('react').useEffect(callback, [callback]),
   Redirect: jest.fn(() => null),
   Stack: jest.fn(() => null),
   router: { dismissTo: jest.fn(), push: jest.fn() },
@@ -37,7 +39,7 @@ jest.mock('@/ds', () => {
     ),
   };
 });
-jest.mock('@/data/historico/useHistorico', () => ({ useVoosEncerrados: jest.fn() }));
+jest.mock('@/data/historico/useHistorico', () => ({ useTemVooEncerrado: jest.fn() }));
 jest.mock('@/data/sessoes/useSessaoEmAndamento', () => ({ useSessaoEmAndamento: jest.fn() }));
 jest.mock('@/features/inicio/TelaInicio', () => ({ TelaInicio: jest.fn(() => null) }));
 jest.mock('@/features/primeira-classe/TelaPrimeiraClasse', () => ({ TelaPrimeiraClasse: jest.fn(() => null) }));
@@ -51,7 +53,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   useOnboarding.setState(useOnboarding.getInitialState());
   useAjustes.setState(useAjustes.getInitialState());
-  jest.mocked(useVoosEncerrados).mockReturnValue({ data: [], isPending: false } as unknown as ReturnType<typeof useVoosEncerrados>);
+  jest.mocked(useTemVooEncerrado).mockReturnValue({ data: false, isPending: false } as unknown as ReturnType<typeof useTemVooEncerrado>);
   jest.mocked(useSessaoEmAndamento).mockReturnValue({ data: null, isPending: false } as ReturnType<typeof useSessaoEmAndamento>);
 });
 
@@ -126,4 +128,16 @@ it('mantém a permissão de alarmes e o aviso de pouso no fluxo anterior', async
   expect(pedirAlarmeExato).toHaveBeenCalledTimes(1);
   expect(useAjustes.getState().avisoDePouso).toBe(true);
   expect(router.push).toHaveBeenCalledWith('/onboarding/janela');
+});
+
+it('reabre a cabine para concluir um voo cujo horário passou com o app fechado', async () => {
+  const anterior = AppState.currentState;
+  try {
+    AppState.currentState = 'active';
+    jest.mocked(useSessaoEmAndamento).mockReturnValue({
+      data: { id: 'vencido', pousoPrevistoEm: Date.now() - 1000 }, isPending: false,
+    } as ReturnType<typeof useSessaoEmAndamento>);
+    await render(<Inicio />);
+    expect(router.push).toHaveBeenCalledWith('/voo/em-voo');
+  } finally { AppState.currentState = anterior; }
 });

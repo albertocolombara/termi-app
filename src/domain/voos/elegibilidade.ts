@@ -6,7 +6,7 @@
  * - O tempo do foco é o do voo escolhido (RN-09), então o voo também precisa caber na
  *   duração permitida da classe (mínimo de 15 min; econômica até 3 h; primeira até 6 h).
  */
-import { validarDuracao, type Classe } from '../sessao/duracao';
+import { DURACAO_MINIMA_MIN, validarDuracao, type Classe } from '../sessao/duracao';
 import type { Voo } from './tipos';
 
 export const TOLERANCIA_ELEGIVEL_MIN = 10;
@@ -15,9 +15,21 @@ export type VooElegivel = { voo: Voo; minutosAtePouso: number; diferencaMin: num
 
 export const minutosAtePouso = (voo: Voo, agora: number) => Math.round((voo.pousoPrevistoEm - agora) / 60_000);
 
+function temTempoMinimo(voo: Voo, agora: number) {
+  return voo.pousoPrevistoEm - agora >= DURACAO_MINIMA_MIN * 60_000;
+}
+
+/** Um avião pode fazer outra rota com o mesmo transponder. */
+export function mesmoVoo(a: Voo, b: Voo): boolean {
+  return a.hex === b.hex && a.callsign === b.callsign &&
+    a.origem.lat === b.origem.lat && a.origem.lon === b.origem.lon &&
+    a.destino.lat === b.destino.lat && a.destino.lon === b.destino.lon;
+}
+
 export function voosElegiveis(voos: Voo[], tempoEscolhidoMin: number, agora: number, classe: Classe): VooElegivel[] {
   const vistos = new Set<string>();
   return voos
+    .filter((voo) => temTempoMinimo(voo, agora))
     .map((voo) => {
       const min = minutosAtePouso(voo, agora);
       return { voo, minutosAtePouso: min, diferencaMin: Math.abs(min - tempoEscolhidoMin) };
@@ -35,6 +47,7 @@ export function voosElegiveis(voos: Voo[], tempoEscolhidoMin: number, agora: num
 export function temposProximos(voos: Voo[], tempoEscolhidoMin: number, agora: number, classe: Classe, quantos = 3): number[] {
   const tempos = new Set<number>();
   for (const v of voos) {
+    if (!temTempoMinimo(v, agora)) continue;
     const t = Math.round(minutosAtePouso(v, agora) / 5) * 5;
     if (validarDuracao(t, classe).ok && validarDuracao(minutosAtePouso(v, agora), classe).ok) tempos.add(t);
   }

@@ -28,9 +28,11 @@ export type NovaSessao = {
   intervaloServico: IntervaloServicoDeBordo;
   motivo: MotivoDaViagem;
   vooDeOntem: boolean;
+  comGlobo?: boolean;
 };
 
 export type SessaoGravada = {
+  comGlobo?: boolean;
   pausas: PausaPlanejada[];
   id: string;
   voo: Voo;
@@ -43,13 +45,16 @@ export type SessaoGravada = {
 /** Id local, único no aparelho (a sincronização, quando existir, usa o próprio id). */
 export const novoId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
+export class SessaoJaEmAndamento extends Error {}
+
 export async function criarSessao(db: BancoDeSessoes, s: NovaSessao, id = novoId()): Promise<string> {
   const tempoMin = Math.round((s.pousoPrevistoEm - s.embarcouEm) / 60_000);
   const motivo = normalizarMotivo(s.motivo);
   await db.withExclusiveTransactionAsync(async (txn) => {
-    await txn.runAsync(
-      `INSERT INTO sessoes (id, voo_json, tempo_escolhido_min, embarcou_em, pouso_previsto_em, voo_de_ontem, intervalo_servico, pausas_json)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    const insercao = await txn.runAsync(
+      `INSERT INTO sessoes (id, voo_json, tempo_escolhido_min, embarcou_em, pouso_previsto_em, voo_de_ontem, intervalo_servico, pausas_json, com_globo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (resultado) WHERE resultado = 'em_voo' AND aguarda_retomada = 0 DO NOTHING`,
       id,
       JSON.stringify(s.voo),
       tempoMin,
@@ -58,7 +63,9 @@ export async function criarSessao(db: BancoDeSessoes, s: NovaSessao, id = novoId
       s.vooDeOntem ? 1 : 0,
       String(s.intervaloServico),
       JSON.stringify(s.pausas ?? agendaDePausas(tempoMin, s.intervaloServico)),
+      s.comGlobo ? 1 : 0,
     );
+    if (!insercao.changes) throw new SessaoJaEmAndamento('Já existe um voo em andamento');
     if (motivo.categoria || motivo.foco) {
       await txn.runAsync('INSERT INTO motivos_da_viagem (sessao_id, categoria, foco) VALUES (?, ?, ?)', id, motivo.categoria, motivo.foco || null);
     }
@@ -77,6 +84,7 @@ export async function criarSessao(db: BancoDeSessoes, s: NovaSessao, id = novoId
 }
 
 type LinhaDaSessao = {
+  com_globo: number;
   id: string;
   voo_json: string;
   tempo_escolhido_min: number;
@@ -89,7 +97,7 @@ type LinhaDaSessao = {
 /** A sessão que ainda não encerrou, se houver (o app pode ter sido fechado no meio do voo). */
 export async function sessaoEmAndamento(db: BancoDeSessoes): Promise<SessaoGravada | null> {
   const l = await db.getFirstAsync<LinhaDaSessao>(
-    "SELECT id, voo_json, tempo_escolhido_min, embarcou_em, pouso_previsto_em, intervalo_servico, pausas_json FROM sessoes WHERE resultado = 'em_voo' ORDER BY embarcou_em DESC LIMIT 1",
+    "SELECT id, voo_json, tempo_escolhido_min, embarcou_em, pouso_previsto_em, intervalo_servico, pausas_json, com_globo FROM sessoes WHERE resultado = 'em_voo' AND aguarda_retomada = 0",
   );
   return l ? daLinha(l) : null;
 }
@@ -116,6 +124,7 @@ export async function salvarPausasDoVoo(db: BancoDeSessoes, sessao: SessaoGravad
 function daLinha(l: LinhaDaSessao): SessaoGravada {
   return {
     id: l.id,
+    comGlobo: l.com_globo === 1,
     voo: JSON.parse(l.voo_json) as Voo,
     pausas: pausasDaLinha(l),
     tempoEscolhidoMin: l.tempo_escolhido_min,
@@ -208,12 +217,28 @@ export type SessaoEncerrada = SessaoGravada & {
   motivo: MotivoDaViagem;
 };
 
+/** Antes da versão 3, o crédito por minuto permite recuperar o multiplicador do voo. */
+export function distanciaDaSessao(l: {
+  minutos_foco: number | null; milhas: number | null; dolares: number | null; multiplicador: 1 | 2 | null;
+  milhas_voadas: number | null; embarcou_em: number; encerrou_em: number;
+}, voo: Voo) {
+  const milhas = l.milhas ?? 0;
+  let multiplicador = l.multiplicador;
+  if (multiplicador == null) {
+    const minutos = l.minutos_foco ?? 0;
+    const base = minutos > 0 ? minutos : milhasVoadas(voo, l.embarcou_em, l.encerrou_em);
+    const credito = minutos > 0 ? l.dolares : milhas;
+    multiplicador = base > 0 && credito === base * 2 ? 2 : 1;
+  }
+  return { multiplicador, milhasVoadas: l.milhas_voadas ?? Math.round(milhas / multiplicador) };
+}
+
 /** Sessão encerrada com o que rendeu e o motivo da viagem (tela de pouso e, depois, o diário). */
 export async function sessaoEncerrada(db: BancoDeSessoes, id: string): Promise<SessaoEncerrada | null> {
   const l = await db.getFirstAsync<
     LinhaDaSessao & { resultado: string; encerrou_em: number; minutos_foco: number; milhas: number; milhas_voadas: number | null; multiplicador: 1 | 2 | null; categoria: string | null; foco: string | null; dolares: number | null }
   >(
-    `SELECT s.id, s.voo_json, s.tempo_escolhido_min, s.embarcou_em, s.pouso_previsto_em, s.intervalo_servico, s.pausas_json,
+    `SELECT s.id, s.voo_json, s.tempo_escolhido_min, s.embarcou_em, s.pouso_previsto_em, s.intervalo_servico, s.pausas_json, s.com_globo,
             s.resultado, s.encerrou_em, s.minutos_foco, s.milhas, s.milhas_voadas, s.multiplicador, m.categoria, m.foco,
             (SELECT SUM(valor) FROM lancamentos WHERE sessao_id = s.id AND tipo = 'credito_voo') AS dolares
        FROM sessoes s LEFT JOIN motivos_da_viagem m ON m.sessao_id = s.id
@@ -225,19 +250,11 @@ export async function sessaoEncerrada(db: BancoDeSessoes, id: string): Promise<S
     "SELECT texto, feita FROM tarefas WHERE sessao_id = ? AND texto <> '' ORDER BY ordem",
     id,
   );
-  // Antes da versão 3, o crédito da sessão registrava $1/min ou $2/min.
   const dolares = l.dolares ?? 0;
   const sessao = daLinha(l);
-  let multiplicador = l.multiplicador;
-  if (multiplicador == null) {
-    const base = l.minutos_foco > 0 ? l.minutos_foco : milhasVoadas(sessao.voo, sessao.embarcouEm, l.encerrou_em);
-    const credito = l.minutos_foco > 0 ? dolares : l.milhas;
-    multiplicador = base > 0 && credito === base * 2 ? 2 : 1;
-  }
   return {
     ...sessao,
-    multiplicador,
-    milhasVoadas: l.milhas_voadas ?? Math.round(l.milhas / multiplicador),
+    ...distanciaDaSessao(l, sessao.voo),
     resultado: l.resultado as 'pousou' | 'pousou_antes',
     encerrouEm: l.encerrou_em,
     minutosFoco: l.minutos_foco,

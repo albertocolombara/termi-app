@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalogo } from '@/data/colecao/catalogo';
 import { useCarimbos, useSouvenirsNaMala } from '@/data/historico/useHistorico';
 import { useVoosDisponiveis } from '@/data/voos/useVoos';
+import type { Voo } from '@/domain/voos/tipos';
 import { temposProximos, voosElegiveis, TOLERANCIA_ELEGIVEL_MIN } from '@/domain/voos/elegibilidade';
 import { FILTROS_PLUS_INICIAIS, filtrarPorLuz, filtrarPorPaisNovo, temFiltroPlus, type FiltrosPlus } from '@/domain/voos/filtrosDePartidas';
 import { filtrarDestinosFaltantesNaMala, filtrarPorRegiao, filtrosDisponiveis, type FiltroDeRegiao } from '@/domain/voos/regioes';
@@ -69,8 +70,8 @@ export function TelaPartidas() {
 
   const sugestoes = useMemo(() => temposProximos(q.data?.voos ?? [], tempoMin, agora, classe), [q.data, tempoMin, agora, classe]);
 
-  const escolher = (hex: string) => {
-    setVoo(hex);
+  const escolher = (voo: Voo) => {
+    setVoo(voo);
     router.push('/voo/cartao');
   };
 
@@ -89,7 +90,7 @@ export function TelaPartidas() {
         {sugestoes.length > 0 ? (
           <View style={{ gap: space[8] }}>
             <Text variant="Label/Medium 14" tone="tertiary">
-              {t('partidas.temposComVoos')}
+              {t(q.data?.origem === 'ontem' ? 'partidas.temposComVoosOntem' : 'partidas.temposComVoos')}
             </Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[8] }}>
               {sugestoes.map((m) => (
@@ -130,7 +131,7 @@ export function TelaPartidas() {
             <View style={{ gap: space[12], marginBottom: mostrarLinhaDeFiltros ? space[8] : space[20] }}>
               <SectionHeader title={t('partidas.titulo')} />
               <Text variant="Body/Large 16" tone="tertiary" style={{ paddingHorizontal: screenGutter }}>
-                {t('partidas.subtitulo', { de: duracao(Math.max(15, tempoMin - TOLERANCIA_ELEGIVEL_MIN)), ate: duracao(tempoMin + TOLERANCIA_ELEGIVEL_MIN), tempo: duracao(tempoMin) })}
+                {t(q.data?.origem === 'ontem' ? 'partidas.subtituloOntem' : 'partidas.subtitulo', { de: duracao(Math.max(15, tempoMin - TOLERANCIA_ELEGIVEL_MIN)), ate: duracao(tempoMin + TOLERANCIA_ELEGIVEL_MIN), tempo: duracao(tempoMin) })}
               </Text>
             </View>
             {mostrarLinhaDeFiltros ? (
@@ -192,7 +193,7 @@ export function TelaPartidas() {
                 codigo: codigoDoLugar(item.voo.destino),
                 tempo: duracaoPorExtenso(item.minutosAtePouso),
               })}
-              onPress={() => escolher(item.voo.hex)}
+              onPress={() => escolher(item.voo)}
             />
           );
         }}

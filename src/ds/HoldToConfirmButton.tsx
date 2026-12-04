@@ -9,7 +9,7 @@
  *   nunca parecer que o botão está quebrado.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -19,7 +19,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from './haptics';
 import { Icon, type IconName } from './Icon';
@@ -65,18 +64,24 @@ export function HoldToConfirmButton({
   const escala = useSharedValue(1);
   const inicioToque = useRef(0);
   const confirmou = useRef(false);
+  const pressionado = useRef(false);
   const dicaTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isDisabled = !!disabled || !!loading;
 
   useEffect(() => {
+    const sub = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') pressionado.current = false;
+    });
     return () => {
+      pressionado.current = false;
+      sub.remove();
       if (dicaTimer.current) clearTimeout(dicaTimer.current);
     };
   }, []);
 
   const concluir = () => {
-    if (confirmou.current) return;
+    if (isDisabled || !pressionado.current || confirmou.current) return;
     confirmou.current = true;
     setSegurando(false);
     setMostrarDica(false);
@@ -91,6 +96,7 @@ export function HoldToConfirmButton({
       clearTimeout(dicaTimer.current);
       dicaTimer.current = null;
     }
+    pressionado.current = true;
     confirmou.current = false;
     inicioToque.current = Date.now();
     setSegurando(true);
@@ -102,14 +108,11 @@ export function HoldToConfirmButton({
     }
 
     cancelAnimation(progresso);
-    progresso.set(
-      withTiming(1, { duration: durationMs, easing: Easing.linear }, (terminou) => {
-        if (terminou) scheduleOnRN(concluir);
-      }),
-    );
+    if (!reduced) progresso.set(withTiming(1, { duration: durationMs, easing: Easing.linear }));
   };
 
   const onPressOut = () => {
+    pressionado.current = false;
     setSegurando(false);
     escala.set(withTiming(1, { duration: 140, easing: motion.easing.easeOut, reduceMotion: ReduceMotion.System }));
 
@@ -150,6 +153,8 @@ export function HoldToConfirmButton({
       accessibilityState={{ disabled: isDisabled, busy: !!loading }}
       pressRetentionOffset={24}
       disabled={isDisabled}
+      delayLongPress={durationMs}
+      onLongPress={concluir}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       style={style}

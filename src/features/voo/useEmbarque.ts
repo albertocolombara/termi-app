@@ -17,20 +17,21 @@ import { env } from '@/config/env';
 import { baixarBlocos } from '@/data/blocos/baixarBlocos';
 import { baixarNuvensDaRota } from '@/data/nuvens/nuvens';
 import { useAjustes } from '@/data/preferencias/ajustes';
-import { cancelarEmbarque, criarSessao } from '@/data/sessoes/repositorio';
+import { cancelarEmbarque, criarSessao, SessaoJaEmAndamento, sessaoEmAndamento } from '@/data/sessoes/repositorio';
 import { CHAVE_HISTORICO } from '@/data/historico/useHistorico';
 import { CHAVE_SESSAO_EM_ANDAMENTO } from '@/data/sessoes/useSessaoEmAndamento';
-import { buscarVoosDisponiveis } from '@/data/voos/useVoos';
-import { DURACAO_MINIMA_MIN } from '@/domain/sessao/duracao';
+import { buscarVoosDisponiveis, type VoosDisponiveis } from '@/data/voos/useVoos';
 import { nuvensDaRota } from '@/domain/janela/nuvens';
 import { MOTIVO_VAZIO } from '@/domain/sessao/motivo';
 import { agendaDePausas, horariosDasPausas } from '@/domain/sessao/pausas';
 import { blocosSuficientes, camadasParaBaixar, dividirBlocos, MINUTOS_NO_EMBARQUE } from '@/domain/voos/blocosDaRota';
-import { minutosAtePouso } from '@/domain/voos/elegibilidade';
+import { mesmoVoo, voosElegiveis } from '@/domain/voos/elegibilidade';
 import { distanciaKm } from '@/domain/voos/geo';
 import { projetar } from '@/domain/voos/projecao';
 import type { Voo } from '@/domain/voos/tipos';
 import { agendarAvisosDoVoo, cancelarAvisos, esconderNotificacaoFixa, mostrarNotificacaoFixa } from '@/services/avisos';
+
+import { useClasse } from '@/services/compras';
 
 import { codigoDoLugar, nomeDoLugar } from './formato';
 import { useNovoVoo } from './novoVoo';
@@ -40,6 +41,8 @@ export type EtapaDoEmbarque =
   | { tipo: 'baixando'; voo: Voo; faltaKm: number; feitos: number; total: number }
   | { tipo: 'preparando'; voo: Voo; faltaKm: number; comGlobo: boolean }
   | { tipo: 'paisagem-falhou'; voo: Voo; faltaKm: number }
+  | { tipo: 'retomar' }
+  | { tipo: 'erro-gravacao' }
   | { tipo: 'voo-sumiu' }
   | { tipo: 'sem-internet' }
   | { tipo: 'embarcou'; sessaoId: string };
@@ -47,7 +50,10 @@ export type EtapaDoEmbarque =
 export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
   const db = useSQLiteContext();
   const queryClient = useQueryClient();
-  const { vooHex, motivo, setMotivo, setVoo } = useNovoVoo();
+  const classe = useClasse();
+  const classeAtual = useRef(classe);
+  useEffect(() => { classeAtual.current = classe; }, [classe]);
+  const { vooEscolhido, tempoMin, motivo, setMotivo, setVoo } = useNovoVoo();
   const ajustes = useAjustes();
   const [etapa, setEtapa] = useState<EtapaDoEmbarque>({ tipo: 'localizando' });
   const controle = useRef<AbortController | null>(null);
@@ -72,23 +78,46 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
     descartarRef.current = descartar;
   }, [descartar]);
 
+  const retomar = useCallback(async (sinal: AbortSignal) => {
+    const sessao = await sessaoEmAndamento(db);
+    if (!sessao || sinal.aborted) return false;
+    queryClient.setQueryData(CHAVE_SESSAO_EM_ANDAMENTO, sessao);
+    setEtapa({ tipo: 'retomar' });
+    return true;
+  }, [db, queryClient]);
+
   const preparar = useCallback(
-    async (voo: Voo, faltaKm: number, vooDeOntem: boolean, comGlobo: boolean, sinal: AbortSignal) => {
-      setEtapa({ tipo: 'preparando', voo, faltaKm, comGlobo });
+    async (localizado: Voo, faltaKm: number, vooDeOntem: boolean, comGlobo: boolean, sinal: AbortSignal) => {
+      if (sinal.aborted) return;
       const embarcouEm = Date.now();
+      const selecao = useNovoVoo.getState();
+      const cache = queryClient.getQueryData<VoosDisponiveis>(['voos', 'disponiveis']);
+      const candidatos = (cache?.voos ?? [localizado]).filter((v) => mesmoVoo(v, localizado));
+      const voo = voosElegiveis(candidatos, selecao.tempoMin, embarcouEm, classeAtual.current)[0]?.voo;
+      if (!voo || !selecao.vooEscolhido || !mesmoVoo(voo, selecao.vooEscolhido) ||
+          (cache && (cache.origem === 'ontem') !== vooDeOntem)) {
+        setEtapa({ tipo: 'voo-sumiu' });
+        return;
+      }
+      setEtapa({ tipo: 'preparando', voo, faltaKm, comGlobo });
       const pousoPrevistoEm = voo.pousoPrevistoEm;
       const duracaoMin = Math.round((pousoPrevistoEm - embarcouEm) / 60_000);
       const intervaloServico = ajustes.comecarSemPausas ? 'desligado' : ajustes.servicoDeBordo;
       const agenda = agendaDePausas(duracaoMin, intervaloServico);
-      const sessaoId = await criarSessao(db, {
-        voo,
-        embarcouEm,
-        pousoPrevistoEm,
-        pausas: agenda,
-        intervaloServico,
-        motivo: caminhoRapido ? MOTIVO_VAZIO : motivo,
-        vooDeOntem,
-      });
+      let sessaoId: string;
+      try {
+        sessaoId = await criarSessao(db, {
+          voo, embarcouEm, pousoPrevistoEm, pausas: agenda, intervaloServico,
+          motivo: caminhoRapido ? MOTIVO_VAZIO : motivo, vooDeOntem, comGlobo,
+        });
+      } catch (erro) {
+        if (sinal.aborted) return;
+        if (erro instanceof SessaoJaEmAndamento || /database is locked/i.test(String(erro))) {
+          if (await retomar(sinal).catch(() => false) || sinal.aborted) return;
+        }
+        setEtapa({ tipo: 'erro-gravacao' });
+        return;
+      }
       sessaoGravada.current = sessaoId;
       if (sinal.aborted) {
         // Cancelou enquanto gravava: não vira voo.
@@ -112,7 +141,7 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
       setVoo(null);
       setEtapa({ tipo: 'embarcou', sessaoId });
     },
-    [ajustes, caminhoRapido, db, descartar, motivo, queryClient, setMotivo, setVoo],
+    [ajustes, caminhoRapido, db, descartar, motivo, queryClient, retomar, setMotivo, setVoo],
   );
 
   const baixar = useCallback(
@@ -128,6 +157,7 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
       await baixarNuvensDaRota(nuvensDaRota(projetar(voo, agora), voo.destino), sinal).catch(() => {});
       if (sinal.aborted) return;
       if (!blocosSuficientes(r.total, r.falhas)) {
+        vooRef.current = { voo, faltaKm, vooDeOntem };
         setEtapa({ tipo: 'paisagem-falhou', voo, faltaKm });
         return;
       }
@@ -141,6 +171,12 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
     const c = new AbortController();
     controle.current = c;
     setEtapa({ tipo: 'localizando' });
+    try {
+      if (await retomar(c.signal) || c.signal.aborted) return;
+    } catch {
+      if (!c.signal.aborted) setEtapa({ tipo: 'erro-gravacao' });
+      return;
+    }
     let dados;
     try {
       dados = await queryClient.fetchQuery({
@@ -154,16 +190,15 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
     }
     if (c.signal.aborted) return;
     const agora = Date.now();
-    const voo = dados.voos.find((v) => v.hex === vooHex);
-    // O avião precisa ainda estar no ar e com pelo menos o tempo mínimo de foco pela frente.
-    if (!voo || minutosAtePouso(voo, agora) < DURACAO_MINIMA_MIN) {
+    const candidatos = vooEscolhido ? dados.voos.filter((v) => mesmoVoo(v, vooEscolhido)) : [];
+    const voo = voosElegiveis(candidatos, tempoMin, agora, classe)[0]?.voo;
+    if (!voo) {
       setEtapa({ tipo: 'voo-sumiu' });
       return;
     }
     const faltaKm = distanciaKm(projetar(voo, agora), voo.destino);
-    vooRef.current = { voo, faltaKm, vooDeOntem: dados.origem === 'ontem' };
     await baixar(voo, faltaKm, dados.origem === 'ontem', c.signal);
-  }, [baixar, queryClient, vooHex]);
+  }, [baixar, classe, queryClient, retomar, tempoMin, vooEscolhido]);
 
   useEffect(() => {
     // Começa uma vez ao abrir a tela; ao sair, cancela o que estiver em andamento.
@@ -180,15 +215,17 @@ export function useEmbarque({ caminhoRapido }: { caminhoRapido: boolean }) {
 
   const tentarDeNovo = useCallback(() => {
     const v = vooRef.current;
-    if (!v) return comecar();
+    if (!v) return;
+    vooRef.current = null;
     const c = new AbortController();
     controle.current = c;
     return baixar(v.voo, v.faltaKm, v.vooDeOntem, c.signal);
-  }, [baixar, comecar]);
+  }, [baixar]);
 
   const embarcarComGlobo = useCallback(() => {
     const v = vooRef.current;
     if (!v) return;
+    vooRef.current = null;
     const c = new AbortController();
     controle.current = c;
     return preparar(v.voo, v.faltaKm, v.vooDeOntem, true, c.signal);

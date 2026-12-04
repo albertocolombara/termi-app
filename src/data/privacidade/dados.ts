@@ -34,21 +34,27 @@ export type Exportacao = {
   tabelas: Record<(typeof TABELAS_DO_PROGRESSO)[number], Record<string, unknown>[]>;
 };
 
-export async function exportarDados(db: Leitura, agora: number, versaoDoApp: string | null): Promise<Exportacao> {
+type BancoDeExportacao = {
+  withExclusiveTransactionAsync(tarefa: (txn: Leitura) => Promise<void>): Promise<void>;
+};
+
+export async function exportarDados(db: BancoDeExportacao, agora: number, versaoDoApp: string | null): Promise<Exportacao> {
   const tabelas = {} as Exportacao['tabelas'];
-  for (const nome of TABELAS_DO_PROGRESSO) {
-    const linhas = await db.getAllAsync<Record<string, unknown>>(`SELECT * FROM ${nome}`);
-    // O voo fica gravado como texto JSON: na exportação vira objeto, mais fácil de ler.
-    tabelas[nome] = linhas.map((l) => {
-      if (typeof l.voo_json !== 'string') return l;
-      try {
-        const { voo_json, ...resto } = l;
-        return { ...resto, voo: JSON.parse(voo_json as string) };
-      } catch {
-        return l;
-      }
-    });
-  }
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    for (const nome of TABELAS_DO_PROGRESSO) {
+      const linhas = await txn.getAllAsync<Record<string, unknown>>(`SELECT * FROM ${nome}`);
+      // O voo fica gravado como texto JSON: na exportação vira objeto, mais fácil de ler.
+      tabelas[nome] = linhas.map((l) => {
+        if (typeof l.voo_json !== 'string') return l;
+        try {
+          const { voo_json, ...resto } = l;
+          return { ...resto, voo: JSON.parse(voo_json as string) };
+        } catch {
+          return l;
+        }
+      });
+    }
+  });
   return { app: 'Termi: Focus Flights', formato: 1, exportadoEm: new Date(agora).toISOString(), versaoDoApp, tabelas };
 }
 
