@@ -85,6 +85,25 @@ export function escondido(p: NaTela): boolean {
   return p.z < 0;
 }
 
+/** Zoom em que cada ligação começa a aparecer. As rotas chegam em ordem de recência. */
+export function niveisDasRotas(rotas: readonly { a: Vec3; b: Vec3 }[], raio: number): number[] {
+  const representantes: typeof rotas[number][] = [];
+  const distancia = (a: Vec3, b: Vec3) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]) * raio;
+  return rotas.map(rota => {
+    let separacao = Infinity;
+    for (const outra of representantes) {
+      const direta = Math.max(distancia(rota.a, outra.a), distancia(rota.b, outra.b));
+      const inversa = Math.max(distancia(rota.a, outra.b), distancia(rota.b, outra.a));
+      separacao = Math.min(separacao, direta, inversa);
+    }
+    if (separacao >= 16) {
+      representantes.push(rota);
+      return 0;
+    }
+    return 1 + 0.6 * (1 - separacao / 16);
+  });
+}
+
 /** Distância de um ponto a um segmento, na tela. */
 export function distanciaAoSegmento(px: number, py: number, a: NaTela, b: NaTela): number {
   'worklet';
@@ -109,11 +128,13 @@ export function rotaNoToque(
   cy: number,
   raio: number,
   limite: number,
+  opacidades?: readonly number[],
 ): number {
   'worklet';
   let melhor = -1;
   let menor = limite;
   for (let i = 0; i < rotas.length; i++) {
+    if (opacidades && opacidades[i] < 0.15) continue;
     const pts = arcoNaTela(rotas[i].a, rotas[i].b, yaw, tilt, cx, cy, raio);
     for (let k = 0; k < pts.length - 1; k++) {
       if (escondido(pts[k])) continue;

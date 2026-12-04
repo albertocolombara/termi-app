@@ -63,7 +63,7 @@ export function TelaInicio() {
   const lista = voos.data ?? [];
   const resumo = resumoDoDiario(lista);
   const milhasTotais = resumo.milhas + (contagens.data?.milhasBonus ?? 0);
-  const rotas = rotasVoadas(lista);
+  const rotas = rotasVoadas(lista, true);
   const hojeStats = estatisticas(lista, 'dia', agora);
   const avisoVisto = useOnboarding((s) => s.avisoDoPrimeiroVooVisto);
   const resgatar = useResgatarMetaDiaria();
@@ -172,6 +172,7 @@ export function TelaInicio() {
       <View style={styles.areaDoGlobo} onLayout={(e) => setAlturaDoGlobo(Math.round(e.nativeEvent.layout.height))}>
         {alturaDoGlobo > 0 && voos.isSuccess ? (
           <GloboDeRotas
+            telaInicial
             rotas={rotas}
             largura={width}
             altura={Math.min(alturaDoGlobo, width + space[24])}

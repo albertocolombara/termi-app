@@ -1,4 +1,4 @@
-import { arcoNaTela, centroDaRota, escondido, maisPerto, paraAVista, projetar, rotaNoToque, slerp, vetor } from '../geometria';
+import { niveisDasRotas, arcoNaTela, centroDaRota, escondido, maisPerto, paraAVista, projetar, rotaNoToque, slerp, vetor } from '../geometria';
 
 const RAD = Math.PI / 180;
 
@@ -56,4 +56,14 @@ describe('geometria do globo de rotas', () => {
     expect(maisPerto(3, -3)).toBeCloseTo(-3 + 2 * Math.PI, 6);
     expect(maisPerto(0, 1)).toBeCloseTo(1, 6);
   });
+});
+
+it('mantém a ligação recente e as isoladas e revela uma vizinha no zoom', () => {
+  const a = vetor(48, 2);
+  const b = vetor(51, 0);
+  const niveis = niveisDasRotas([{ a, b }, { a: vetor(52, 0), b: a }, { a, b: vetor(0, 90) }], 160);
+  expect(niveis[0]).toBe(0);
+  expect(niveis[1]).toBeGreaterThan(1);
+  expect(niveis[1] + 0.18).toBeLessThan(1.8);
+  expect(niveis[2]).toBe(0);
 });

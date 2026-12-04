@@ -36,18 +36,20 @@ export type RotaVoada = {
   voos: number;
 };
 
-const codigo = (a: Aeroporto) => a.iata ?? a.icao ?? `${a.lat.toFixed(2)},${a.lon.toFixed(2)}`;
+export const codigoAeroporto = (a: Aeroporto) => a.iata ?? a.icao ?? `${a.lat.toFixed(2)},${a.lon.toFixed(2)}`;
 
 /**
  * Rotas do globo: agrupa os voos por trecho (origem → destino), do mais recente para o mais antigo.
  * Só entram pousos completos: quem pousou antes não chegou ao destino, então a rota não fecha
  * (Alberto, build-47). O voo continua contando no diário, nas milhas e nos totais.
  */
-export function rotasVoadas(voos: readonly VooDoDiario[]): RotaVoada[] {
+export function rotasVoadas(voos: readonly VooDoDiario[], juntarSentidos = false): RotaVoada[] {
   const porChave = new Map<string, RotaVoada>();
   const ordenados = voos.filter((v) => v.resultado === 'pousou').sort((a, b) => b.encerrouEm - a.encerrouEm);
   for (const v of ordenados) {
-    const chave = `${codigo(v.origem)}>${codigo(v.destino)}`;
+    const extremos = [codigoAeroporto(v.origem), codigoAeroporto(v.destino)];
+    if (juntarSentidos) extremos.sort();
+    const chave = extremos.join('>');
     const existente = porChave.get(chave);
     if (existente) existente.voos++;
     else porChave.set(chave, { chave, origem: v.origem, destino: v.destino, ultimoVoo: v, voos: 1 });
