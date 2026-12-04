@@ -76,6 +76,7 @@ export function TelaCartao() {
             {t('cartao.titulo')}
           </Text>
 
+          {q.data?.origem === 'ontem' && <InfoBanner message={t('dial.vooDeOntem')} />}
           <View accessible accessibilityLabel={t('cartao.acessivel', { voo: voo.callsign, origem: nomeDoLugar(voo.origem), destino: cidade, min })}>
             <View style={styles.cabecalho}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[10] }}>

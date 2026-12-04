@@ -3,7 +3,7 @@
  * leve, com as rotas que o usuário já voou destacadas em amarelo.
  *
  * - Gira devagar sozinho quando ninguém mexe (para com "reduzir movimento").
- * - Arrastar gira; pinça dá um zoom pequeno (até 1,8×).
+ * - Arrastar gira; pinça aproxima para explorar os aeroportos.
  * - Tocar numa rota mostra um bloco compacto do voo (Figma "Globo/Detalhes da rota") e gira o globo
  *   até ela; tocar fora ou no × fecha.
  * - As rotas ficam paradas (sem cometa nem pulso no destino: Alberto, build-46).
@@ -25,14 +25,14 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { color, radius, space, Text } from '@/ds';
 import { motion } from '@/ds/motion';
-import { dataRelativa, type RotaVoada } from '@/domain/historico/historico';
+import { codigoAeroporto, dataRelativa, type RotaVoada } from '@/domain/historico/historico';
 import { t } from '@/i18n';
 
-import { arcoNaTela, centroDaRota, escondido, maisPerto, projetar, rotaNoToque, vetor, type Vec3 } from './geometria';
+import { arcoNaTela, centroDaRota, escondido, maisPerto, projetar, rotaNoToque, vetor, zoomParaRota, type Vec3 } from './geometria';
 import { CORES_GLOBO_DE_ROTAS, MASCARA, RAIO_RELATIVO_GLOBO_DE_ROTAS, SKSL_GLOBO_DE_ROTAS } from './shader';
 
 const efeito = Skia.RuntimeEffect.Make(SKSL_GLOBO_DE_ROTAS)!;
@@ -41,7 +41,8 @@ const RAD = Math.PI / 180;
 /** Inclinação padrão: um pouco de cima, para mostrar mais do hemisfério norte, onde há mais terra. */
 const TILT_PADRAO = 20 * RAD;
 const TILT_MAX = 70 * RAD;
-const ZOOM_MAX = 1.8;
+const ZOOM_ESTATISTICAS = 1.8;
+const ZOOM_INICIO = 24;
 /** Faixas de latitude da grade de pontos. */
 const LINHAS = 230;
 /** Giro automático (rad/s) e espera depois do último toque. */
@@ -58,10 +59,11 @@ const GIRO_QUE_IGNORA_TOQUE = 0.4;
 const ALCANCE_DO_TOQUE = 22;
 const LARGURA_DO_BLOCO = 184;
 
-type RotaNoGlobo = { a: Vec3; b: Vec3 };
+type RotaNoGlobo = { a: Vec3; b: Vec3; origem: string; destino: string };
 
 export type GloboDeRotasProps = {
   rotas: RotaVoada[];
+  telaInicial?: boolean;
   largura: number;
   altura: number;
   /** Instante para as datas do bloco ("hoje", "ontem"). */
@@ -70,17 +72,38 @@ export type GloboDeRotasProps = {
   ativo?: boolean;
   /** Dentro de uma tela que rola (estatísticas): arrastar só gira na horizontal. */
   dentroDeRolagem?: boolean;
-  /** Bloco de dica quando não há rotas (Figma: "Preencha o globo"). */
+  /** Mensagem exibida antes do primeiro pouso. */
   dica?: { titulo: string; texto: string } | null;
 };
 
-export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dentroDeRolagem = false, dica }: GloboDeRotasProps) {
+export function GloboDeRotas({ rotas, telaInicial = false, largura, altura, agora, ativo = true, dentroDeRolagem = false, dica }: GloboDeRotasProps) {
   const mascara = useImage(require('../../assets/globo/terra-mascara.png'));
   const reduzir = useReducedMotion();
-  const visiveis = useMemo(() => rotas.slice(0, MAX_ROTAS), [rotas]);
+  const [aeroportoAtivo, setAeroportoAtivo] = useState<string | null>(null);
+  const visiveis = useMemo(() => aeroportoAtivo
+    ? rotas.filter(rota => codigoAeroporto(rota.destino) === aeroportoAtivo)
+    : telaInicial ? [] : rotas.slice(0, MAX_ROTAS), [rotas, aeroportoAtivo, telaInicial]);
+  const ultimoDestino = rotas[0]?.destino;
+  const ultimoCodigo = ultimoDestino && codigoAeroporto(ultimoDestino);
+  const cidadeAtiva = visiveis[0]?.destino.cidade?.trim();
+  const pousos = visiveis.reduce((total, rota) => total + rota.voos, 0);
+  const aeroportos = useMemo(() => {
+    const pontos = new Map<string, Vec3>();
+    if (telaInicial) {
+      for (const rota of aeroportoAtivo ? visiveis : rotas) {
+        for (const aeroporto of aeroportoAtivo ? [rota.origem, rota.destino] : [rota.destino]) {
+          const chave = codigoAeroporto(aeroporto);
+          if (!pontos.has(chave)) pontos.set(chave, vetor(aeroporto.lat, aeroporto.lon));
+        }
+      }
+    }
+    return Array.from(pontos, ([chave, posicao]) => ({ chave, posicao }));
+  }, [rotas, visiveis, aeroportoAtivo, telaInicial]);
   const geometria = useMemo<RotaNoGlobo[]>(
     () =>
       visiveis.map((r) => ({
+        origem: codigoAeroporto(r.origem),
+        destino: codigoAeroporto(r.destino),
         a: vetor(r.origem.lat, r.origem.lon),
         b: vetor(r.destino.lat, r.destino.lon),
       })),
@@ -93,10 +116,11 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
 
   // Começa olhando a rota mais recente; sem rotas, Europa, África e o Atlântico (como no Figma).
   const inicio = useMemo(() => {
+    if (telaInicial && ultimoDestino) return { yaw: ultimoDestino.lon * RAD, tilt: ultimoDestino.lat * RAD };
     if (!geometria.length) return { yaw: -12 * RAD, tilt: TILT_PADRAO };
     const c = centroDaRota(geometria[0].a, geometria[0].b);
     return { yaw: c.yaw - 0.35, tilt: TILT_PADRAO };
-  }, [geometria]);
+  }, [geometria, telaInicial, ultimoDestino]);
 
   const yaw = useSharedValue(inicio.yaw);
   const tilt = useSharedValue(inicio.tilt);
@@ -104,8 +128,10 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   const vy = useSharedValue(0);
   const vt = useSharedValue(0);
   const arrastando = useSharedValue(false);
+  const ajustandoZoom = useSharedValue(false);
   const ultimoToque = useSharedValue(0);
   const fimDoArrasto = useSharedValue(0);
+  const cameraAnterior = useSharedValue<{ yaw: number; tilt: number; zoom: number } | null>(null);
   const selecionada = useSharedValue(-1);
   const [indiceSelecionado, setIndiceSelecionado] = useState(-1);
   const [montado, setMontado] = useState(false);
@@ -115,17 +141,31 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   const cy = altura / 2;
   const raioBase = Math.min(largura, altura) * RAIO_RELATIVO_GLOBO_DE_ROTAS;
 
+  function restaurarCamera() {
+    'worklet';
+    const anterior = cameraAnterior.get();
+    if (!anterior) return;
+    cameraAnterior.set(null);
+    vy.set(0);
+    vt.set(0);
+    const cfg = { duration: motion.duration.long2, easing: motion.easing.emphasizedDecelerate, reduceMotion: ReduceMotion.System };
+    yaw.set(withTiming(maisPerto(yaw.get(), anterior.yaw), cfg));
+    tilt.set(withTiming(anterior.tilt, cfg));
+    zoom.set(withTiming(anterior.zoom, cfg));
+  }
+
   // Uma rota nova (ex.: volta do pouso) zera a seleção.
   useEffect(() => {
+    cameraAnterior.set(null);
     selecionada.set(-1);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIndiceSelecionado(-1);
-  }, [geometria, selecionada]);
+  }, [geometria, selecionada, cameraAnterior]);
 
   const quadro = useFrameCallback((info) => {
     'worklet';
     const dt = Math.min(0.05, (info.timeSincePreviousFrame ?? 16) / 1000);
-    if (arrastando.get()) return;
+    if (arrastando.get() || ajustandoZoom.get()) return;
     const v1 = vy.get();
     const v2 = vt.get();
     if (Math.abs(v1) > 1e-4 || Math.abs(v2) > 1e-4) {
@@ -134,8 +174,12 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
       vy.set(v1 * Math.pow(0.05, dt));
       vt.set(v2 * Math.pow(0.05, dt));
     }
-    if (selecionada.get() >= 0 || reduzir) return;
+    if (selecionada.get() >= 0 || aeroportoAtivo || reduzir) return;
     if (Date.now() - ultimoToque.get() > ESPERA_MS) {
+      if (telaInicial && zoom.get() > 1) {
+        const excesso = (zoom.get() - 1) * Math.exp(-4 * dt);
+        zoom.set(excesso < 0.002 ? 1 : 1 + excesso);
+      }
       yaw.set(yaw.get() - GIRO * dt);
       tilt.set(tilt.get() + (TILT_PADRAO - tilt.get()) * Math.min(1, dt * 0.4));
     }
@@ -157,15 +201,25 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   }, [mascara, montado, largura, altura, ativo, yaw, quadro]);
 
   // ── Gestos ──
+  const zoomMaximo = telaInicial ? ZOOM_INICIO : ZOOM_ESTATISTICAS;
   const zoomInicial = useSharedValue(1);
   const pinca = usePinchGesture({
     onBegin: () => {
       'worklet';
       zoomInicial.set(zoom.get());
     },
+    onActivate: () => {
+      'worklet';
+      ajustandoZoom.set(true);
+    },
+    onDeactivate: () => {
+      'worklet';
+      ajustandoZoom.set(false);
+      ultimoToque.set(Date.now());
+    },
     onUpdate: (e) => {
       'worklet';
-      zoom.set(Math.max(1, Math.min(ZOOM_MAX, zoomInicial.get() * e.scale)));
+      zoom.set(Math.max(1, Math.min(zoomMaximo, zoomInicial.get() * e.scale)));
       ultimoToque.set(Date.now());
     },
   });
@@ -214,31 +268,72 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
         return;
       }
       const r = raioBase * zoom.get();
-      const i = rotaNoToque(e.x, e.y, rotasSV.get(), yaw.get(), tilt.get(), cx, cy, r, ALCANCE_DO_TOQUE);
+      if (telaInicial) {
+        let maisProximo: string | null = null;
+        let distanciaMinima = 11;
+        for (const aeroporto of aeroportos) {
+          if (aeroportoAtivo && aeroporto.chave !== aeroportoAtivo) continue;
+          const p = projetar(aeroporto.posicao, 1, yaw.get(), tilt.get(), cx, cy, r);
+          if (p.z <= 0) continue;
+          const distancia = Math.hypot(e.x - p.x, e.y - p.y);
+          if (distancia < distanciaMinima) {
+            distanciaMinima = distancia;
+            maisProximo = aeroporto.chave;
+          }
+        }
+        if (maisProximo !== null) {
+          restaurarCamera();
+          selecionada.set(-1);
+          scheduleOnRN(setIndiceSelecionado, -1);
+          scheduleOnRN(setAeroportoAtivo, maisProximo === aeroportoAtivo ? null : maisProximo);
+          vy.set(0);
+          vt.set(0);
+          return;
+        }
+      }
+      const i = rotaNoToque(e.x, e.y, rotasSV.get(), yaw.get(), tilt.get(), cx, cy, r, aeroportoAtivo ? 10 : ALCANCE_DO_TOQUE);
       selecionada.set(i);
       scheduleOnRN(setIndiceSelecionado, i);
-      if (i < 0) return;
+      if (i < 0) {
+        restaurarCamera();
+        if (aeroportoAtivo) scheduleOnRN(setAeroportoAtivo, null);
+        return;
+      }
       vy.set(0);
       vt.set(0);
       const rota = rotasSV.get()[i];
       const c = centroDaRota(rota.a, rota.b);
       const cfg = { duration: motion.duration.long2, easing: motion.easing.emphasizedDecelerate, reduceMotion: ReduceMotion.System };
-      // Deixa o meio da rota um pouco à esquerda do centro: o bloco abre à direita do destino.
-      yaw.set(withTiming(maisPerto(yaw.get(), c.yaw + 0.25), cfg));
-      tilt.set(withTiming(Math.max(-TILT_MAX, Math.min(TILT_MAX, c.tilt)), cfg));
+      const destinoYaw = telaInicial ? c.yaw : c.yaw + 0.25;
+      const destinoTilt = telaInicial ? c.tilt : Math.max(-TILT_MAX, Math.min(TILT_MAX, c.tilt));
+      if (telaInicial) {
+        if (!cameraAnterior.get()) cameraAnterior.set({ yaw: yaw.get(), tilt: tilt.get(), zoom: zoom.get() });
+        const escala = zoomParaRota(rota.a, rota.b, destinoYaw, destinoTilt, raioBase, largura, altura, zoom.get());
+        zoom.set(withTiming(escala, cfg));
+      }
+      yaw.set(withTiming(maisPerto(yaw.get(), destinoYaw), cfg));
+      tilt.set(withTiming(destinoTilt, cfg));
     },
   });
   const gestos = useSimultaneousGestures(pinca, arrasto, toque);
 
   // ── Terra (shader): oceanos transparentes, sem halo e continentes mais nítidos ──
-  const uniforms = useDerivedValue(() => ({
-    centro: [cx, cy],
-    raio: raioBase * zoom.get(),
-    yaw: yaw.get(),
-    tilt: tilt.get(),
-    linhas: LINHAS,
-    ...CORES_GLOBO_DE_ROTAS,
-  }));
+  const uniforms = useDerivedValue(() => {
+    const escala = zoom.get();
+    const restante = Math.max(0, (ZOOM_ESTATISTICAS - escala) / (ZOOM_ESTATISTICAS - 1));
+    // Reduz o contraste logo no início da pinça e preserva a silhueta no zoom máximo.
+    const opacidadeTerra = telaInicial ? 0.2 + 0.8 * restante * restante : 1;
+    const [r, g, b] = CORES_GLOBO_DE_ROTAS.corTerra;
+    return {
+      centro: [cx, cy],
+      raio: raioBase * escala,
+      yaw: yaw.get(),
+      tilt: tilt.get(),
+      linhas: LINHAS,
+      ...CORES_GLOBO_DE_ROTAS,
+      corTerra: [r, g, b, opacidadeTerra],
+    };
+  });
 
   // ── Rotas (Picture refeita a cada quadro) ──
   const arcos = useDerivedValue(() => {
@@ -267,11 +362,12 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
           frente.moveTo(pts[k].x, pts[k].y);
           frente.lineTo(pts[k + 1].x, pts[k + 1].y);
         }
-        const destaque = i === sel;
+        const destaque = i === (telaInicial && sel < 0 ? 0 : sel);
         linha.setStrokeWidth(destaque ? 2 : 1.1);
         linha.setAlphaf(destaque ? 1 : 0.4 * atenuar);
         canvas.drawPath(frente.detach(), linha);
 
+        if (telaInicial) continue;
         // Pontas: origem pequena, destino com anel.
         const ini = pts[0];
         const fim = pts[pts.length - 1];
@@ -285,6 +381,20 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
           linha.setStrokeWidth(1.2);
           linha.setAlphaf(destaque ? 0.9 : 0.3 * atenuar);
           canvas.drawCircle(fim.x, fim.y, destaque ? 6 : 4.5, linha);
+        }
+      }
+      const ativa = lista[sel < 0 ? 0 : sel];
+      for (const aeroporto of aeroportos) {
+        const p = projetar(aeroporto.posicao, 1, y, tl, cx, cy, r);
+        if (p.z <= 0) continue;
+        const destino = aeroporto.chave === (aeroportoAtivo ?? ultimoCodigo);
+        const destaque = destino || aeroporto.chave === ativa?.origem;
+        ponto.setAlphaf(destaque ? 1 : 0.7 * atenuar);
+        canvas.drawCircle(p.x, p.y, destaque ? 3 : 1.8, ponto);
+        if (destino) {
+          linha.setStrokeWidth(1.2);
+          linha.setAlphaf(0.9);
+          canvas.drawCircle(p.x, p.y, 6, linha);
         }
       }
     });
@@ -318,6 +428,7 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
   });
 
   const fechar = () => {
+    scheduleOnUI(restaurarCamera);
     selecionada.set(-1);
     setIndiceSelecionado(-1);
     ultimoToque.set(Date.now());
@@ -344,7 +455,7 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
           style={StyleSheet.absoluteFill}
           accessible
           accessibilityRole="image"
-          accessibilityLabel={rotas.length === 1 ? t('globoDeRotas.acessivelUma') : t('globoDeRotas.acessivel', { n: rotas.length })}
+          accessibilityLabel={telaInicial ? t('globoDeRotas.visaoPousos') : rotas.length === 1 ? t('globoDeRotas.acessivelUma') : t('globoDeRotas.acessivel', { n: rotas.length })}
         >
           {mascara && montado && largura > 0 && altura > 0 ? (
             <Canvas style={{ width: largura, height: altura }}>
@@ -369,6 +480,16 @@ export function GloboDeRotas({ rotas, largura, altura, agora, ativo = true, dent
             </Canvas>
           ) : null}
         </View>
+
+        {aeroportoAtivo && (
+          <View pointerEvents="none" style={styles.indicadorAeroporto}>
+            <Text variant="Caption/Regular 12" style={{ textAlign: 'center' }}>
+              {aeroportoAtivo}
+              {cidadeAtiva && <Text variant="Caption/Regular 12" tone="secondary">{' ' + cidadeAtiva}</Text>}
+              {' · '}{t(pousos === 1 ? 'globoDeRotas.umPouso' : 'globoDeRotas.pousos', { n: pousos })}
+            </Text>
+          </View>
+        )}
 
         {!rotas.length && dica ? (
           <View pointerEvents="none" style={[styles.bloco, styles.dica, { left: largura * 0.07, top: altura * 0.28 }]}>
@@ -448,6 +569,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.globo.cartao,
     boxShadow: `0 8px 20px ${color.globo.sombraDoCartao}`,
   },
+  indicadorAeroporto: { position: 'absolute', bottom: space[8], alignSelf: 'center', paddingHorizontal: space[10], paddingVertical: space[4], borderRadius: radius.lg, backgroundColor: color.globo.cartao },
   dica: {},
   blocoDaRota: { left: 0, top: 0 },
   linhaDaRota: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingRight: space[24] },

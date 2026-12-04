@@ -182,7 +182,7 @@ export function DialDeTempo({ minutos, barras, classe, onChange, onToqueNoCentro
 }
 
 /** Legenda abaixo do dial. */
-export function LegendaDoDial() {
+export function LegendaDoDial({ deOntem = false }: { deOntem?: boolean }) {
   const item = (cor: string, texto: string) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[4] }}>
       <View style={{ width: 8, height: 3, borderRadius: 2, backgroundColor: cor }} />
@@ -194,7 +194,7 @@ export function LegendaDoDial() {
   );
   return (
     <View style={{ flexDirection: 'row', gap: space[12] }}>
-      {item(color.dial.barra, t('dial.legendaVoos'))}
+      {item(color.dial.barra, t(deOntem ? 'dial.legendaOntem' : 'dial.legendaVoos'))}
       {item(color.accent.default, t('dial.legendaSeuTempo'))}
     </View>
   );

@@ -14,6 +14,13 @@ describe('voosElegiveis (RN-02)', () => {
     expect(r).toEqual([15, 24]);
   });
 
+  it.each([0, 1, 10_000])('revalida o limite exato após esperar %i ms', (espera) => {
+    const candidato = voo(15);
+    const agora = AGORA + espera;
+    expect(voosElegiveis([candidato], 15, agora, 'economica')).toHaveLength(espera === 0 ? 1 : 0);
+    expect(temposProximos([candidato], 15, agora, 'economica')).toEqual(espera === 0 ? [15] : []);
+  });
+
   it('na econômica, não oferece voo acima de 3 h; na primeira classe, sim', () => {
     const v = [voo(175), voo(185)];
     expect(voosElegiveis(v, 180, AGORA, 'economica').map((e) => e.minutosAtePouso)).toEqual([175]);

@@ -1,4 +1,4 @@
-import { arcoNaTela, centroDaRota, escondido, maisPerto, paraAVista, projetar, rotaNoToque, slerp, vetor } from '../geometria';
+import { zoomParaRota, niveisDasRotas, arcoNaTela, centroDaRota, escondido, maisPerto, paraAVista, projetar, rotaNoToque, slerp, vetor } from '../geometria';
 
 const RAD = Math.PI / 180;
 
@@ -56,4 +56,26 @@ describe('geometria do globo de rotas', () => {
     expect(maisPerto(3, -3)).toBeCloseTo(-3 + 2 * Math.PI, 6);
     expect(maisPerto(0, 1)).toBeCloseTo(1, 6);
   });
+});
+
+it('mantém a ligação recente e as isoladas e revela uma vizinha no zoom', () => {
+  const a = vetor(48, 2);
+  const b = vetor(51, 0);
+  const niveis = niveisDasRotas([{ a, b }, { a: vetor(52, 0), b: a }, { a, b: vetor(0, 90) }], 160);
+  expect(niveis[0]).toBe(0);
+  expect(niveis[1]).toBeGreaterThan(1);
+  expect(niveis[1] + 0.18).toBeLessThan(1.8);
+  expect(niveis[2]).toBe(0);
+});
+
+it('enquadra o arco inteiro ao abrir uma rota distante em 24×', () => {
+  const a = vetor(-23, -46), b = vetor(51, 0);
+  const { yaw, tilt } = centroDaRota(a, b);
+  const escala = zoomParaRota(a, b, yaw, tilt, 162, 360, 420, 24);
+  expect(escala).toBeLessThan(24);
+  for (const p of arcoNaTela(a, b, yaw, tilt, 0, 0, 162 * escala)) {
+    expect(Math.abs(p.x)).toBeLessThanOrEqual(162.001);
+    expect(Math.abs(p.y)).toBeLessThanOrEqual(192.001);
+  }
+  expect(zoomParaRota(a, b, yaw, tilt, 162, 360, 420, 1)).toBe(1);
 });

@@ -85,6 +85,25 @@ export function escondido(p: NaTela): boolean {
   return p.z < 0;
 }
 
+/** Zoom em que cada ligação começa a aparecer. As rotas chegam em ordem de recência. */
+export function niveisDasRotas(rotas: readonly { a: Vec3; b: Vec3 }[], raio: number): number[] {
+  const representantes: typeof rotas[number][] = [];
+  const distancia = (a: Vec3, b: Vec3) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]) * raio;
+  return rotas.map(rota => {
+    let separacao = Infinity;
+    for (const outra of representantes) {
+      const direta = Math.max(distancia(rota.a, outra.a), distancia(rota.b, outra.b));
+      const inversa = Math.max(distancia(rota.a, outra.b), distancia(rota.b, outra.a));
+      separacao = Math.min(separacao, direta, inversa);
+    }
+    if (separacao >= 16) {
+      representantes.push(rota);
+      return 0;
+    }
+    return 1 + 0.6 * (1 - separacao / 16);
+  });
+}
+
 /** Distância de um ponto a um segmento, na tela. */
 export function distanciaAoSegmento(px: number, py: number, a: NaTela, b: NaTela): number {
   'worklet';
@@ -109,14 +128,16 @@ export function rotaNoToque(
   cy: number,
   raio: number,
   limite: number,
+  opacidades?: readonly number[],
 ): number {
   'worklet';
   let melhor = -1;
   let menor = limite;
   for (let i = 0; i < rotas.length; i++) {
+    if (opacidades && opacidades[i] < 0.15) continue;
     const pts = arcoNaTela(rotas[i].a, rotas[i].b, yaw, tilt, cx, cy, raio);
     for (let k = 0; k < pts.length - 1; k++) {
-      if (escondido(pts[k])) continue;
+      if (escondido(pts[k]) || escondido(pts[k + 1])) continue;
       const d = distanciaAoSegmento(px, py, pts[k], pts[k + 1]);
       if (d < menor) {
         menor = d;
@@ -132,6 +153,18 @@ export function centroDaRota(a: Vec3, b: Vec3): { yaw: number; tilt: number } {
   'worklet';
   const m = slerp(a, b, 0.5);
   return { yaw: Math.atan2(m[0], m[2]), tilt: Math.asin(Math.max(-1, Math.min(1, m[1]))) };
+}
+
+/** Enquadra a projeção de todo o arco com margem, preservando o zoom quando já cabe. */
+export function zoomParaRota(a: Vec3, b: Vec3, yaw: number, tilt: number, raio: number, largura: number, altura: number, atual: number): number {
+  'worklet';
+  const margem = Math.min(20, largura * 0.05, altura * 0.05);
+  let zoom = atual;
+  for (const p of arcoNaTela(a, b, yaw, tilt, 0, 0, raio)) {
+    if (p.x !== 0) zoom = Math.min(zoom, (largura / 2 - margem) / Math.abs(p.x));
+    if (p.y !== 0) zoom = Math.min(zoom, (altura / 2 - margem) / Math.abs(p.y));
+  }
+  return Math.max(1, zoom);
 }
 
 /** Ângulo equivalente a `alvo` mais perto de `atual` (a câmera gira pelo caminho curto). */
