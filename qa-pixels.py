@@ -23,10 +23,10 @@ edit("JsiSkShader.h","#include <memory>","#include <memory>\n#include <android/l
 edit("JsiSkShader.h","  // A shader node","""
   const void* qaPixels=nullptr;
   void releaseResources() override {
-    if(qaPixels && _object) __android_log_print(4,"M35Pixel","shader-release pixels=%p wrapper=%p last=%d",qaPixels,this,_object->unique());
+    auto* current=getObjectUnchecked().get(); if(qaPixels && current) __android_log_print(4,"M35Pixel","shader-release pixels=%p wrapper=%p last=%d",qaPixels,this,current->unique());
     setObject(nullptr);
   }
-  ~JsiSkShader() override { if(qaPixels && _object) releaseResources(); }
+  ~JsiSkShader() override { if(qaPixels) releaseResources(); }
   // A shader node""")
 edit("JsiSkImage.h","return std::make_shared<JsiSkShader>(getContext(), std::move(shader));","""
     auto wrapper=std::make_shared<JsiSkShader>(getContext(),std::move(shader));
