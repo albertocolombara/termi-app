@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-12-05T05:03:34.570Z",
+ "atualizadoEm": "2026-12-05T05:16:48.818Z",
  "souvenirs": [
   {
    "id": "pais-jp",
@@ -24,10 +24,10 @@
    "preco": 200,
    "nome": "França",
    "nomeNativo": "France",
-   "motivo": "Torre Eiffel",
-   "imagem2d": "colecao/medalhas/medalha-fr-v1.webp",
-   "modelo3d": "colecao/medalhas/medalha-fr-v1.glb",
-   "giro": "colecao/medalhas/medalha-fr-giro-v1.webp",
+   "motivo": "Galo Gaulês",
+   "imagem2d": "colecao/medalhas/medalha-fr-v2.webp",
+   "modelo3d": "colecao/medalhas/medalha-fr-v2.glb",
+   "giro": null,
    "disponivelDesde": null
   },
   {
