@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-12-05T05:40:43.568Z",
+ "atualizadoEm": "2026-12-05T05:46:34.742Z",
  "souvenirs": [
   {
    "id": "pais-jp",
@@ -161,9 +161,9 @@
    "preco": 200,
    "nome": "Egito",
    "nomeNativo": "مصر",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
+   "motivo": "Hórus",
+   "imagem2d": "colecao/medalhas/medalha-eg-v1.webp",
+   "modelo3d": "colecao/medalhas/medalha-eg-v1.glb",
    "disponivelDesde": null
   },
   {
