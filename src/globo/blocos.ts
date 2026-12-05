@@ -1,10 +1,11 @@
 import { Skia, type SkData, type SkImage } from '@shopify/react-native-skia';
 import { Directory, File, Paths } from 'expo-file-system';
+import { scheduleOnUI } from 'react-native-worklets';
 
 import { env } from '@/config/env';
 import { ORIGEM_GLOBO } from '@/services/rede/medidor';
 import { PASTA_NO_APARELHO, caminhoDoBloco, caminhoNoAparelho, type Camada as CamadaDaPaisagem } from '@/domain/voos/blocosDaRota';
-import { liberar, liberarDepois } from '@/janela/tiles';
+import { ATRASO_LIBERACAO_DE_IMAGEM_MS, liberar, liberarCanvasDoMosaico } from '@/janela/tiles';
 
 /**
  * Blocos de imagem da NASA (GIBS, projeção geográfica EPSG:4326) para o globo.
@@ -207,6 +208,24 @@ export function cantoDoMosaico(z: number, lat: number, lon: number, lado?: numbe
   return [Math.floor((90 - lat) / deg) - (l >> 1) + 1, Math.floor((lon + 180) / deg) - (l >> 1) + 1];
 }
 
+type ImagemComPressaoExterna = SkImage & { resetExternalMemoryPressure?: () => void };
+
+function liberarMosaicoDepois(imagem: SkImage | null) {
+  if (!imagem) return;
+
+  setTimeout(() => {
+    try {
+      // O wrapper da interface tem sua própria pressão, mesmo quando o React Native libera a imagem.
+      scheduleOnUI(() => {
+        'worklet';
+        (imagem as ImagemComPressaoExterna).resetExternalMemoryPressure?.();
+      });
+    } finally {
+      liberar(imagem);
+    }
+  }, ATRASO_LIBERACAO_DE_IMAGEM_MS);
+}
+
 /**
  * Mosaico 4×4 de blocos em volta de um ponto, montado numa textura de `px` × `px`.
  * Só remonta quando muda o nível ou o bloco central.
@@ -215,8 +234,10 @@ export function criarMosaico(camada: Camada, px: number, aoMudar: (m: Mosaico) =
   let chave = '';
   let pedido = 0;
   let atual: SkImage | null = null;
+  let encerrado = false;
   return {
     atualizar(z: number, lat: number, lon: number) {
+      if (encerrado) return;
       const lado = ladoDoMosaico(camada, z);
       const celula = px / lado;
       const [r0, c0] = cantoDoMosaico(z, lat, lon, lado);
@@ -239,24 +260,48 @@ export function criarMosaico(camada: Camada, px: number, aoMudar: (m: Mosaico) =
         if (!surface) return;
         const canvas = surface.getCanvas();
         const paint = Skia.Paint();
-        canvas.clear(Skia.Color('transparent'));
-        dados.forEach((d, i) => {
-          const im = d ? Skia.Image.MakeImageFromEncoded(d) : null;
-          if (!im) return;
-          const dst = Skia.XYWHRect((i % lado) * celula, Math.floor(i / lado) * celula, celula, celula);
-          canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
-          liberar(im);
-        });
-        surface.flush();
-        const snap = surface.makeImageSnapshot();
-        const imagem = snap.makeNonTextureImage() ?? snap;
-        if (imagem !== snap) liberar(snap);
-        surface.dispose();
-        // Mesmo cuidado da janela: libera o mosaico anterior em vez de esperar o coletor.
-        liberarDepois(atual);
+        let imagem: SkImage;
+        try {
+          try {
+            canvas.clear(Skia.Color('transparent'));
+            dados.forEach((d, i) => {
+              const im = d ? Skia.Image.MakeImageFromEncoded(d) : null;
+              if (!im) return;
+              try {
+                const dst = Skia.XYWHRect((i % lado) * celula, Math.floor(i / lado) * celula, celula, celula);
+                canvas.drawImageRect(im, Skia.XYWHRect(0, 0, im.width(), im.height()), dst, paint);
+              } finally {
+                liberar(im);
+              }
+            });
+            surface.flush();
+          } finally {
+            liberarCanvasDoMosaico(canvas);
+            paint.dispose();
+          }
+          const snap = surface.makeImageSnapshot();
+          try {
+            imagem = snap.makeNonTextureImage() ?? snap;
+          } catch (erro) {
+            liberar(snap);
+            throw erro;
+          }
+          if (imagem !== snap) liberar(snap);
+        } finally {
+          surface.dispose();
+        }
+        liberarMosaicoDepois(atual);
         atual = imagem;
         aoMudar({ imagem, b: [c0 * deg - 180, 90 - r0 * deg, lado * deg], sentinel: doSentinel(z) });
+      }).catch(() => {
+        if (meu === pedido) chave = '';
       });
+    },
+    dispose() {
+      encerrado = true;
+      pedido++;
+      liberarMosaicoDepois(atual);
+      atual = null;
     },
   };
 }

@@ -6,6 +6,7 @@ import {
   Group,
   Image as SkiaImage,
   LinearGradient,
+  loadData,
   MipmapMode,
   Picture,
   RadialGradient,
@@ -57,6 +58,51 @@ function texShader(img: SkImage | null): SkShader {
   return img
     ? img.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.Linear)
     : EMPTY;
+}
+
+async function carregarShaderBase(asset: number) {
+  const shader = await loadData(asset, (dados) => {
+    try {
+      const imagem = Skia.Image.MakeImageFromEncoded(dados);
+      try {
+        return texShader(imagem);
+      } finally {
+        // O shader mantém a referência nativa à imagem de que precisa.
+        imagem?.dispose();
+      }
+    } finally {
+      dados.dispose();
+    }
+  }).catch(() => null);
+  return shader ?? EMPTY;
+}
+
+function useShadersDaBase() {
+  const [base, setBase] = useState<readonly [SkShader, SkShader, SkShader]>([EMPTY, EMPTY, EMPTY]);
+  useEffect(() => {
+    let montada = true;
+    const shaders = Promise.all([
+      carregarShaderBase(require('../../assets/janela/base_dia.jpg')),
+      carregarShaderBase(require('../../assets/janela/base_noite.jpg')),
+      carregarShaderBase(require('../../assets/janela/det_noite.jpg')),
+    ] as const);
+    void shaders.then((carregados) => {
+      if (montada) setBase(carregados);
+    });
+    return () => {
+      montada = false;
+      // O mapper e a fila dos últimos quadros são desmontados antes dos shaders-base.
+      void shaders.then((carregados) => {
+        const descartados = carregados.filter((shader) => shader !== EMPTY);
+        if (!descartados.length) return;
+        scheduleOnUI(() => {
+          'worklet';
+          for (const shader of descartados) shader.dispose();
+        });
+      });
+    };
+  }, []);
+  return base;
 }
 
 type Props = {
@@ -117,14 +163,7 @@ export function Janela({
   const lw = Math.round(width / scale);
   const lh = Math.round(height / scale);
 
-  const bD = useImage(require('../../assets/janela/base_dia.jpg'));
-  const bN = useImage(require('../../assets/janela/base_noite.jpg'));
-  const dN = useImage(require('../../assets/janela/det_noite.jpg'));
-
-  const base = useMemo(
-    () => ({ bD: texShader(bD), bN: texShader(bN), dN: texShader(dN) }),
-    [bD, bN, dN],
-  );
+  const base = useShadersDaBase();
 
   const [near, setNear] = useState<AtlasState>({ image: null, b: OFF });
   const [mid, setMid] = useState<AtlasState>({ image: null, b: OFF });
@@ -256,7 +295,7 @@ export function Janela({
   const noite = pesoDaPassagemNoturna(lo, time);
   const H = Math.min(13, Math.max(2.5, altitudeKm ?? 10.5));
   // Mesma ordem dos "uniform shader" no SKSL.
-  const filhos = [base.bD, base.bN, base.dN, ...mosaicos];
+  const filhos = [...base, ...mosaicos];
 
   // Objetos nativos dos quadros anteriores. Cada quadro cria um shader e um "picture" novos; sem
   // liberar, eles só saíam quando o coletor da thread de interface rodasse, o que quase não
@@ -394,7 +433,7 @@ export function Janela({
           }}
         />
       )}
-      {!bD && <Text style={styles.loading}>Preparando a janela…</Text>}
+      {base[0] === EMPTY && <Text style={styles.loading}>Preparando a janela…</Text>}
       {showMeter && (
         <Text style={styles.meter}>
           Tela {uiFps} fps · {meterText}

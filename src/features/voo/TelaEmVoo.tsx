@@ -38,6 +38,7 @@ import { motion, timing } from '@/ds/motion';
 import { Globo, type ModoGlobo } from '@/globo/Globo';
 import { t } from '@/i18n';
 import { Janela } from '@/janela/Janela';
+import { useLiberarCacheSkiaAoSair } from '@/janela/useLiberarCacheSkiaAoSair';
 import { cancelarAvisoDeFimDaPausa } from '@/services/avisos';
 import { useClasse } from '@/services/compras';
 
@@ -77,6 +78,7 @@ export function TelaEmVoo() {
 }
 
 function EmVoo({ sessao }: { sessao: SessaoGravada }) {
+  useLiberarCacheSkiaAoSair();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const focada = useIsFocused();

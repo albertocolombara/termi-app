@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PixelRatio, StyleSheet, View } from 'react-native';
 import {
   Canvas,
@@ -21,7 +21,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { color, Icon, IconButton, space, Text } from '@/ds';
 import { motion, timing } from '@/ds/motion';
@@ -193,15 +193,27 @@ export function Globo({ width, height, aviao, origem, destino: chegada, trilha =
   const setLonge = useCallback((m: Mosaico) => longe.set(m), [longe]);
   const setNoiteM = useCallback((m: Mosaico) => noiteM.set(m), [noiteM]);
   const mosaicos = useRef<ReturnType<typeof criarMosaico>[] | null>(null);
-  if (mosaicos.current == null) {
-    mosaicos.current = [
+  useLayoutEffect(() => {
+    const ativos = [
       criarMosaico('dia', TEX.perto, setPerto),
       criarMosaico('dia', TEX.longe, setLonge),
       criarMosaico('noite', TEX.noiteMosaico, setNoiteM),
     ];
-  }
+    mosaicos.current = ativos;
+    return () => {
+      mosaicos.current = null;
+      scheduleOnUI(() => {
+        'worklet';
+        perto.set({ imagem: null, b: FORA, sentinel: false });
+        longe.set({ imagem: null, b: FORA, sentinel: false });
+        noiteM.set({ imagem: null, b: FORA, sentinel: false });
+      });
+      ativos.forEach((mosaico) => mosaico.dispose());
+    };
+  }, [longe, noiteM, perto, setLonge, setNoiteM, setPerto]);
   const atualizarBlocos = useCallback((z: number, la: number, lo: number) => {
-    const [mp, ml, mn] = mosaicos.current!;
+    if (!mosaicos.current) return;
+    const [mp, ml, mn] = mosaicos.current;
     // De perto (nível 8 em diante) o dia vem do Sentinel-2; o de longe continua no Blue Marble,
     // que cobre o mar (onde não há bloco do Sentinel-2).
     mp.atualizar(nivelDoDia(z), la, lo);

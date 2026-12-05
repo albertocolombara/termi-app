@@ -59,8 +59,10 @@ export function liberar(im: SkImage | null | undefined) {
   }
 }
 
+export const ATRASO_LIBERACAO_DE_IMAGEM_MS = 2000;
+
 /** Libera a imagem anterior um pouco depois de a nova entrar, quando a tela já não a desenha. */
-export function liberarDepois(im: SkImage | null | undefined, ms = 2000) {
+export function liberarDepois(im: SkImage | null | undefined, ms = ATRASO_LIBERACAO_DE_IMAGEM_MS) {
   if (im) setTimeout(() => liberar(im), ms);
 }
 
