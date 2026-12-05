@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-12-02T00:00:00.000Z",
+ "atualizadoEm": "2026-12-05T03:34:23.7Z",
  "souvenirs": [
   {
    "id": "pais-jp",
@@ -174,9 +174,9 @@
    "preco": 200,
    "nome": "África do Sul",
    "nomeNativo": "South Africa",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
+   "motivo": "Springbok",
+   "imagem2d": "colecao/medalhas/medalha-za-v1.webp",
+   "modelo3d": "colecao/medalhas/medalha-za-v1.glb",
    "disponivelDesde": null
   },
   {
