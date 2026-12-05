@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-12-05T04:56:27.291Z",
+ "atualizadoEm": "2026-12-05T05:03:34.570Z",
  "souvenirs": [
   {
    "id": "pais-jp",
@@ -52,9 +52,9 @@
    "preco": 200,
    "nome": "Alemanha",
    "nomeNativo": "Deutschland",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
+   "motivo": "Águia Federal",
+   "imagem2d": "colecao/medalhas/medalha-de-v1.webp",
+   "modelo3d": "colecao/medalhas/medalha-de-v1.glb",
    "giro": null,
    "disponivelDesde": null
   },
