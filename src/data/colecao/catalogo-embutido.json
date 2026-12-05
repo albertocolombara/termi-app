@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-12-05T05:32:57.446Z",
+ "atualizadoEm": "2026-12-05T05:40:43.568Z",
  "souvenirs": [
   {
    "id": "pais-jp",
@@ -135,9 +135,9 @@
    "preco": 200,
    "nome": "China",
    "nomeNativo": "中国",
-   "motivo": null,
-   "imagem2d": null,
-   "modelo3d": null,
+   "motivo": "Dragão",
+   "imagem2d": "colecao/medalhas/medalha-cn-v1.webp",
+   "modelo3d": "colecao/medalhas/medalha-cn-v1.glb",
    "disponivelDesde": null
   },
   {
